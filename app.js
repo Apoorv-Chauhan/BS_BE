@@ -2,14 +2,18 @@ import express from "express";
 import mongoose from "mongoose";
 import bodyparser from "body-parser";
 import dotenv from "dotenv";
+import cors from 'cors'
+
 // import rateLimit from "express-rate-limit";
 
 dotenv.config();
+
 
 const port = 3000;
 const app = express();
 
 app.use(bodyparser.json());
+app.use(cors());
 
 // Import your routes
 import userRoutes from "./src/routes/userRoutes.js";

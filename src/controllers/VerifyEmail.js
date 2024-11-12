@@ -12,16 +12,17 @@ const verifyEmail = async (req, res) => {
     // Find the user and update the `verified` status
     const user = await User.findByIdAndUpdate(userId, { verified: true });
     if (!user) {
-      return res
-        .status(400)
-        .json({ error: "Invalid token or user not found." });
+      return res.redirect(`${process.env.FRONTEND_URL}/verify-email-status?status=error`);
     }
 
-    res.status(200).json({ message: "Email verified successfully." });
+    // Redirect to frontend success page with success status
+    res.redirect(`${process.env.FRONTEND_URL}/verify-email-status?status=success`);
   } catch (error) {
     console.error("Error in email verification:", error);
-    res.status(500).json({ error: "Internal Server Error" });
+    res.redirect(`${process.env.FRONTEND_URL}/verify-email-status?status=error`);
   }
 };
+
+
 
 export default verifyEmail;
