@@ -1,7 +1,6 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
-import User from "../models/User.js";
 
 const signup = async (req, res) => {
   try {
@@ -39,8 +38,8 @@ const signup = async (req, res) => {
       return res.status(400).json({ error: `${duplicateField} is already registered.` });
     }
 
-    // Generate hashed password with salt
-    const hashedPassword = await bcrypt.hash(password, 10); 
+    // Hash the password
+    const hashedPassword = await bcrypt.hash(password, 10);
 
     // Create new user with provided and default values
     const newUser = new User({
@@ -51,7 +50,7 @@ const signup = async (req, res) => {
       phoneNumber,
       role: "admin", // Default role
       createdAt: new Date(),
-      userId: (await User.countDocuments()) + 1,
+      userId: counter.value, // Use the incremented value from Counter
       f_name,
       l_name,
       userImage,
@@ -64,13 +63,10 @@ const signup = async (req, res) => {
 
     // Save user to database
     const savedUser = await newUser.save();
-
-    // Generate JWT token for email verification
-    if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET not set in environment");
     const token = jwt.sign({ userId: savedUser._id }, process.env.JWT_SECRET, {
       expiresIn: "1h",
     });
-
+    console.log(`Verification Token for ${email}: ${token}`);
     // Send verification email
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS || !process.env.BASE_URL) {
       throw new Error("Email configuration missing in environment variables.");
@@ -103,6 +99,8 @@ const signup = async (req, res) => {
     res.status(201).json({
       message:
         "User registered successfully. Please check your email to verify your account.",
+
+      user: savedUser,
     });
   } catch (error) {
     console.error("Error in signup:", error);
