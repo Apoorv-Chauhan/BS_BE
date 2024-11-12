@@ -1,9 +1,24 @@
+// Import necessary modules and models
 import bcrypt from "bcryptjs";
-import User from "../models/User.js";
 import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
-import Counter from "../models/Counter.js"; 
+import User from "../models/User.js";
+import Counter from "../models/Counter.js";
 
+// Function to initialize the Counter if it doesn't exist
+const initializeCounter = async () => {
+  try {
+    const userIdCounter = await Counter.findOne({ name: "userId" });
+    if (!userIdCounter) {
+      await Counter.create({ name: "userId", value: 1 });
+      console.log("Initialized userId counter.");
+    }
+  } catch (error) {
+    console.error("Error initializing counter:", error);
+  }
+};
+
+// Signup function
 const signup = async (req, res) => {
   try {
     const {
@@ -22,9 +37,7 @@ const signup = async (req, res) => {
 
     // Validate required fields
     if (!username || !password) {
-      return res
-        .status(400)
-        .json({ error: "Username and password are required." });
+      return res.status(400).json({ error: "Username and password are required." });
     }
 
     // Check if email already exists
@@ -36,17 +49,13 @@ const signup = async (req, res) => {
     // Check if phone number already exists
     const existingPhoneNumber = await User.findOne({ phoneNumber });
     if (existingPhoneNumber) {
-      return res
-        .status(400)
-        .json({ error: "Phone number is already registered." });
+      return res.status(400).json({ error: "Phone number is already registered." });
     }
 
     // Check if company name already exists
     const existingCompanyName = await User.findOne({ companyName });
     if (existingCompanyName) {
-      return res
-        .status(400)
-        .json({ error: "Company name is already registered." });
+      return res.status(400).json({ error: "Company name is already registered." });
     }
 
     // Hash the password
@@ -110,8 +119,7 @@ const signup = async (req, res) => {
     await transporter.sendMail(mailOptions);
 
     res.status(201).json({
-      message:
-        "User registered successfully. Please check your email to verify your account.",
+      message: "User registered successfully. Please check your email to verify your account.",
       user: savedUser,
     });
   } catch (error) {
@@ -119,5 +127,8 @@ const signup = async (req, res) => {
     res.status(500).json({ error: "Internal Server Error" });
   }
 };
+
+// Call initializeCounter function at application startup
+initializeCounter();
 
 export default signup;

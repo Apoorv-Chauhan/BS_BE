@@ -2,6 +2,8 @@ import express from "express";
 import mongoose from "mongoose";
 import bodyparser from "body-parser";
 import dotenv from "dotenv";
+import userRoutes from "./src/routes/userRoutes.js";
+import initializeCounter from "./src/utils/initializeCounter.js";
 // import rateLimit from "express-rate-limit";
 
 dotenv.config();
@@ -10,9 +12,9 @@ const port = 3000;
 const app = express();
 
 app.use(bodyparser.json());
-
+initializeCounter()
 // Import your routes
-import userRoutes from "./src/routes/userRoutes.js";
+
 
 // Set up request rate limiter
 // const limiter = rateLimit({
