@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import User from "../models/User.js";
 import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
+import Counter from "../models/Counter.js"; 
 
 const signup = async (req, res) => {
   try {
@@ -51,6 +52,13 @@ const signup = async (req, res) => {
     // Hash the password
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    // Get the next userId from the Counter collection
+    const counter = await Counter.findOneAndUpdate(
+      { name: "userId" },
+      { $inc: { value: 1 } },
+      { new: true, upsert: true } // Create if it doesn't exist
+    );
+
     // Create new user with provided and default values
     const newUser = new User({
       username,
@@ -60,7 +68,7 @@ const signup = async (req, res) => {
       phoneNumber,
       role: "admin", // Default role
       createdAt: new Date(),
-      userId: (await User.countDocuments()) + 1,
+      userId: counter.value, // Use the incremented value from Counter
       f_name,
       l_name,
       userImage,
@@ -73,10 +81,13 @@ const signup = async (req, res) => {
 
     // Save user to database
     const savedUser = await newUser.save();
+
+    // Generate a JWT for email verification
     const token = jwt.sign({ userId: savedUser._id }, process.env.JWT_SECRET, {
       expiresIn: "1h",
     });
     console.log(`Verification Token for ${email}: ${token}`);
+
     // Send verification email
     const transporter = nodemailer.createTransport({
       service: "Gmail", // Or use your email service
@@ -97,10 +108,10 @@ const signup = async (req, res) => {
     };
 
     await transporter.sendMail(mailOptions);
+
     res.status(201).json({
       message:
         "User registered successfully. Please check your email to verify your account.",
-
       user: savedUser,
     });
   } catch (error) {
