@@ -2,8 +2,7 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
-import User from "../models/User.js";
-import Counter from "../models/Counter.js";
+import counter from "../models/Counter.js"; 
 
 // Function to initialize the Counter if it doesn't exist
 const initializeCounter = async () => {
@@ -37,7 +36,9 @@ const signup = async (req, res) => {
 
     // Validate required fields
     if (!username || !password) {
-      return res.status(400).json({ error: "Username and password are required." });
+      return res
+        .status(400)
+        .json({ error: "Username and password are required." });
     }
 
     // Check if email already exists
@@ -49,24 +50,21 @@ const signup = async (req, res) => {
     // Check if phone number already exists
     const existingPhoneNumber = await User.findOne({ phoneNumber });
     if (existingPhoneNumber) {
-      return res.status(400).json({ error: "Phone number is already registered." });
+      return res
+        .status(400)
+        .json({ error: "Phone number is already registered." });
     }
 
     // Check if company name already exists
     const existingCompanyName = await User.findOne({ companyName });
     if (existingCompanyName) {
-      return res.status(400).json({ error: "Company name is already registered." });
+      return res
+        .status(400)
+        .json({ error: "Company name is already registered." });
     }
 
     // Hash the password
     const hashedPassword = await bcrypt.hash(password, 10);
-
-    // Get the next userId from the Counter collection
-    const counter = await Counter.findOneAndUpdate(
-      { name: "userId" },
-      { $inc: { value: 1 } },
-      { new: true, upsert: true } // Create if it doesn't exist
-    );
 
     // Create new user with provided and default values
     const newUser = new User({
@@ -90,24 +88,29 @@ const signup = async (req, res) => {
 
     // Save user to database
     const savedUser = await newUser.save();
-
-    // Generate a JWT for email verification
     const token = jwt.sign({ userId: savedUser._id }, process.env.JWT_SECRET, {
       expiresIn: "1h",
     });
     console.log(`Verification Token for ${email}: ${token}`);
-
     // Send verification email
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS || !process.env.BASE_URL) {
+      throw new Error("Email configuration missing in environment variables.");
+    }
     const transporter = nodemailer.createTransport({
-      service: "Gmail", // Or use your email service
+      host: "smtp.gmail.com",
+      port: 465, // or 587 for TLS
+      secure: true, // true for port 465, false for other ports
       auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS,
       },
+      // tls: {
+      //   rejectUnauthorized: false,
+      // },
     });
+    
 
     const verificationLink = `${process.env.BASE_URL}/api/users/verify-email?token=${token}`;
-
     const mailOptions = {
       from: process.env.EMAIL_USER,
       to: email,
@@ -119,7 +122,8 @@ const signup = async (req, res) => {
     await transporter.sendMail(mailOptions);
 
     res.status(201).json({
-      message: "User registered successfully. Please check your email to verify your account.",
+      message:
+        "User registered successfully. Please check your email to verify your account.",
       user: savedUser,
     });
   } catch (error) {

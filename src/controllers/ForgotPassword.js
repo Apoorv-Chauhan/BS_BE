@@ -1,80 +1,110 @@
 import nodemailer from "nodemailer";
-import crypto from "crypto";
+import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import User from "../models/User.js";
-const forgotPassword = async (req, res) => {
-  try {
-    const { email } = req.body;
 
-    // Check if the user exists
+const forgotPassword = async (req, res) => {
+  const { email } = req.body;
+
+  try {
+    // Check if user exists
     const user = await User.findOne({ email });
     if (!user) {
-      return res.status(404).json({ error: "User not found." });
+      return res.status(400).json({ status: 400, msg: `User with email ${email} does not exist.` });
     }
 
-    // Generate a reset token and expiry time
-    const resetToken = crypto.randomBytes(32).toString("hex");
-    const resetTokenExpiry = Date.now() + 3600000; // Token valid for 1 hour
+    // Generate password reset token
+    const token = jwt.sign({ email }, process.env.JWT_SECRET, { expiresIn: '1h' });
 
-    // Save the token and expiry to the user's record
-    user.resetPasswordToken = resetToken;
-    user.resetPasswordExpiry = resetTokenExpiry;
+    // Store the token and expiration time in the user document
+    user.resetPasswordToken = token;
+    user.resetPasswordExpiry = Date.now() + 3600000;  // 1 hour from now
     await user.save();
-    console.log(`Password reset token for ${email}: ${resetToken}`);
-    // Send the reset email
+
+    // Set up transporter for sending email
     const transporter = nodemailer.createTransport({
-      service: "Gmail",
+      host: 'smtp.gmail.com',
       port: 465,
-      secure: true, // or your preferred email service
+      secure: true,
       auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS,
       },
+      // tls: {
+      //   rejectUnauthorized: false,
+      // },
     });
 
     const mailOptions = {
       from: process.env.EMAIL_USER,
       to: user.email,
       subject: "Password Reset Request",
-      text: `You requested a password reset. Please click on this link or paste it into your browser to reset your password: ${process.env.BASE_URL}/api/users/reset-password/${resetToken}`,
+      text: `You requested a password reset. Please click on this link or paste it into your browser to reset your password: ${process.env.FRONTEND_URL}/reset-password/${token}`,
     };
 
     await transporter.sendMail(mailOptions);
+    console.log(`Password reset email sent to ${user.email}`);
     res.status(200).json({ message: "Password reset email sent." });
+
   } catch (error) {
     console.error("Error in forgotPassword:", error);
-    res.status(500).json({ error: "Internal Server Error" });
+    if (error.response) {
+      res.status(500).json({ error: "Failed to send reset email." });
+    } else {
+      res.status(500).json({ error: "Internal Server Error" });
+    }
   }
 };
+
 
 const resetPassword = async (req, res) => {
-  try {
-    const { token, newPassword } = req.body;
+  const token = req.params.token;
+  const newPassword = req.body.newPassword;
 
-    // Find the user by token and check if the token is still valid
-    const user = await User.findOne({
-      resetPasswordToken: token,
-      resetPasswordExpiry: { $gt: Date.now() },
-    });
+  if (!token || !newPassword) {
+    return res.status(400).json({ status: 400, error: "Token and newPassword are required." });
+  }
+
+  try {
+    // Verify the token
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    // Find the user by email and reset token
+    const user = await User.findOne({ email: decoded.email, resetPasswordToken: token });
 
     if (!user) {
-      return res.status(400).json({ error: "Invalid or expired token." });
+      return res.status(400).json({ status: 400, error: "Invalid or expired token." });
     }
 
-    // Hash the new password and save it
-    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    // Check if the token has already been used
+    if (!user.resetPasswordToken || user.resetPasswordExpiry < Date.now()) {
+      return res.status(400).json({ status: 400, error: "This reset link has already been used or expired. Please request a new one." });
+    }
+
+    // Hash the new password with a stronger salt round
+    const hashedPassword = await bcrypt.hash(newPassword, 12);
+
+    // Update password and clear the reset token fields
     user.password = hashedPassword;
+    user.resetPasswordToken = undefined;  // Clear reset token
+    user.resetPasswordExpiry = undefined;  // Clear reset token expiration
+    await user.save();  // Save the updated user document
 
-    // Clear the reset token fields
-    user.resetPasswordToken = undefined;
-    user.resetPasswordExpiry = undefined;
+    // Respond success
+    return res.status(200).json({ status: 200, msg: "Password updated successfully." });
 
-    await user.save();
-    res.status(200).json({ message: "Password has been reset successfully." });
   } catch (error) {
-    console.error("Error in resetPassword:", error);
-    res.status(500).json({ error: "Internal Server Error" });
+    if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError') {
+      return res.status(400).json({ status: 400, msg: "Invalid or expired token." });
+    }
+
+    // Log the error for debugging
+    console.error('Error resetting password:', error);
+
+    return res.status(500).json({ status: 500, msg: "An error occurred while resetting the password." });
   }
 };
+
+
 
 export { forgotPassword, resetPassword };

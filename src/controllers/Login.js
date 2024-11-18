@@ -13,10 +13,15 @@ const login = async (req, res) => {
         .json({ error: "Email and password are required." });
     }
 
-    // Find user by email
-    const user = await User.findOne({ email });
+    // Find user by email and project only the fields needed for verification
+    const user = await User.findOne({ email }).select("password verified _id email role");
     if (!user) {
       return res.status(400).json({ error: "Invalid email or password." });
+    }
+
+    // Check if the user's email is verified
+    if (!user.verified) {
+      return res.status(403).json({ error: "Please verify your email before logging in." });
     }
 
     // Compare the provided password with the hashed password in the database
@@ -25,17 +30,18 @@ const login = async (req, res) => {
       return res.status(400).json({ error: "Invalid email or password." });
     }
 
-    // Generate JWT token with email in the payload
+    // Generate JWT token with userId and role in the payload
     const token = jwt.sign(
-      { userId: user._id, email: user.email },
-      process.env.JWT_SECRET, // Replace with your secret key
-      { expiresIn: "1h" } // Token expiration time
+      { userId: user._id, email: user.email, role: user.role },
+      process.env.JWT_SECRET,
+      { expiresIn: "1h" }
     );
 
+    // Respond with the token and a success message
     res.status(200).json({
       message: "Login successful",
       token,
-      user: { ...user._doc, password: undefined },
+      user: { userId: user._id, email: user.email, role: user.role },
     });
   } catch (error) {
     console.error("Error in login:", error);
