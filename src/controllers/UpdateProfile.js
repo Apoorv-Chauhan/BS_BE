@@ -1,9 +1,10 @@
 import User from "../models/User.js";
 import bcrypt from "bcryptjs";
 
+// Update profile controller
 const updateProfile = async (req, res) => {
   try {
-    const { userId } = req.body; // assuming userId is provided in the request body or in req.user if using authentication middleware
+    const { userID } = req.body;
     const {
       username,
       email,
@@ -19,13 +20,12 @@ const updateProfile = async (req, res) => {
       password,
     } = req.body;
 
-    // Find user by ID
-    const user = await User.findById(userId);
+    const user = await User.findOne({ userID });
     if (!user) {
       return res.status(404).json({ error: "User not found" });
     }
 
-    // Update fields, excluding role, userId, verified, and resetPasswordToken
+    // Update fields
     if (username) user.username = username;
     if (email) user.email = email;
     if (companyName) user.companyName = companyName;
@@ -38,13 +38,16 @@ const updateProfile = async (req, res) => {
     if (GST) user.GST = GST;
     if (companyLogo) user.companyLogo = companyLogo;
 
-    // If the password is provided, hash it before saving
+    // Hash password if provided
     if (password) {
       const hashedPassword = await bcrypt.hash(password, 10);
       user.password = hashedPassword;
     }
 
-    // Save the updated user data
+    // Manually update `updatedAt`
+    user.updatedAt = new Date();
+
+    // Save changes
     const updatedUser = await user.save();
 
     res.status(200).json({
@@ -57,4 +60,25 @@ const updateProfile = async (req, res) => {
   }
 };
 
-export default updateProfile;
+
+// Get user details controller
+const getUserDetails = async (req, res) => {
+  try {
+    // Assuming userID is provided in the request params or body
+    const { userID } = req.params;
+
+    // Find the user by userID and exclude sensitive fields
+    const user = await User.findOne({ userID }).select("-password -role -createdAt -updatedAt");
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found." });
+    }
+
+    res.json({ user });
+  } catch (error) {
+    console.error("Error fetching user details:", error);
+    res.status(500).json({ error: "Server error" });
+  }
+};
+
+export { updateProfile, getUserDetails };

@@ -41,7 +41,7 @@ const login = async (req, res) => {
     res.status(200).json({
       message: "Login successful",
       token,
-      user: { userId: user._id, email: user.email, role: user.role },
+      user: { userId: user._id, email: user.email, role: user.role,Id:user.userId },
     });
   } catch (error) {
     console.error("Error in login:", error);

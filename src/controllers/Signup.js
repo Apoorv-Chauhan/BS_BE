@@ -2,14 +2,15 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
-import counter from "../models/Counter.js"; 
+import Counter from "../models/Counter.js";
+import User from "../models/User.js";
 
 // Function to initialize the Counter if it doesn't exist
 const initializeCounter = async () => {
   try {
-    const userIdCounter = await Counter.findOne({ name: "userId" });
+    const userIdCounter = await Counter.findOne({ name: "userID" });
     if (!userIdCounter) {
-      await Counter.create({ name: "userId", value: 1 });
+      await Counter.create({ name: "userID", value: 1 });
       console.log("Initialized userId counter.");
     }
   } catch (error) {
@@ -36,37 +37,34 @@ const signup = async (req, res) => {
 
     // Validate required fields
     if (!username || !password) {
-      return res
-        .status(400)
-        .json({ error: "Username and password are required." });
+      return res.status(400).json({ error: "Username and password are required." });
     }
 
-    // Check if email already exists
-    const existingEmail = await User.findOne({ email });
-    if (existingEmail) {
-      return res.status(400).json({ error: "Email is already registered." });
-    }
+    // Check for existing user with same email, phone number, or company name
+    const existingUser = await User.findOne({
+      $or: [{ email }, { phoneNumber }, { companyName }]
+    });
 
-    // Check if phone number already exists
-    const existingPhoneNumber = await User.findOne({ phoneNumber });
-    if (existingPhoneNumber) {
-      return res
-        .status(400)
-        .json({ error: "Phone number is already registered." });
-    }
-
-    // Check if company name already exists
-    const existingCompanyName = await User.findOne({ companyName });
-    if (existingCompanyName) {
-      return res
-        .status(400)
-        .json({ error: "Company name is already registered." });
+    if (existingUser) {
+      const errorField = existingUser.email === email
+        ? "Email"
+        : existingUser.phoneNumber === phoneNumber
+        ? "Phone number"
+        : "Company name";
+      return res.status(400).json({ error: `${errorField} is already registered.` });
     }
 
     // Hash the password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create new user with provided and default values
+    // Fetch and increment userId counter atomically
+    const userIdCounter = await Counter.findOneAndUpdate(
+      { name: "userId" },
+      { $inc: { value: 1 } },
+      { new: true, upsert: true } // Ensures creation if not found
+    );
+
+    // Create new user with the incremented counter value
     const newUser = new User({
       username,
       password: hashedPassword,
@@ -75,7 +73,7 @@ const signup = async (req, res) => {
       phoneNumber,
       role: "admin", // Default role
       createdAt: new Date(),
-      userId: counter.value, // Use the incremented value from Counter
+      userID: userIdCounter.value, // Use the incremented value from Counter
       f_name,
       l_name,
       userImage,
@@ -88,27 +86,18 @@ const signup = async (req, res) => {
 
     // Save user to database
     const savedUser = await newUser.save();
-    const token = jwt.sign({ userId: savedUser._id }, process.env.JWT_SECRET, {
-      expiresIn: "1h",
-    });
-    console.log(`Verification Token for ${email}: ${token}`);
+    const token = jwt.sign({ userId: savedUser._id }, process.env.JWT_SECRET, { expiresIn: "1h" });
+
     // Send verification email
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS || !process.env.BASE_URL) {
-      throw new Error("Email configuration missing in environment variables.");
-    }
     const transporter = nodemailer.createTransport({
       host: "smtp.gmail.com",
-      port: 465, // or 587 for TLS
-      secure: true, // true for port 465, false for other ports
+      port: 465,
+      secure: true,
       auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS,
       },
-      // tls: {
-      //   rejectUnauthorized: false,
-      // },
     });
-    
 
     const verificationLink = `${process.env.BASE_URL}/api/users/verify-email?token=${token}`;
     const mailOptions = {
@@ -122,8 +111,7 @@ const signup = async (req, res) => {
     await transporter.sendMail(mailOptions);
 
     res.status(201).json({
-      message:
-        "User registered successfully. Please check your email to verify your account.",
+      message: "User registered successfully. Please check your email to verify your account.",
       user: savedUser,
     });
   } catch (error) {

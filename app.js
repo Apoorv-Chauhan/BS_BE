@@ -14,7 +14,7 @@ app.use(bodyparser.json());
 
 // Import your routes
 
-
+import userRoutes from './src/routes/userRoutes.js'
 // Set up request rate limiter
 // const limiter = rateLimit({
 //   windowMs: 15 * 60 * 1000, // 15 minutes
