@@ -5,6 +5,7 @@ import nodemailer from "nodemailer";
 import Counter from "../models/Counter.js";
 import User from "../models/User.js";
 
+
 // Function to initialize the Counter if it doesn't exist
 const initializeCounter = async () => {
   try {
@@ -73,6 +74,7 @@ const signup = async (req, res) => {
       phoneNumber,
       role: "admin", // Default role
       createdAt: new Date(),
+
       userID: userIdCounter.value, // Use the incremented value from Counter
       f_name,
       l_name,
