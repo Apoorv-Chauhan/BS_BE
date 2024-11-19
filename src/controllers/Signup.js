@@ -1,6 +1,8 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
+import User from "../models/User.js";
+import Counter from "../models/Counter.js";
 
 const signup = async (req, res) => {
   try {
@@ -50,7 +52,7 @@ const signup = async (req, res) => {
       phoneNumber,
       role: "admin", // Default role
       createdAt: new Date(),
-      userId: counter.value, // Use the incremented value from Counter
+      userId: (await User.countDocuments()) + 1, //Counter.value  // Use the incremented value from Counter
       f_name,
       l_name,
       userImage,
