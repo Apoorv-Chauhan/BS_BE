@@ -1,9 +1,25 @@
+// Import necessary modules and models
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
-import User from "../models/User.js";
 import Counter from "../models/Counter.js";
+import User from "../models/User.js";
 
+
+// Function to initialize the Counter if it doesn't exist
+const initializeCounter = async () => {
+  try {
+    const userIdCounter = await Counter.findOne({ name: "userID" });
+    if (!userIdCounter) {
+      await Counter.create({ name: "userID", value: 1 });
+      console.log("Initialized userId counter.");
+    }
+  } catch (error) {
+    console.error("Error initializing counter:", error);
+  }
+};
+
+// Signup function
 const signup = async (req, res) => {
   try {
     const {
@@ -21,29 +37,35 @@ const signup = async (req, res) => {
     } = req.body;
 
     // Validate required fields
-    if (!username || !password || !email || !phoneNumber || !companyName) {
-      return res
-        .status(400)
-        .json({ error: "Username, password, email, phone number, and company name are required." });
+    if (!username || !password) {
+      return res.status(400).json({ error: "Username and password are required." });
     }
 
-    // Check if user already exists by email, phone, or company name
+    // Check for existing user with same email, phone number, or company name
     const existingUser = await User.findOne({
-      $or: [{ email }, { phoneNumber }, { companyName }],
+      $or: [{ email }, { phoneNumber }, { companyName }]
     });
+
     if (existingUser) {
-      const duplicateField = existingUser.email === email
+      const errorField = existingUser.email === email
         ? "Email"
         : existingUser.phoneNumber === phoneNumber
         ? "Phone number"
         : "Company name";
-      return res.status(400).json({ error: `${duplicateField} is already registered.` });
+      return res.status(400).json({ error: `${errorField} is already registered.` });
     }
 
     // Hash the password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create new user with provided and default values
+    // Fetch and increment userId counter atomically
+    const userIdCounter = await Counter.findOneAndUpdate(
+      { name: "userId" },
+      { $inc: { value: 1 } },
+      { new: true, upsert: true } // Ensures creation if not found
+    );
+
+    // Create new user with the incremented counter value
     const newUser = new User({
       username,
       password: hashedPassword,
@@ -52,7 +74,8 @@ const signup = async (req, res) => {
       phoneNumber,
       role: "admin", // Default role
       createdAt: new Date(),
-      userId: (await User.countDocuments()) + 1, //Counter.value  // Use the incremented value from Counter
+
+      userID: userIdCounter.value, // Use the incremented value from Counter
       f_name,
       l_name,
       userImage,
@@ -65,27 +88,18 @@ const signup = async (req, res) => {
 
     // Save user to database
     const savedUser = await newUser.save();
-    const token = jwt.sign({ userId: savedUser._id }, process.env.JWT_SECRET, {
-      expiresIn: "1h",
-    });
-    console.log(`Verification Token for ${email}: ${token}`);
+    const token = jwt.sign({ userId: savedUser._id }, process.env.JWT_SECRET, { expiresIn: "1h" });
+
     // Send verification email
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS || !process.env.BASE_URL) {
-      throw new Error("Email configuration missing in environment variables.");
-    }
     const transporter = nodemailer.createTransport({
       host: "smtp.gmail.com",
-      port: 465, // or 587 for TLS
-      secure: true, // true for port 465, false for other ports
+      port: 465,
+      secure: true,
       auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS,
       },
-      // tls: {
-      //   rejectUnauthorized: false,
-      // },
     });
-    
 
     const verificationLink = `${process.env.BASE_URL}/api/users/verify-email?token=${token}`;
     const mailOptions = {
@@ -99,9 +113,7 @@ const signup = async (req, res) => {
     await transporter.sendMail(mailOptions);
 
     res.status(201).json({
-      message:
-        "User registered successfully. Please check your email to verify your account.",
-
+      message: "User registered successfully. Please check your email to verify your account.",
       user: savedUser,
     });
   } catch (error) {
@@ -109,5 +121,8 @@ const signup = async (req, res) => {
     res.status(500).json({ error: "Internal Server Error" });
   }
 };
+
+// Call initializeCounter function at application startup
+initializeCounter();
 
 export default signup;

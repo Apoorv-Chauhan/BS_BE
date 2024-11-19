@@ -1,53 +1,32 @@
-import express from "express";
-import mongoose from "mongoose";
-import bodyparser from "body-parser";
+import cors from "cors";
 import dotenv from "dotenv";
-import cors from 'cors'
-
-// import rateLimit from "express-rate-limit";
-
+import express from "express";
+import { connectDb } from "./src/config/dbConfig.js";
 dotenv.config();
-
-
-const port = 3000;
-const app = express();
-
-app.use(bodyparser.json());
-app.use(cors());
 
 // Import your routes
 import userRoutes from "./src/routes/userRoutes.js";
 
-// Set up request rate limiter
-// const limiter = rateLimit({
-//   windowMs: 15 * 60 * 1000, // 15 minutes
-//   max: 100, // limit each IP to 100 requests per windowMs
-//   message: "Too many requests from this IP, please try again after 15 minutes",
-// });
+const port = process.env.PORT || 5000;
 
-// // Apply the rate limit to all requests
-// app.use(limiter);
+const app = express();
 
-// Database connection
-const DB_URI = process.env.MONGODB_URI;
+app.use(express.json());
+app.use(cors());
 
-mongoose
-  .connect(DB_URI)
-  .then(() => {
-    console.log("Mongoose default connection is done");
-  })
-  .catch((err) => {
-    console.log(err);
-  });
-
-// Define routes
+// Routes
 app.use("/api/users", userRoutes);
 
 // Start server
-try {
-  app.listen(port, () => {
-    console.log(`Server is running on port ${port}`);
-  });
-} catch (error) {
-  console.error("Error starting the server:", error);
+async function startServer() {
+  try {
+    await connectDb();
+    app.listen(port, () => {
+      console.log(`Server is running on port ${port}`);
+    });
+  } catch (error) {
+    console.error("Failed to start the server:", error);
+  }
 }
+
+startServer();

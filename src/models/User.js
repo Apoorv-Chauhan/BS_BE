@@ -8,7 +8,7 @@ const userSchema = new mongoose.Schema({
   password: { type: String, required: true },
   role: { type: String },
   createdAt: { type: Date, default: Date.now },
-  userId: { type: Number, unique: true },
+  userID: { type: Number, unique: true },
   firstName: { type: String, default: null },
   lastName: { type: String, default: null },
   userImage: { type: String, default: null },
@@ -19,7 +19,9 @@ const userSchema = new mongoose.Schema({
   verified: { type: Boolean, default: false },
   resetPasswordToken: String,
   resetPasswordExpiry: Date,
-});
+},
+{ timestamps: true }
+);
 
 const User = mongoose.model("User", userSchema);
 export default User;
