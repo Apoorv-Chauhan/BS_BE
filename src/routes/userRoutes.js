@@ -1,8 +1,8 @@
 import express from "express";
-import {
-  updateProfile,
-  getUserDetails,
-} from "../controllers/userController/UpdateProfile.js";
+import signup from "../controllers/Signup.js";
+import login from "./../controllers/Login.js";
+import verifyEmail from "./../controllers/VerifyEmail.js";
+import { updateProfile, getUserDetails } from "../controllers/UpdateProfile.js";
 import {
   forgotPassword,
   resetPassword,
@@ -17,6 +17,8 @@ const router = express.Router();
 router.post("/signup", signup);
 
 router.post("/login", login);
+
+router.post("/logout", logout);
 
 router.get("/verify-email", verifyEmail);
 
