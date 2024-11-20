@@ -2,16 +2,15 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
-import Counter from "../models/Counter.js";
-import User from "../models/User.js";
+import Counter from "../../models/Counter.js";
+import User from "../../models/User.js";
 
-// Function to initialize the Counter if it doesn't exist
 const initializeCounter = async () => {
   try {
-    const userIdCounter = await Counter.findOne({ name: "userID" });
-    if (!userIdCounter) {
-      await Counter.create({ name: "userID", value: 1 });
-      console.log("Initialized userId counter.");
+    const existingCounter = await Counter.findOne({ name: "userId" });
+    if (!existingCounter) {
+      await Counter.create({ name: "userId", value: 0 });
+      console.log("Counter initialized successfully.");
     }
   } catch (error) {
     console.error("Error initializing counter:", error);
@@ -37,21 +36,26 @@ const signup = async (req, res) => {
 
     // Validate required fields
     if (!username || !password) {
-      return res.status(400).json({ error: "Username and password are required." });
+      return res
+        .status(400)
+        .json({ error: "Username and password are required." });
     }
 
     // Check for existing user with same email, phone number, or company name
     const existingUser = await User.findOne({
-      $or: [{ email }, { phoneNumber }, { companyName }]
+      $or: [{ email }, { phoneNumber }, { companyName }],
     });
 
     if (existingUser) {
-      const errorField = existingUser.email === email
-        ? "Email"
-        : existingUser.phoneNumber === phoneNumber
-        ? "Phone number"
-        : "Company name";
-      return res.status(400).json({ error: `${errorField} is already registered.` });
+      const errorField =
+        existingUser.email === email
+          ? "Email"
+          : existingUser.phoneNumber === phoneNumber
+          ? "Phone number"
+          : "Company name";
+      return res
+        .status(400)
+        .json({ error: `${errorField} is already registered.` });
     }
 
     // Hash the password
@@ -86,7 +90,9 @@ const signup = async (req, res) => {
 
     // Save user to database
     const savedUser = await newUser.save();
-    const token = jwt.sign({ userId: savedUser._id }, process.env.JWT_SECRET, { expiresIn: "1h" });
+    const token = jwt.sign({ userId: savedUser._id }, process.env.JWT_SECRET, {
+      expiresIn: "1h",
+    });
 
     // Send verification email
     const transporter = nodemailer.createTransport({
@@ -111,7 +117,8 @@ const signup = async (req, res) => {
     await transporter.sendMail(mailOptions);
 
     res.status(201).json({
-      message: "User registered successfully. Please check your email to verify your account.",
+      message:
+        "User registered successfully. Please check your email to verify your account.",
       user: savedUser,
     });
   } catch (error) {

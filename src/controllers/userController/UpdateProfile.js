@@ -1,4 +1,4 @@
-import User from "../models/User.js";
+import User from "../../models/User.js";
 import bcrypt from "bcryptjs";
 
 // Update profile controller
@@ -60,7 +60,6 @@ const updateProfile = async (req, res) => {
   }
 };
 
-
 // Get user details controller
 const getUserDetails = async (req, res) => {
   try {
@@ -68,7 +67,9 @@ const getUserDetails = async (req, res) => {
     const { userID } = req.params;
 
     // Find the user by userID and exclude sensitive fields
-    const user = await User.findOne({ userID }).select("-password -role -createdAt -updatedAt");
+    const user = await User.findOne({ userID }).select(
+      "-password -role -createdAt -updatedAt"
+    );
 
     if (!user) {
       return res.status(404).json({ error: "User not found." });

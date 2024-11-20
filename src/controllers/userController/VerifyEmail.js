@@ -1,4 +1,4 @@
-import User from "../models/User.js";
+import User from "../../models/User.js";
 import jwt from "jsonwebtoken";
 const verifyEmail = async (req, res) => {
   console.log("Verify email route hit"); // This should log if the route is accessed
@@ -12,17 +12,21 @@ const verifyEmail = async (req, res) => {
     // Find the user and update the `verified` status
     const user = await User.findByIdAndUpdate(userId, { verified: true });
     if (!user) {
-      return res.redirect(`${process.env.FRONTEND_URL}/verify-email-status?status=error`);
+      return res.redirect(
+        `${process.env.FRONTEND_URL}/verify-email-status?status=error`
+      );
     }
 
     // Redirect to frontend success page with success status
-    res.redirect(`${process.env.FRONTEND_URL}/verify-email-status?status=success`);
+    res.redirect(
+      `${process.env.FRONTEND_URL}/verify-email-status?status=success`
+    );
   } catch (error) {
     console.error("Error in email verification:", error);
-    res.redirect(`${process.env.FRONTEND_URL}/verify-email-status?status=error`);
+    res.redirect(
+      `${process.env.FRONTEND_URL}/verify-email-status?status=error`
+    );
   }
 };
-
-
 
 export default verifyEmail;
