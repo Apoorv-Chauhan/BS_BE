@@ -2,8 +2,8 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
-import Counter from "../models/Counter.js";
-import User from "../models/User.js";
+import Counter from "../../models/Counter.js";
+import User from "../../models/User.js";
 
 const initializeCounter = async () => {
   try {
