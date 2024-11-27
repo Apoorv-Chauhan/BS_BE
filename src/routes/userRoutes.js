@@ -2,14 +2,16 @@ import express from "express";
 import signup from "../controllers/userController/Signup.js";
 import login from "../controllers/userController/Login.js";
 import verifyEmail from "../controllers/userController/VerifyEmail.js";
-import { updateProfile, getUserDetails } from "../controllers/userController/UpdateProfile.js";
+import {
+  updateProfile,
+  getUserDetails,
+} from "../controllers/userController/UpdateProfile.js";
 import {
   forgotPassword,
   resetPassword,
 } from "../controllers/userController/ForgotPassword.js";
 import authMiddleware from "../utils/authMiddleware.js";
-import logout from "../controllers/Logout.js";
-
+import logout from "../controllers/userController/Logout.js";
 
 const router = express.Router();
 
