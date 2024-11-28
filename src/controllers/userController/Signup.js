@@ -82,7 +82,6 @@ const signup = async (req, res) => {
       f_name,
       l_name,
       userImage,
-      defaultLanguage: "English",
       address,
       GST,
       companyLogo,
