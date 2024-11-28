@@ -1,23 +1,40 @@
 import User from "../../models/User.js";
 import jwt from "jsonwebtoken";
+
 const verifyEmail = async (req, res) => {
-  console.log("Verify email route hit"); // This should log if the route is accessed
+  console.log("Verify email route hit");
   try {
     const { token } = req.query;
+
+    if (!token) {
+      return res.redirect(
+        `${process.env.FRONTEND_URL}/verify-email-status?status=error`
+      );
+    }
 
     // Verify the token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const userId = decoded.userId;
 
-    // Find the user and update the `verified` status
-    const user = await User.findByIdAndUpdate(userId, { verified: true });
+    // Check if the user exists and is already verified
+    const user = await User.findById(userId);
     if (!user) {
       return res.redirect(
         `${process.env.FRONTEND_URL}/verify-email-status?status=error`
       );
     }
 
-    // Redirect to frontend success page with success status
+    if (user.verified) {
+      return res.redirect(
+        `${process.env.FRONTEND_URL}/verify-email-status?status=already-verified`
+      );
+    }
+
+    // Update user as verified
+    user.verified = true;
+    await user.save();
+
+    // Redirect to success page
     res.redirect(
       `${process.env.FRONTEND_URL}/verify-email-status?status=success`
     );

@@ -13,7 +13,10 @@ const userSchema = new mongoose.Schema(
     uuid: { type: String, unique: true },
     firstName: { type: String, default: null },
     lastName: { type: String, default: null },
-    userImage: { type: String, default: null },
+    userImage: {
+      type: String,
+      default: "https://cdn-icons-png.flaticon.com/512/6522/6522516.png",
+    },
     address: { type: String, default: null },
     GST: { type: String, default: null },
     companyLogo: { type: String, default: null },
