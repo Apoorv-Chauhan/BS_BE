@@ -5,6 +5,18 @@ import Counter from "../../models/Counter.js";
 import User from "../../models/User.js";
 import { v4 as uuidv4 } from "uuid";
 
+const initializeCounter = async () => {
+  try {
+    const existingCounter = await Counter.findOne({ name: "userId" });
+    if (!existingCounter) {
+      await Counter.create({ name: "userId", value: 0 });
+      console.log("Counter initialized successfully.");
+    }
+  } catch (error) {
+    console.error("Error initializing counter:", error);
+  }
+};
+
 const signup = async (req, res) => {
   try {
     const {
@@ -74,7 +86,7 @@ const signup = async (req, res) => {
     const savedUser = await newUser.save();
 
     const token = jwt.sign({ userId: savedUser._id }, process.env.JWT_SECRET, {
-      expiresIn: "1d", // Token now valid for 1 day
+      expiresIn: "1d",
     });
 
     const transporter = nodemailer.createTransport({
@@ -108,5 +120,5 @@ const signup = async (req, res) => {
     res.status(500).json({ error: "Internal Server Error" });
   }
 };
-
+initializeCounter();
 export default signup;
