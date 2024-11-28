@@ -13,8 +13,9 @@ const login = async (req, res) => {
         .json({ error: "Email and password are required." });
     }
 
-    // Find user by email and project only the fields needed for verification
-    const user = await User.findOne({ email }).select("_id email role userID");
+    const user = await User.findOne({ email }).select(
+      "_id email role userID verified password"
+    );
     if (!user) {
       return res.status(400).json({ error: "Invalid email or password." });
     }

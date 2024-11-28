@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
 import Counter from "../../models/Counter.js";
 import User from "../../models/User.js";
+import { v4 as uuidv4 } from "uuid";
 
 const initializeCounter = async () => {
   try {
@@ -67,7 +68,7 @@ const signup = async (req, res) => {
       { $inc: { value: 1 } },
       { new: true, upsert: true } // Ensures creation if not found
     );
-
+    const userUUID = uuidv4();
     // Create new user with the incremented counter value
     const newUser = new User({
       username,
@@ -75,14 +76,14 @@ const signup = async (req, res) => {
       email,
       companyName,
       phoneNumber,
-      role: "admin", // Default role
+      role: "admin",
       createdAt: new Date(),
 
-      userID: userIdCounter.value, // Use the incremented value from Counter
+      userID: userIdCounter.value,
+      uuid: userUUID,
       f_name,
       l_name,
       userImage,
-      defaultLanguage: "English",
       address,
       GST,
       companyLogo,
