@@ -10,6 +10,7 @@ const userSchema = new mongoose.Schema(
     role: { type: String },
     createdAt: { type: Date, default: Date.now },
     userID: { type: Number, unique: true },
+    uuid: { type: String, unique: true },
     firstName: { type: String, default: null },
     lastName: { type: String, default: null },
     userImage: { type: String, default: null },
