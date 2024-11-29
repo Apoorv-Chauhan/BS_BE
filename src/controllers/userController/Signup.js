@@ -1,4 +1,3 @@
-// Import necessary modules and models
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
@@ -18,7 +17,6 @@ const initializeCounter = async () => {
   }
 };
 
-// Signup function
 const signup = async (req, res) => {
   try {
     const {
@@ -35,14 +33,12 @@ const signup = async (req, res) => {
       companyLogo,
     } = req.body;
 
-    // Validate required fields
     if (!username || !password) {
       return res
         .status(400)
         .json({ error: "Username and password are required." });
     }
 
-    // Check for existing user with same email, phone number, or company name
     const existingUser = await User.findOne({
       $or: [{ email }, { phoneNumber }, { companyName }],
     });
@@ -59,17 +55,15 @@ const signup = async (req, res) => {
         .json({ error: `${errorField} is already registered.` });
     }
 
-    // Hash the password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Fetch and increment userId counter atomically
     const userIdCounter = await Counter.findOneAndUpdate(
       { name: "userId" },
       { $inc: { value: 1 } },
-      { new: true, upsert: true } // Ensures creation if not found
+      { new: true, upsert: true }
     );
     const userUUID = uuidv4();
-    // Create new user with the incremented counter value
+
     const newUser = new User({
       username,
       password: hashedPassword,
@@ -78,7 +72,6 @@ const signup = async (req, res) => {
       phoneNumber,
       role: "admin",
       createdAt: new Date(),
-
       userID: userIdCounter.value,
       uuid: userUUID,
       f_name,
@@ -90,13 +83,12 @@ const signup = async (req, res) => {
       verified: false,
     });
 
-    // Save user to database
     const savedUser = await newUser.save();
+
     const token = jwt.sign({ userId: savedUser._id }, process.env.JWT_SECRET, {
-      expiresIn: "1h",
+      expiresIn: "1d",
     });
 
-    // Send verification email
     const transporter = nodemailer.createTransport({
       host: "smtp.gmail.com",
       port: 465,
@@ -128,8 +120,5 @@ const signup = async (req, res) => {
     res.status(500).json({ error: "Internal Server Error" });
   }
 };
-
-// Call initializeCounter function at application startup
 initializeCounter();
-
 export default signup;
