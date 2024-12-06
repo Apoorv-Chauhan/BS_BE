@@ -12,10 +12,9 @@ const port = process.env.PORT || 5000;
 
 const app = express();
 
-app.use(express.json());
 app.use(cors());
-// app.use("/public", express.static(path.join("src/public")));
-// Routes
+app.use(express.json()); // Allows handling JSON payloads in other routes
+app.use(express.urlencoded({ extended: true }));
 app.use("/api/users", userRoutes);
 
 // Start server
