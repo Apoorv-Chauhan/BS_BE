@@ -12,6 +12,7 @@ import {
 } from "../controllers/userController/ForgotPassword.js";
 import authMiddleware from "../utils/authMiddleware.js";
 import logout from "../controllers/userController/Logout.js";
+import { uploadProfileImage } from "../controllers/userController/ProfileImageUploading.js";
 
 const router = express.Router();
 
@@ -22,6 +23,8 @@ router.post("/login", login);
 router.post("/logout", logout);
 
 router.get("/verify-email", verifyEmail);
+
+router.post("/upload-profile-image", uploadProfileImage);
 
 router.get("/profile/:userID", authMiddleware, getUserDetails);
 
