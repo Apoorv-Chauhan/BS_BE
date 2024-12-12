@@ -1,12 +1,13 @@
 import cors from "cors";
 import dotenv from "dotenv";
 import express from "express";
-import path from "path";
+// import path from "path";
 import { connectDb } from "./src/config/dbConfig.js";
 dotenv.config();
 
 // Import your routes
 import userRoutes from "./src/routes/userRoutes.js";
+import categoryRoutes from "./src/routes/categoryRoutes.js";
 
 const port = process.env.PORT || 5000;
 
@@ -15,7 +16,8 @@ const app = express();
 app.use(cors());
 app.use(express.json()); // Allows handling JSON payloads in other routes
 app.use(express.urlencoded({ extended: true }));
-app.use("/api/users", userRoutes);
+app.use("/api/users/v1", userRoutes);
+app.use("/api/category/v1", categoryRoutes);
 
 // Start server
 async function startServer() {
