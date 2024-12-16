@@ -1,0 +1,57 @@
+import mongoose from "mongoose";
+
+// Product Schema
+const ProductSchema = new mongoose.Schema({
+  pname: { type: String, required: true },
+  p_image: { type: String },
+  brand: { type: mongoose.Schema.Types.ObjectId, ref: "Brand", required: true },
+  barcode_symbology: { type: String },
+  product_code: { type: String },
+  purchase_price: { type: Number, required: true },
+  selling_price: { type: Number, required: true },
+  gst_percent: { type: Number, required: true },
+  stock: { type: Number, required: true },
+  p_id: { type: String, unique: true },
+  selling_count: { type: Number, default: 0 },
+  category: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Category",
+    required: true,
+  },
+  units: { type: mongoose.Schema.Types.ObjectId, ref: "Unit" },
+  unit_price: { type: Number },
+  stock_last_update: { type: Date, default: Date.now },
+});
+
+// Category Schema
+const CategorySchema = new mongoose.Schema({
+  category_name: { type: String, required: true },
+  category_code: { type: String, unique: true, required: true },
+  company_name: { type: String, required: true },
+});
+
+// Brand Schema
+const BrandSchema = new mongoose.Schema({
+  brand_name: { type: String, required: true },
+  b_image: { type: String },
+  brand_description: { type: String },
+});
+
+// Units Schema
+const UnitSchema = new mongoose.Schema({
+  unit_name: { type: String, required: true },
+  short_name: { type: String, required: true },
+});
+
+// Label Generator Schema
+const LabelSchema = new mongoose.Schema({
+  product_code: { type: String, required: true },
+  paper_size: { type: String, required: true },
+});
+
+// Export Models
+export const Product = mongoose.model("Product", ProductSchema);
+export const Category = mongoose.model("Category", CategorySchema);
+export const Brand = mongoose.model("Brand", BrandSchema);
+export const Unit = mongoose.model("Unit", UnitSchema);
+export const Label = mongoose.model("Label", LabelSchema);
