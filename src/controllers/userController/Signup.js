@@ -4,6 +4,8 @@ import nodemailer from "nodemailer";
 import Counter from "../../models/Counter.js";
 import User from "../../models/User.js";
 import { v4 as uuidv4 } from "uuid";
+import crypto from "crypto";
+
 
 const initializeCounter = async () => {
   try {
@@ -14,6 +16,29 @@ const initializeCounter = async () => {
     }
   } catch (error) {
     console.error("Error initializing counter:", error);
+  }
+};
+
+// Validate referral code
+const validateReferralCode = async (referralCode) => {
+  try {
+    if (!referralCode) {
+      return null; 
+    }
+
+   
+    const referrer = await User.findOne({ referralCode }).select(
+      "_id username uuid email referralCode referrals"
+    );
+
+    if (!referrer) {
+      return null; 
+    }
+
+    return referrer; 
+  } catch (error) {
+    console.error("Error validating referral code:", error);
+    throw new Error("Error validating referral code");
   }
 };
 
@@ -31,7 +56,10 @@ const signup = async (req, res) => {
       address,
       GST,
       companyLogo,
+      manualReferralCode,
     } = req.body;
+
+    const referralCodeFromQuery = req.query.referralCode;
 
     if (!username || !password) {
       return res
@@ -64,6 +92,21 @@ const signup = async (req, res) => {
     );
     const userUUID = uuidv4();
 
+    const generateReferralCode = () => {
+      return crypto.randomBytes(4).toString("hex").toUpperCase();
+    };
+    const newReferralCode = generateReferralCode();
+
+    let referrer = null;
+    const referralCodeToUse = referralCodeFromQuery || manualReferralCode;
+
+    if (referralCodeToUse) {
+      referrer = await validateReferralCode(referralCodeToUse);
+      if (!referrer) {
+        return res.status(400).json({ error: "Invalid referral code provided." });
+      }
+    }
+
     const newUser = new User({
       username,
       password: hashedPassword,
@@ -74,9 +117,12 @@ const signup = async (req, res) => {
       createdAt: new Date(),
       userID: userIdCounter.value,
       uuid: userUUID,
+      referralCode: newReferralCode,
+      referrer: referrer ? referrer._id : null,
       f_name,
       l_name,
-      userImage,
+      userImage:
+        userImage || "https://cdn-icons-png.flaticon.com/512/6522/6522516.png",
       address,
       GST,
       companyLogo,
@@ -84,6 +130,12 @@ const signup = async (req, res) => {
     });
 
     const savedUser = await newUser.save();
+
+    if (referrer) {
+      await User.findByIdAndUpdate(referrer._id, {
+        $push: { referrals: savedUser.uuid },
+      });
+    }
 
     const token = jwt.sign({ userId: savedUser._id }, process.env.JWT_SECRET, {
       expiresIn: "1d",
@@ -110,15 +162,21 @@ const signup = async (req, res) => {
 
     await transporter.sendMail(mailOptions);
 
+    const referralLink = `http://localhost:5000/signup?referralCode=${newReferralCode}`;
+
     res.status(201).json({
       message:
         "User registered successfully. Please check your email to verify your account.",
       user: savedUser,
+      referralLink,
     });
   } catch (error) {
     console.error("Error in signup:", error);
     res.status(500).json({ error: "Internal Server Error" });
   }
 };
+
+
 initializeCounter();
+
 export default signup;
