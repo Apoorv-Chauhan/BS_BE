@@ -9,6 +9,9 @@ dotenv.config();
 import userRoutes from "./src/routes/userRoutes.js";
 import categoryRoutes from "./src/routes/categoryRoutes.js";
 import paymentRoutes from "./src/routes/paymentRoutes.js";
+import brandRoutes from "./src/routes/brandRoutes.js";
+import unitRoutes from "./src/routes/unitRoutes.js";
+
 
 const port = process.env.PORT || 5000;
 
@@ -20,6 +23,9 @@ app.use(express.urlencoded({ extended: true }));
 app.use("/api/users/v1", userRoutes);
 app.use("/api/category/v1", categoryRoutes);
 app.use("/api/payment", paymentRoutes);
+app.use("/api/brand/v1", brandRoutes);
+app.use("/api/unit/v1", unitRoutes);
+
 
 // Start server
 async function startServer() {

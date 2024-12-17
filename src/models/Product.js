@@ -1,6 +1,5 @@
 import mongoose from "mongoose";
 
-// Product Schema
 const ProductSchema = new mongoose.Schema({
   pname: { type: String, required: true },
   p_image: { type: String },
@@ -35,6 +34,7 @@ const BrandSchema = new mongoose.Schema({
   brand_name: { type: String, required: true },
   b_image: { type: String },
   brand_description: { type: String },
+  company_name: { type: String, required: true },
 });
 
 // Units Schema

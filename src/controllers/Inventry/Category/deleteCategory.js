@@ -4,13 +4,13 @@ import User from "../../../models/User.js";
 const deleteCategory = async (req, res) => {
   try {
     const { category_id } = req.params;
-    const { company_name } = req.body;
+    const { companyName } = req.body;
 
-    if (!company_name) {
+    if (!companyName) {
       return res.status(400).json({ error: "Company name is required." });
     }
 
-    const company = await User.findOne({ companyName: company_name });
+    const company = await User.findOne({ companyName: companyName });
 
     if (!company) {
       return res.status(404).json({ error: "Company not found." });

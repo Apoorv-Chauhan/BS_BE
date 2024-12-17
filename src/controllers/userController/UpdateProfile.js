@@ -1,7 +1,6 @@
 import User from "../../models/User.js";
 import bcrypt from "bcryptjs";
 
-// Update profile controller
 const updateProfile = async (req, res) => {
   try {
     const { userID } = req.body;
@@ -38,16 +37,13 @@ const updateProfile = async (req, res) => {
     if (GST) user.GST = GST;
     if (companyLogo) user.companyLogo = companyLogo;
 
-    // Hash password if provided
     if (password) {
       const hashedPassword = await bcrypt.hash(password, 10);
       user.password = hashedPassword;
     }
 
-    // Manually update `updatedAt`
     user.updatedAt = new Date();
 
-    // Save changes
     const updatedUser = await user.save();
 
     res.status(200).json({
@@ -63,10 +59,8 @@ const updateProfile = async (req, res) => {
 // Get user details controller
 const getUserDetails = async (req, res) => {
   try {
-    // Assuming userID is provided in the request params or body
     const { userID } = req.params;
 
-    // Find the user by userID and exclude sensitive fields
     const user = await User.findOne({ userID }).select(
       "-password -role -createdAt -updatedAt"
     );
