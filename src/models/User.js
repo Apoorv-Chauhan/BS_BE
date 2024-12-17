@@ -22,8 +22,20 @@ const userSchema = new mongoose.Schema(
     companyLogo: { type: String, default: null },
     verified: { type: Boolean, default: false },
     resetPasswordToken: String,
-    resetPasswordExpiry: Date,
+    resetPasswordExpiry: Date, 
+    referralCode: { type: String, unique: true }, // Unique referral code for the user
+    referrer: { type: mongoose.Schema.Types.ObjectId, ref: "User" }, // This will store the Referrer ID of Referrer
+   // subscribed: { type: Boolean, default: false },
+   subscription: {
+    plan: { type: String, enum: ["annually", "quarterly", "halfyearly"], default: null },
+    isSubscribed: { type: Boolean, default: false },
+    startDate: { type: Date, default: null },
+    endDate: { type: Date, default: null },
   },
+    wallet: { type: Number, default: 0 }, // Wallet to store reward points
+    //isSubscribed
+    },
+
   { timestamps: true }
 );
 

@@ -13,8 +13,9 @@ const login = async (req, res) => {
         .json({ error: "Email and password are required." });
     }
 
+    // Find the user by email and include necessary fields
     const user = await User.findOne({ email }).select(
-      "_id email role userID verified password"
+      "_id email role userID verified password referralCode uuid"
     );
     if (!user) {
       return res.status(400).json({ error: "Invalid email or password." });
@@ -35,7 +36,12 @@ const login = async (req, res) => {
 
     // Generate JWT token with userId and role in the payload
     const token = jwt.sign(
-      { userId: user._id, email: user.email, role: user.role },
+      {
+        userId: user._id,
+        email: user.email,
+        role: user.role,
+        uuid: user.uuid, // Include UUID for tracking
+      },
       process.env.JWT_SECRET,
       { expiresIn: "1h" }
     );
@@ -43,9 +49,20 @@ const login = async (req, res) => {
     // Set the JWT in a cookie with HTTP-only and secure flags
     res.cookie("authToken", token, {
       httpOnly: true, // Prevents access via JavaScript
-      secure: process.env.NODE_ENV === "production", // Ensures secure cookies in production
-      sameSite: "strict", // Prevents CSRF attacks
-      maxAge: 3600000,
+      secure: process.env.NODE_ENV === "production", // Ensure secure cookies in production
+      sameSite: "strict", // Prevent CSRF attacks
+      maxAge: 3600000, // 1 hour
+    });
+
+    // Directly store the referralCode in decoded form (without encoding)
+    const referralLink = user.referralCode;
+
+    // Set the referral link as a cookie for client-side use (direct, decoded URL)
+    res.cookie("referralLink", referralLink, {
+      httpOnly: false,  // Allow client-side access for sharing
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 3600000, // 1 hour
     });
 
     // Respond with a success message and user details
@@ -55,7 +72,9 @@ const login = async (req, res) => {
         userId: user._id,
         email: user.email,
         role: user.role,
-        Id: user.userID,
+        userID: user.userID,
+        // referralCode: user.referralCode, 
+        // referralLink: referralLink, 
       },
     });
   } catch (error) {
