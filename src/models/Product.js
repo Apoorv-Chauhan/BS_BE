@@ -35,6 +35,7 @@ const BrandSchema = new mongoose.Schema({
   brand_name: { type: String, required: true },
   b_image: { type: String },
   brand_description: { type: String },
+  company_name: { type: String, required: true },
 });
 
 // Units Schema

@@ -8,6 +8,7 @@ dotenv.config();
 // Import your routes
 import userRoutes from "./src/routes/userRoutes.js";
 import categoryRoutes from "./src/routes/categoryRoutes.js";
+import brandRoutes from "./src/routes/brandRoutes.js";
 
 const port = process.env.PORT || 5000;
 
@@ -18,6 +19,7 @@ app.use(express.json()); // Allows handling JSON payloads in other routes
 app.use(express.urlencoded({ extended: true }));
 app.use("/api/users/v1", userRoutes);
 app.use("/api/category/v1", categoryRoutes);
+app.use("/api/brand/v1", brandRoutes);
 
 // Start server
 async function startServer() {
