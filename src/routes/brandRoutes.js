@@ -6,10 +6,11 @@ import {
 } from "../controllers/Inventry/Brand/getBrand.js";
 import updateBrandById from "../controllers/Inventry/Brand/updateBrand.js";
 import deleteBrandById from "../controllers/Inventry/Brand/deleteBrand.js";
+import uploadBrandImage from "../controllers/Inventry/Brand/brandImage.js";
 
 const router = express.Router();
 
-router.post("/create", createBrand);
+router.post("/create", uploadBrandImage, createBrand);
 
 router.get("/", getAllBrands);
 

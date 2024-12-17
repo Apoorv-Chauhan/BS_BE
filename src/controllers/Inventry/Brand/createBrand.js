@@ -1,9 +1,9 @@
-import User from "../../../models/User.js";
 import { Brand } from "../../../models/Product.js";
+import User from "../../../models/User.js";
 
 const createBrand = async (req, res) => {
   try {
-    const { company_name, brand_name, b_image, brand_description } = req.body;
+    const { company_name, brand_name, brand_description } = req.body;
 
     if (!company_name || !brand_name) {
       return res.status(400).json({
@@ -18,7 +18,7 @@ const createBrand = async (req, res) => {
 
     const brand = new Brand({
       brand_name,
-      b_image,
+      b_image: req.body.b_image,
       brand_description,
       company_name,
     });
