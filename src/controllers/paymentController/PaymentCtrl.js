@@ -5,21 +5,18 @@ import Payment from '../../models/Payment.js';
 
 dotenv.config();
 
-// Validate Razorpay API Keys
 if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
   throw new Error("Razorpay API keys are missing in environment variables");
 }
 
-// Initialize Razorpay Instance
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
   key_secret: process.env.RAZORPAY_KEY_SECRET,
 });
 
-// Create Razorpay Order
+
 export const createOrder = async (req, res) => {
   try {
-    // Validate Request Body
     const { amount, currency, notes, payment_capture = 1 } = req.body;
 
     if (!amount || !currency) {
@@ -27,11 +24,11 @@ export const createOrder = async (req, res) => {
     }
 
     const options = {
-      amount: amount * 100, // Convert amount to smallest currency unit (e.g., paisa for INR)
+      amount: amount * 100, 
       currency,
-      receipt: `receipt_${Date.now()}`, // Optional: Create a unique receipt ID
-      notes, // Optional: Custom notes for the transaction
-      payment_capture, // Optional: 1 for automatic capture, 0 for manual capture
+      receipt: `receipt_${Date.now()}`, 
+      notes, 
+      payment_capture, 
     };
 
     const order = await razorpay.orders.create(options);
@@ -53,18 +50,15 @@ export const validateOrder = async (req, res) => {
   const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
 
   try {
-    // Ensure required fields are present
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
       return res.status(400).send("Missing required fields for validation");
     }
-
-    // Fetch order details to get the amount (Razorpay's order object)
     const order = await razorpay.orders.fetch(razorpay_order_id);
     if (!order) {
       return res.status(400).send("Order not found");
     }
 
-    const { amount: orderAmount } = order; // Get the amount from the order object
+    const { amount: orderAmount } = order; 
 
     // Generate HMAC
     const sha = crypto.createHmac("sha256", process.env.RAZORPAY_KEY_SECRET);
@@ -76,21 +70,18 @@ export const validateOrder = async (req, res) => {
       return res.status(400).json({ msg: "Transaction is not legitimate!" });
     }
 
-    // Save payment details to the database
     const payment = new Payment({
       razorpay_order_id,
       razorpay_payment_id,
       razorpay_signature,
-      amount: orderAmount / 100, // Convert the amount back to the original value (in INR or other currency)
-      currency: "INR", // Use the correct currency (you can dynamically fetch this if needed)
-      status: "success", // Assume success unless the signature mismatch occurs
+      amount: orderAmount / 100, 
+      currency: "INR", 
+      status: "success", 
     });
 
-    await payment.save(); // Save the payment details
+    await payment.save(); 
 
-    console.log("Payment saved successfully:", payment);
-
-    // Send the success response
+   // console.log("Payment saved successfully:", payment);
     res.status(200).json({
       msg: "Payment verification successful",
       orderId: razorpay_order_id,

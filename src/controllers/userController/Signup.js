@@ -6,7 +6,7 @@ import User from "../../models/User.js";
 import { v4 as uuidv4 } from "uuid";
 import crypto from "crypto";
 
-// Initialize counter for user IDs
+
 const initializeCounter = async () => {
   try {
     const existingCounter = await Counter.findOne({ name: "userId" });
@@ -23,19 +23,19 @@ const initializeCounter = async () => {
 const validateReferralCode = async (referralCode) => {
   try {
     if (!referralCode) {
-      return null; // No referral code provided
+      return null; 
     }
 
-    // Find the user with the matching referral code
+   
     const referrer = await User.findOne({ referralCode }).select(
       "_id username uuid email referralCode referrals"
     );
 
     if (!referrer) {
-      return null; // Invalid referral code
+      return null; 
     }
 
-    return referrer; // Return valid referrer
+    return referrer; 
   } catch (error) {
     console.error("Error validating referral code:", error);
     throw new Error("Error validating referral code");
@@ -169,14 +169,6 @@ const signup = async (req, res) => {
         "User registered successfully. Please check your email to verify your account.",
       user: savedUser,
       referralLink,
-      // referrer: referrer
-      //   ? {
-      //       referrerId: referrer._id,
-      //       username: referrer.username,
-      //       email: referrer.email,
-      //       UUID: referrer.uuid,
-      //     }
-      //   : null,
     });
   } catch (error) {
     console.error("Error in signup:", error);
@@ -185,7 +177,6 @@ const signup = async (req, res) => {
 };
 
 
-// Initialize counter
 initializeCounter();
 
 export default signup;

@@ -1,10 +1,9 @@
-import express from "express"; // Import express
-import { createOrder, validateOrder } from "../controllers/paymentController/PaymentCtrl.js"; // Import your controller functions
+import express from "express"; 
+import { createOrder, validateOrder } from "../controllers/paymentController/PaymentCtrl.js"; 
 
-const router = express.Router(); // Initialize router
+const router = express.Router(); 
 
-// Define the routes
-router.post("/order", createOrder); // Route for creating an order
-router.post("/order/validate", validateOrder); // Route for validating an order
+router.post("/order", createOrder); 
+router.post("/order/validate", validateOrder); 
 
-export default router; // Export the router
+export default router; 

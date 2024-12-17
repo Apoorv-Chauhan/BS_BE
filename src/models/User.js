@@ -32,8 +32,8 @@ const userSchema = new mongoose.Schema(
     startDate: { type: Date, default: null },
     endDate: { type: Date, default: null },
   },
-    wallet: { type: Number, default: 0 }, // Wallet to store reward points
-    //isSubscribed
+    wallet: { type: Number, default: 0 }, 
+   
     },
 
   { timestamps: true }
