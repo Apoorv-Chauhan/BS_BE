@@ -70,6 +70,7 @@ const login = async (req, res) => {
         email: user.email,
         role: user.role,
         userID: user.userID,
+        uuid:user.uuid
       },
     });
   } catch (error) {
