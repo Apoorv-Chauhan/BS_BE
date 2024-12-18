@@ -3,9 +3,9 @@ import bcrypt from "bcryptjs";
 
 const updateProfile = async (req, res) => {
   try {
-    const { userID } = req.body;
     const {
       username,
+      uuid,
       email,
       companyName,
       phoneNumber,
@@ -19,7 +19,7 @@ const updateProfile = async (req, res) => {
       password,
     } = req.body;
 
-    const user = await User.findOne({ userID });
+    const user = await User.findOne({ uuid });
     if (!user) {
       return res.status(404).json({ error: "User not found" });
     }
@@ -59,9 +59,9 @@ const updateProfile = async (req, res) => {
 // Get user details controller
 const getUserDetails = async (req, res) => {
   try {
-    const { userID } = req.params;
+    const { uuid } = req.params;
 
-    const user = await User.findOne({ userID }).select(
+    const user = await User.findOne({ uuid }).select(
       "-password -role -createdAt -updatedAt"
     );
 
