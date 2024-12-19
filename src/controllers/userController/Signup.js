@@ -7,6 +7,7 @@ import { v4 as uuidv4 } from "uuid";
 import crypto from "crypto";
 
 
+
 const initializeCounter = async () => {
   try {
     const existingCounter = await Counter.findOne({ name: "userId" });
@@ -157,51 +158,41 @@ const mailOptions = {
   to: email,
   subject: "Verify Your Email",
   html: `
-  <div style="font-family: Arial, sans-serif; color: #333; line-height: 1.6; background-color: #f4f4f4; padding: 20px;">
-    <table style="max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #ddd; border-radius: 8px;">
-      <thead>
-        <tr>
-          <th style="padding: 20px 0; text-align: center; background: #0073e6; border-radius: 8px 8px 0 0;">
-            <h1 style="margin: 0; color: #ffffff; font-size: 24px;">Tech Jose</h1>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td style="padding: 20px;">
-            <p>Dear User,</p>
-            <p>Thank you for signing up with <strong>Tech Jose</strong>. To complete your registration, please verify your email address by clicking the link below:</p>
+  <body style="font-family: Arial, sans-serif; color: #ffffff; line-height: 1.6; background-color: #000000; padding: 20px; margin: 0;">
+    <div style="max-width: 600px; margin: 0 auto; background: #1a1a1a; border: 1px solid #333; border-radius: 8px; overflow: hidden;">
+        <div style="text-align: center; padding: 20px; background: #000000; border-radius: 8px 8px 0 0;">
+            <img src="https://i.ibb.co/yyPxRn7/logo.png" alt="Tech Jose Logo" style="width: 120px; height: 120px; margin-top: -30px; margin-bottom: -30px;">
+        </div>
+        <div style="padding: 20px;">
+            <p style="margin: 0 0 15px;">Dear User,</p>
+            <p style="margin: 0 0 15px;">Thank you for signing up with <strong>Tech Jose</strong>. To complete your registration, please verify your email address by clicking the link below:</p>
             <p style="text-align: center;">
-              <a href="${verificationLink}" style="background: #0073e6; color: #ffffff; padding: 10px 20px; text-decoration: none; border-radius: 4px; font-size: 16px; font-weight: bold;">Verify Email</a>
+                <a href="${verificationLink}" style="display: inline-block; background: #0073e6; color: #ffffff; padding: 10px 20px; text-decoration: none; border-radius: 4px; font-size: 16px; font-weight: bold; text-align: center;">Verify Email</a>
             </p>
-            <p>If the button above doesn't work, copy and paste the link below into your browser:</p>
-            <p style="word-break: break-word; color: #0073e6;">${verificationLink}</p>
-            <p>If you did not sign up for an account with us, please ignore this email.</p>
-            <p>Thank you,</p>
+            <p style="margin: 0 0 15px;">If the button above doesn't work, copy and paste the link below into your browser:</p>
+            <p style="word-break: break-word; color:rgb(15, 16, 17);">${verificationLink}</p>
+            <p style="margin: 0 0 15px;">If you did not sign up for an account with us, please ignore this email.</p>
+            <p style="margin: 0 0 15px;">Thank you,</p>
             <p style="font-weight: bold;">The Tech Jose Team</p>
-          </td>
-        </tr>
-        <tr>
-          <td style="background: #f4f4f4; padding: 20px; text-align: center; border-top: 1px solid #ddd;">
-            <p>Follow us on:</p>
-            <p>
-              <a href="https://www.facebook.com/profile.php?id=61570351711054&mibextid=ZbWKwL" style="margin: 0 10px; text-decoration: none; color: #0073e6;">
-                <img src="https://img.icons8.com/color/48/facebook.png" alt="Facebook" style="vertical-align: middle;" width="24" />
-              </a>
-              <a href="https://www.instagram.com/_tech_jose_/profilecard/?igsh=cGg5YndmYmtwMjVq" style="margin: 0 10px; text-decoration: none; color: #0073e6;">
-                <img src="https://img.icons8.com/color/48/instagram-new.png" alt="Instagram" style="vertical-align: middle;" width="24" />
-              </a>
+        </div>
+        <div style="background: #1a1a1a; padding: 20px; text-align: center; border-top: 1px solid #333;">
+            <p style="font-size: 12px; color: #cccccc; margin: 10px 0 0;">Follow us on:</p>
+            <p style="margin: 0;">
+                <a href="https://www.facebook.com/profile.php?id=61570351711054&mibextid=ZbWKwL">
+                    <img src="https://img.icons8.com/color/48/facebook.png" alt="Facebook" style="vertical-align: middle; width: 24px;">
+                </a>
+                <a href="https://www.instagram.com/_tech_jose_/profilecard/?igsh=cGg5YndmYmtwMjVq">
+                    <img src="https://img.icons8.com/color/48/instagram-new.png" alt="Instagram" style="vertical-align: middle; width: 24px;">
+                </a>
+               
             </p>
-            <p style="font-size: 12px; color: #555;">
-              © 2024 Tech Jose. All Rights Reserved.
-            </p>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+            <p style="font-size: 12px; color: #cccccc; margin: 10px 0 0;">© 2024 Tech Jose. All Rights Reserved.</p>
+        </div>
+    </div>
+</body>
   `,
 };
+
 
 
     await transporter.sendMail(mailOptions);
