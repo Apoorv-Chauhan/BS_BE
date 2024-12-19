@@ -151,24 +151,65 @@ const signup = async (req, res) => {
       },
     });
 
-    const verificationLink = `${process.env.BASE_URL}/api/users/verify-email?token=${token}`;
-    const mailOptions = {
-      from: process.env.EMAIL_USER,
-      to: email,
-      subject: "Verify Your Email",
-      html: `<p>Please verify your email by clicking the following link:</p>
-             <a href="${verificationLink}">Verify Email</a>`,
-    };
+   const verificationLink = `${process.env.BASE_URL}/api/users/verify-email?token=${token}`;
+const mailOptions = {
+  from: process.env.EMAIL_USER,
+  to: email,
+  subject: "Verify Your Email",
+  html: `
+  <div style="font-family: Arial, sans-serif; color: #333; line-height: 1.6; background-color: #f4f4f4; padding: 20px;">
+    <table style="max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #ddd; border-radius: 8px;">
+      <thead>
+        <tr>
+          <th style="padding: 20px 0; text-align: center; background: #0073e6; border-radius: 8px 8px 0 0;">
+            <h1 style="margin: 0; color: #ffffff; font-size: 24px;">Tech Jose</h1>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="padding: 20px;">
+            <p>Dear User,</p>
+            <p>Thank you for signing up with <strong>Tech Jose</strong>. To complete your registration, please verify your email address by clicking the link below:</p>
+            <p style="text-align: center;">
+              <a href="${verificationLink}" style="background: #0073e6; color: #ffffff; padding: 10px 20px; text-decoration: none; border-radius: 4px; font-size: 16px; font-weight: bold;">Verify Email</a>
+            </p>
+            <p>If the button above doesn't work, copy and paste the link below into your browser:</p>
+            <p style="word-break: break-word; color: #0073e6;">${verificationLink}</p>
+            <p>If you did not sign up for an account with us, please ignore this email.</p>
+            <p>Thank you,</p>
+            <p style="font-weight: bold;">The Tech Jose Team</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="background: #f4f4f4; padding: 20px; text-align: center; border-top: 1px solid #ddd;">
+            <p>Follow us on:</p>
+            <p>
+              <a href="https://www.facebook.com/profile.php?id=61570351711054&mibextid=ZbWKwL" style="margin: 0 10px; text-decoration: none; color: #0073e6;">
+                <img src="https://img.icons8.com/color/48/facebook.png" alt="Facebook" style="vertical-align: middle;" width="24" />
+              </a>
+              <a href="https://www.instagram.com/_tech_jose_/profilecard/?igsh=cGg5YndmYmtwMjVq" style="margin: 0 10px; text-decoration: none; color: #0073e6;">
+                <img src="https://img.icons8.com/color/48/instagram-new.png" alt="Instagram" style="vertical-align: middle;" width="24" />
+              </a>
+            </p>
+            <p style="font-size: 12px; color: #555;">
+              © 2024 Tech Jose. All Rights Reserved.
+            </p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  `,
+};
+
 
     await transporter.sendMail(mailOptions);
-
-    const referralLink = `http://localhost:5000/signup?referralCode=${newReferralCode}`;
 
     res.status(201).json({
       message:
         "User registered successfully. Please check your email to verify your account.",
       user: savedUser,
-      referralLink,
     });
   } catch (error) {
     console.error("Error in signup:", error);
