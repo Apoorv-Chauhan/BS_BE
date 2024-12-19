@@ -1,4 +1,4 @@
-import cloudinary from "../../config/cloudinaryConfig.js";
+import cloudinary from "../../../config/cloudinaryConfig.js";
 
 const uploadBrandImage = async (req, res, next) => {
   try {
