@@ -12,8 +12,8 @@ import {
 } from "../controllers/userController/ForgotPassword.js";
 import logout from "../controllers/userController/Logout.js";
 import { uploadProfileImage } from "../controllers/userController/ProfileImageUploading.js";
-import authMiddleware from "../utils/authMiddleware.js";
 import upload from "../config/multerConfig.js";
+import protect from "../utils/authMiddleware.js";
 
 const router = express.Router();
 
@@ -27,9 +27,9 @@ router.post(
   upload.single("profileImage"),
   uploadProfileImage
 );
-router.get("/profile/:userID", authMiddleware, getUserDetails);
+router.get("/profile", protect, getUserDetails);
 router.post("/forgot-password", forgotPassword);
 router.put("/reset-password/:token", resetPassword);
-router.post("/updateprofile", updateProfile);
+router.put("/update-profile", protect, updateProfile);
 
 export default router;

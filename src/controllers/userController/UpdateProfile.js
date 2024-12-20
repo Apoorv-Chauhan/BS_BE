@@ -5,7 +5,6 @@ const updateProfile = async (req, res) => {
   try {
     const {
       username,
-      uuid,
       email,
       companyName,
       phoneNumber,
@@ -18,6 +17,8 @@ const updateProfile = async (req, res) => {
       companyLogo,
       password,
     } = req.body;
+
+    const { uuid } = req.user;
 
     const user = await User.findOne({ uuid });
     if (!user) {
@@ -46,9 +47,17 @@ const updateProfile = async (req, res) => {
 
     const updatedUser = await user.save();
 
+    const {
+      password: _,
+      createdAt,
+      updatedAt,
+      role,
+      ...userDetails
+    } = updatedUser.toObject();
+
     res.status(200).json({
       message: "Profile updated successfully",
-      user: updatedUser,
+      user: userDetails,
     });
   } catch (error) {
     console.error("Error updating profile:", error);
@@ -56,10 +65,9 @@ const updateProfile = async (req, res) => {
   }
 };
 
-// Get user details controller
 const getUserDetails = async (req, res) => {
   try {
-    const { uuid } = req.params;
+    const { uuid } = req.user;
 
     const user = await User.findOne({ uuid }).select(
       "-password -role -createdAt -updatedAt"
