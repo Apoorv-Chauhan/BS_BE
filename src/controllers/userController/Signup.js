@@ -158,43 +158,58 @@ const mailOptions = {
   to: email,
   subject: "Verify Your Email",
   html: `
-  <body style="font-family: Arial, sans-serif; color: #ffffff; line-height: 1.6; background-color: #000000; padding: 20px; margin: 0;">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Verification</title>
+</head>
+<body style="font-family: Arial, sans-serif; color: #ffffff; line-height: 1.6; background-color: #000000; padding: 20px; margin: 0;">
     <div style="max-width: 600px; margin: 0 auto; background: #1a1a1a; border: 1px solid #333; border-radius: 8px; overflow: hidden;">
+        <!-- Header Section -->
         <div style="text-align: center; padding: 20px; background: #000000; border-radius: 8px 8px 0 0;">
-            <img src="https://i.ibb.co/yyPxRn7/logo.png" alt="Tech Jose Logo" style="width: 120px; height: 120px; margin-top: -30px; margin-bottom: -30px;">
+            <img src="https://i.ibb.co/HH5GfJp/techjose.png" alt="Tech Jose Logo" style="max-width: 100%; height: auto; display: block; margin-top: -20px; margin-bottom: -20px;">
         </div>
+
+        <!-- Body Section -->
         <div style="padding: 20px;">
             <p style="margin: 0 0 15px;">Dear User,</p>
-            <p style="margin: 0 0 15px;">Thank you for signing up with <strong>Tech Jose</strong>. To complete your registration, please verify your email address by clicking the link below:</p>
+            <p style="margin: 0 0 15px;">
+                Thank you for joining <strong>Tech Jose</strong>. We're excited to have you on board! To complete your registration, please verify your email address by clicking the button below:
+            </p>
             <p style="text-align: center;">
-                <a href="${verificationLink}" style="display: inline-block; background: #0073e6; color: #ffffff; padding: 10px 20px; text-decoration: none; border-radius: 4px; font-size: 16px; font-weight: bold; text-align: center;">Verify Email</a>
+                <a href="${verificationLink}" style="display: inline-block; background: #0073e6; color: #ffffff; padding: 10px 20px; text-decoration: none; border-radius: 4px; font-size: 16px; font-weight: bold;">Verify Email</a>
             </p>
             <p style="margin: 0 0 15px;">If the button above doesn't work, copy and paste the link below into your browser:</p>
-            <p style="word-break: break-word; color:rgb(15, 16, 17);">${verificationLink}</p>
-            <p style="margin: 0 0 15px;">If you did not sign up for an account with us, please ignore this email.</p>
-            <p style="margin: 0 0 15px;">Thank you,</p>
+            <p style="word-break: break-word; color: #0073e6;">${verificationLink}</p>
+            <p style="margin: 0 0 15px;">If you did not sign up for an account with us, please disregard this email.</p>
+            <p style="margin: 0 0 15px;">Thank you for choosing Tech Jose.</p>
             <p style="font-weight: bold;">The Tech Jose Team</p>
         </div>
+
+        <!-- Footer Section -->
         <div style="background: #1a1a1a; padding: 20px; text-align: center; border-top: 1px solid #333;">
             <p style="font-size: 12px; color: #cccccc; margin: 10px 0 0;">Follow us on:</p>
             <p style="margin: 0;">
-                <a href="https://www.facebook.com/profile.php?id=61570351711054&mibextid=ZbWKwL">
+                <a href="https://www.facebook.com/profile.php?id=61570351711054&mibextid=ZbWKwL" style="margin-right: 10px;">
                     <img src="https://img.icons8.com/color/48/facebook.png" alt="Facebook" style="vertical-align: middle; width: 24px;">
                 </a>
-                <a href="https://www.instagram.com/_tech_jose_/profilecard/?igsh=cGg5YndmYmtwMjVq">
+                <a href="https://www.instagram.com/tech_jose__/" style="margin-right: 10px;">
                     <img src="https://img.icons8.com/color/48/instagram-new.png" alt="Instagram" style="vertical-align: middle; width: 24px;">
                 </a>
-               
+                <a href="https://linkedin.com/company/tech-jose" style="margin-right: 10px;">
+                    <img src="https://img.icons8.com/color/48/linkedin.png" alt="LinkedIn" style="vertical-align: middle; width: 24px;">
+                </a>
             </p>
             <p style="font-size: 12px; color: #cccccc; margin: 10px 0 0;">© 2024 Tech Jose. All Rights Reserved.</p>
         </div>
     </div>
 </body>
+</html>
+
   `,
 };
-
-
-
     await transporter.sendMail(mailOptions);
 
     res.status(201).json({

@@ -1,5 +1,5 @@
 import express from "express";
-import { createSubscription, verifyPayment } from "../controllers/userController/SubscriptionController.js";
+import { createSubscription, verifyPayment } from "../controllers/userController/SubscriptionCtrl.js";
 //import checkSubscription from "../utils/checkSubscription.js"; // Import middleware from utils
 
 const router = express.Router();

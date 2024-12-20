@@ -9,7 +9,7 @@ dotenv.config();
 // Import your routes
 import userRoutes from "./src/routes/userRoutes.js";
 import categoryRoutes from "./src/routes/categoryRoutes.js";
-import paymentRoutes from "./src/routes/paymentRoutes.js";
+import subscriptionRoutes from "./src/routes/subscriptionRoutes.js";
 import brandRoutes from "./src/routes/brandRoutes.js";
 import unitRoutes from "./src/routes/unitRoutes.js";
 
@@ -23,7 +23,7 @@ app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
 app.use("/api/users/v1", userRoutes);
 app.use("/api/category/v1", categoryRoutes);
-app.use("/api/payment", paymentRoutes);
+app.use("/api/subscription", subscriptionRoutes);
 app.use("/api/brand/v1", brandRoutes);
 app.use("/api/unit/v1", unitRoutes);
 
