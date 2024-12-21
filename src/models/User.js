@@ -2,14 +2,14 @@ import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
   {
-    username: { type: String, required: true },
+    username: { type: String, required: true, unique: true, trim: true },
     companyName: { type: String, default: null },
     phoneNumber: { type: String, default: null },
-    email: { type: String, default: null },
+    email: { type: String, default: null, lowercase: true, trim: true },
     password: { type: String, required: true },
     role: { type: String },
     createdAt: { type: Date, default: Date.now },
-    userID: { type: Number, unique: true },
+    userID: { type: Number, unique: true }, // This automatically creates the index
     uuid: { type: String, unique: true },
     firstName: { type: String, default: null },
     lastName: { type: String, default: null },
@@ -22,22 +22,25 @@ const userSchema = new mongoose.Schema(
     companyLogo: { type: String, default: null },
     verified: { type: Boolean, default: false },
     resetPasswordToken: String,
-    resetPasswordExpiry: Date, 
-    referralCode: { type: String, unique: true }, // Unique referral code for the user
-    referrer: { type: mongoose.Schema.Types.ObjectId, ref: "User" }, // This will store the Referrer ID of Referrer
-   // subscribed: { type: Boolean, default: false },
-   subscription: {
-    plan: { type: String, enum: ["annually", "quarterly", "halfyearly"], default: null },
-    isSubscribed: { type: Boolean, default: false },
-    startDate: { type: Date, default: null },
-    endDate: { type: Date, default: null },
-  },
-    wallet: { type: Number, default: 0 }, 
-   
+    resetPasswordExpiry: Date,
+    referralCode: { type: String, unique: true },
+    referrer: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    subscription: {
+      plan: { type: String, enum: ["annually", "quarterly", "halfyearly"], default: null },
+      isSubscribed: { type: Boolean, default: false },
+      startDate: { type: Date, default: null },
+      endDate: { type: Date, default: null },
     },
-
+    wallet: { type: Number, default: 0 },
+    subscriptionStatus: { 
+      type: String, 
+      enum: ['active', 'inactive'], 
+      default: 'inactive' // Initially set to 'inactive'
+    },
+  },
   { timestamps: true }
 );
 
 const User = mongoose.model("User", userSchema);
+
 export default User;
