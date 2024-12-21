@@ -43,6 +43,8 @@ const validateReferralCode = async (referralCode) => {
   }
 };
 
+
+
 const signup = async (req, res) => {
   try {
     const {
@@ -58,6 +60,7 @@ const signup = async (req, res) => {
       GST,
       companyLogo,
       manualReferralCode,
+      wallet,
     } = req.body;
 
     const referralCodeFromQuery = req.query.referralCode;
@@ -128,6 +131,7 @@ const signup = async (req, res) => {
       GST,
       companyLogo,
       verified: false,
+      wallet,
     });
 
     const savedUser = await newUser.save();

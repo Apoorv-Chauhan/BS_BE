@@ -36,15 +36,6 @@ const login = async (req, res, next) => {
 
     generateToken(res, user.uuid);
 
-    // Set the referral link in cookies
-    const referralLink = user.referralCode;
-    res.cookie("referralLink", referralLink, {
-      httpOnly: false, // Accessible by the client
-      secure: process.env.NODE_ENV === "production", // Use secure cookies in production
-      sameSite: "strict", // Prevent CSRF
-      maxAge: 3600000, // 1 hour
-    });
-
     // Send success response
     res.status(200).json({
       success: true,
