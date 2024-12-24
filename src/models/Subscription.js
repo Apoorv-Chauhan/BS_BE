@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
 const subscriptionSchema = new mongoose.Schema({
-  userID: { type: Number, required: true },
+  uuid: { type: String, required: true },
   planID: { type: mongoose.Schema.Types.ObjectId, ref: "Plan", required: true },
   planType: { type: String, enum: ["yearly", "half-yearly", "quarterly"], required: true },
   startDate: { type: Date, default: Date.now },

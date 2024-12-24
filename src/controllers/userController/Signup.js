@@ -58,6 +58,9 @@ const signup = async (req, res) => {
       userImage,
       address,
       GST,
+
+
+      
       companyLogo,
       manualReferralCode,
       wallet,
