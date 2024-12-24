@@ -22,14 +22,15 @@ router.post("/signup", signup);
 router.post("/login", login);
 router.post("/logout", logout);
 router.get("/verify-email", verifyEmail);
-router.post(
-  "/upload-profile-image",
+router.put(
+  "/update-profile",
+  protect,
   upload.single("profileImage"),
-  uploadProfileImage
+  updateProfile
 );
+
 router.get("/profile", protect, getUserDetails);
 router.post("/forgot-password", forgotPassword);
 router.put("/reset-password/:token", resetPassword);
-router.put("/update-profile", protect, updateProfile);
 
 export default router;
