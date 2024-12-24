@@ -1,5 +1,6 @@
 import User from "../../models/User.js";
 import bcrypt from "bcryptjs";
+import cloudinary from "../../config/cloudinaryConfig.js";
 
 const updateProfile = async (req, res) => {
   try {
@@ -10,7 +11,6 @@ const updateProfile = async (req, res) => {
       phoneNumber,
       firstName,
       lastName,
-      userImage,
       defaultLanguage,
       address,
       GST,
@@ -32,7 +32,6 @@ const updateProfile = async (req, res) => {
     if (phoneNumber) user.phoneNumber = phoneNumber;
     if (firstName) user.firstName = firstName;
     if (lastName) user.lastName = lastName;
-    if (userImage) user.userImage = userImage;
     if (defaultLanguage) user.defaultLanguage = defaultLanguage;
     if (address) user.address = address;
     if (GST) user.GST = GST;
@@ -41,6 +40,32 @@ const updateProfile = async (req, res) => {
     if (password) {
       const hashedPassword = await bcrypt.hash(password, 10);
       user.password = hashedPassword;
+    }
+
+    // Handle profile image upload
+    if (req.file) {
+      const { buffer, originalname } = req.file;
+
+      const uploadResult = await new Promise((resolve, reject) => {
+        cloudinary.uploader
+          .upload_stream(
+            {
+              resource_type: "image",
+              public_id: `${Date.now()}-${originalname}`,
+              folder: "profile_images",
+            },
+            (error, result) => {
+              if (error) {
+                reject(error);
+              } else {
+                resolve(result);
+              }
+            }
+          )
+          .end(buffer);
+      });
+
+      user.userImage = uploadResult.secure_url;
     }
 
     user.updatedAt = new Date();
@@ -70,9 +95,8 @@ const getUserDetails = async (req, res) => {
     const { uuid } = req.user;
 
     const user = await User.findOne({ uuid }).select(
-      "-password -role -createdAt -updatedAt"
+      "-password  -createdAt -updatedAt"
     );
-
     if (!user) {
       return res.status(404).json({ error: "User not found." });
     }
