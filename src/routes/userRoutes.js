@@ -25,7 +25,10 @@ router.get("/verify-email", verifyEmail);
 router.put(
   "/update-profile",
   protect,
-  upload.single("profileImage"),
+  upload.fields([
+    { name: "profileImage", maxCount: 1 },
+    { name: "companyLogo", maxCount: 1 },
+  ]),
   updateProfile
 );
 
