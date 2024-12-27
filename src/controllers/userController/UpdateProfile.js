@@ -14,7 +14,6 @@ const updateProfile = async (req, res) => {
       defaultLanguage,
       address,
       GST,
-      companyLogo,
       password,
     } = req.body;
 
@@ -25,7 +24,7 @@ const updateProfile = async (req, res) => {
       return res.status(404).json({ error: "User not found" });
     }
 
-    // Update fields
+    // Update text fields
     if (username) user.username = username;
     if (email) user.email = email;
     if (companyName) user.companyName = companyName;
@@ -35,38 +34,59 @@ const updateProfile = async (req, res) => {
     if (defaultLanguage) user.defaultLanguage = defaultLanguage;
     if (address) user.address = address;
     if (GST) user.GST = GST;
-    if (companyLogo) user.companyLogo = companyLogo;
 
     if (password) {
       const hashedPassword = await bcrypt.hash(password, 10);
       user.password = hashedPassword;
     }
 
-    // Handle profile image upload
-    if (req.file) {
-      const { buffer, originalname } = req.file;
-
-      const uploadResult = await new Promise((resolve, reject) => {
+    // Handle image uploads
+    const processImageUpload = async (file, folder) => {
+      return new Promise((resolve, reject) => {
         cloudinary.uploader
           .upload_stream(
             {
               resource_type: "image",
-              public_id: `${Date.now()}-${originalname}`,
-              folder: "profile_images",
+              public_id: `${Date.now()}-${file.originalname}`,
+              folder,
             },
             (error, result) => {
               if (error) {
                 reject(error);
               } else {
-                resolve(result);
+                resolve(result.secure_url);
               }
             }
           )
-          .end(buffer);
+          .end(file.buffer);
       });
+    };
 
-      user.userImage = uploadResult.secure_url;
+    // Optimize by uploading images in parallel
+    const imageUploadPromises = [];
+    if (req.files) {
+      if (req.files.profileImage) {
+        imageUploadPromises.push(
+          processImageUpload(req.files.profileImage[0], "profile_images").then(
+            (url) => {
+              user.userImage = url;
+            }
+          )
+        );
+      }
+      if (req.files.companyLogo) {
+        imageUploadPromises.push(
+          processImageUpload(req.files.companyLogo[0], "company_logos").then(
+            (url) => {
+              user.companyLogo = url;
+            }
+          )
+        );
+      }
     }
+
+    // Wait for all image uploads to complete
+    await Promise.all(imageUploadPromises);
 
     user.updatedAt = new Date();
 
