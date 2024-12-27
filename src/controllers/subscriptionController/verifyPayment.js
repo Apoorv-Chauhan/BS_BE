@@ -1,7 +1,7 @@
 import Subscription from "../../models/Subscription.js";
 import User from "../../models/User.js";
-import { verifySignature } from "./verifySignature.js";
 import { updateWalletForReferrer } from "./updateWalletForReferrer.js";
+import {verifySignature } from "./verifySignature.js";
 
 export const verifyPayment = async (req, res) => {
   const { paymentId, orderId, signature } = req.body;
@@ -32,6 +32,7 @@ export const verifyPayment = async (req, res) => {
       }
       await user.save();
     }
+    // await updateSubscriptionStatus();
     res.status(200).json({ message: "Payment verified and subscription activated." });
   } catch (error) {
     console.error("Error verifying payment:", error);

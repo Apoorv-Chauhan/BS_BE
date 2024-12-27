@@ -37,6 +37,7 @@ const userSchema = new mongoose.Schema(
       enum: ['active', 'inactive'], 
       default: 'inactive' // Initially set to 'inactive'
     },
+    selectedProductsCount: { type: Number, default: 0 }, 
   },
   { timestamps: true }
 );

@@ -1,18 +1,18 @@
 import User from "../../models/User.js";
 
-export const updateSubscriptionStatus = async (req, res) => {
+export const updateSubscriptionStatus = async () => {
   try {
-    const users = await User.find();
+    const users = await User.find(); 
     for (const user of users) {
-      if (user.subscription.endDate && new Date() > new Date(user.subscription.endDate)) {
+      // Check if subscription and endDate exist
+      if (user.subscription?.endDate && new Date() > new Date(user.subscription.endDate)) {
         user.subscriptionStatus = "inactive";
         user.subscription.isSubscribed = false;
-        await user.save();
+        await user.save(); 
       }
     }
-    res.status(200).json({ message: "Subscription statuses updated successfully." });
+    console.log("Subscription statuses updated successfully.");
   } catch (error) {
     console.error("Error updating subscription statuses:", error);
-    res.status(500).json({ message: "Failed to update subscription statuses." });
   }
 };

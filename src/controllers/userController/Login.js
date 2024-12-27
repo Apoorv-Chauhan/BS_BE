@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import User from "../../models/User.js";
 import generateToken from "../../utils/generateToken.js";
-
+import { updateSubscriptionStatus } from "../../controllers/subscriptionController/updateSubscriptionStatus.js";
 const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
@@ -33,6 +33,9 @@ const login = async (req, res, next) => {
       res.status(400);
       throw new Error("Invalid email or password.");
     }
+    
+    // Call updateSubscriptionStatus to check and update the subscription status
+    await updateSubscriptionStatus();
 
     generateToken(res, user.uuid);
 
