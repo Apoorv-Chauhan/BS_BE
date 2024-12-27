@@ -1,51 +1,42 @@
-import User from "../../../models/User.js";
 import { Brand } from "../../../models/Product.js";
 
-const deleteBrandById = async (req, res) => {
+const deleteBrand = async (req, res) => {
   try {
-    const { id } = req.params;
-    const { companyName } = req.body;
+    const user = req.user;
 
-    if (!id) {
-      return res.status(400).json({ error: "Brand ID is required." });
+    if (!user) {
+      return res.status(401).json({ error: "Not Authorized, User Not Found" });
     }
 
-    if (!companyName) {
-      return res.status(400).json({ error: "Company name is required." });
+    const { brand_name } = req.body;
+
+    // Validate input: `brand_name` is required to locate the brand
+    if (!brand_name) {
+      return res.status(400).json({ error: "Brand name is required to locate the brand" });
     }
 
-    const companyExists = await User.findOne({ companyName: companyName });
-    if (!companyExists) {
-      return res.status(404).json({ error: "Company not found." });
-    }
+    // Find the brand by `brand_name`
+    const brand = await Brand.findOne({ brand_name });
 
-    const brand = await Brand.findById(id);
     if (!brand) {
-      return res.status(404).json({ error: "Brand not found." });
+      return res.status(404).json({ error: "Brand not found" });
     }
 
-    if (brand.company_name !== companyName) {
-      return res.status(400).json({
-        error: "Brand does not belong to the specified company.",
-      });
+    // Ensure the brand belongs to the user's company
+    if (brand.company_name !== user.companyName) {
+      return res.status(403).json({ error: "Not Authorized to delete this brand" });
     }
 
-    await Brand.deleteOne({ _id: id });
+    // Delete the brand
+    await brand.deleteOne();
 
     res.status(200).json({
       message: "Brand deleted successfully",
     });
   } catch (error) {
     console.error("Error deleting brand:", error);
-
-    if (error.name === "ValidationError") {
-      return res.status(400).json({ error: "Invalid input data." });
-    } else if (error.name === "CastError") {
-      return res.status(400).json({ error: "Invalid ID format." });
-    }
-
-    res.status(500).json({ error: "Internal Server Error" });
+    res.status(500).json({ error: "Server Error" });
   }
 };
 
-export default deleteBrandById;
+export default deleteBrand;

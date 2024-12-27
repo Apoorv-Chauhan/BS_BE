@@ -1,36 +1,42 @@
-import User from "../../../models/User.js";
 import { Brand } from "../../../models/Product.js";
 
-const updateBrandById = async (req, res) => {
+const updateBrand = async (req, res) => {
   try {
-    const { id } = req.params;
-    const { companyName, brand_name, b_image, brand_description } = req.body;
+    const user = req.user;
 
-    if (!id) {
-      return res.status(400).json({ error: "Brand ID is required." });
+    if (!user) {
+      return res.status(401).json({ error: "Not Authorized, User Not Found" });
     }
 
-    if (!companyName) {
-      return res.status(400).json({ error: "Company name is required." });
+    const { current_brand_name, new_brand_name, b_image, brand_description } = req.body;
+
+    // Validate input: `current_brand_name` is required to locate the brand
+    if (!current_brand_name) {
+      return res.status(400).json({ error: "Current brand name is required to locate the brand" });
     }
 
-    const companyExists = await User.findOne({ companyName: companyName });
-    if (!companyExists) {
-      return res.status(404).json({ error: "Company not found." });
-    }
+    // Find the brand by `current_brand_name`
+    const brand = await Brand.findOne({ brand_name: current_brand_name });
 
-    const brand = await Brand.findById(id);
     if (!brand) {
-      return res.status(404).json({ error: "Brand not found." });
+      return res.status(404).json({ error: "Brand not found" });
     }
 
-    if (brand.company_name !== companyName) {
-      return res.status(400).json({
-        error: "Brand does not belong to the specified company.",
-      });
+    // Ensure the brand belongs to the user's company
+    if (brand.company_name !== user.companyName) {
+      return res.status(403).json({ error: "Not Authorized to update this brand" });
     }
 
-    if (brand_name) brand.brand_name = brand_name;
+    // Check if `new_brand_name` is already in use
+    if (new_brand_name && new_brand_name !== current_brand_name) {
+      const existingBrand = await Brand.findOne({ brand_name: new_brand_name });
+      if (existingBrand) {
+        return res.status(400).json({ error: "New brand name is already in use" });
+      }
+      brand.brand_name = new_brand_name; // Update the brand name
+    }
+
+    // Update other fields conditionally
     if (b_image) brand.b_image = b_image;
     if (brand_description) brand.brand_description = brand_description;
 
@@ -42,15 +48,8 @@ const updateBrandById = async (req, res) => {
     });
   } catch (error) {
     console.error("Error updating brand:", error);
-
-    if (error.name === "ValidationError") {
-      return res.status(400).json({ error: "Invalid input data." });
-    } else if (error.name === "CastError") {
-      return res.status(400).json({ error: "Invalid ID format." });
-    }
-
-    res.status(500).json({ error: "Internal Server Error" });
+    res.status(500).json({ error: "Server Error" });
   }
 };
 
-export default updateBrandById;
+export default updateBrand;

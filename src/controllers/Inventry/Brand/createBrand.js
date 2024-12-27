@@ -1,38 +1,37 @@
 import { Brand } from "../../../models/Product.js";
-import User from "../../../models/User.js";
 
-const createBrand = async (req, res) => {
+
+ const createBrand = async (req, res) => {
   try {
-    const { company_name, brand_name, brand_description } = req.body;
+    // Ensure the authenticated user is available via the protect middleware
+    const user = req.user;
 
-    if (!company_name || !brand_name) {
-      return res.status(400).json({
-        error: "Company name and brand name are required.",
-      });
+    if (!user) {
+      return res.status(401).json({ error: "Not Authorized, User Not Found" });
     }
 
-    const companyExists = await User.findOne({ companyName: company_name });
-    if (!companyExists) {
-      return res.status(404).json({ error: "Company not found." });
+    const { brand_name, b_image, brand_description } = req.body;
+
+    // Validate the input
+    if (!brand_name || !brand_description) {
+      return res.status(400).json({ error: "Brand name and description are required" });
     }
 
-    const brand = new Brand({
+    // Create the new brand linked to the user's company name
+    const newBrand = await Brand.create({
       brand_name,
-      b_image: req.body.b_image,
+      b_image,
       brand_description,
-      company_name,
+      company_name: user.companyName, // Link the brand to the user's company name
     });
-
-    await brand.save();
 
     res.status(201).json({
       message: "Brand created successfully",
-      brand,
+      brand: newBrand,
     });
   } catch (error) {
     console.error("Error creating brand:", error);
-    res.status(500).json({ error: "Internal Server Error" });
+    res.status(500).json({ error: "Server Error" });
   }
 };
-
-export default createBrand;
+export default createBrand
