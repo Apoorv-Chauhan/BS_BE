@@ -1,9 +1,9 @@
 import express from "express";
-import { getProducts, selectProducts } from "../controllers/productController/selectProduct.js";
-import { updateSubscriptionStatus } from "../controllers/subscriptionController/updateSubscriptionStatus.js";
+
+import { selectProduct }  from "../controllers/productController/selectProduct.js"; // Correct import
+
 const router = express.Router();
 
-// Routes for products
-router.post("/select/:userId", selectProducts); // Select products for a user
+router.post("/select/:uuid", selectProduct); 
 
 export default router;

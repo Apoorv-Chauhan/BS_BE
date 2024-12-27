@@ -11,7 +11,7 @@ export const createSubscription = async (req, res) => {
     if (!plan) return res.status(400).json({ message: "Invalid plan selected." });
 
     const order = await razorpay.orders.create({
-      amount: plan.amount * 1,
+      amount: plan.amount * 100,
       currency: "INR",
       receipt: `receipt_${Date.now()}`,
     });
