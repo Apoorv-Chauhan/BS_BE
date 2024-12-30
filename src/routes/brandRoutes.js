@@ -1,24 +1,20 @@
 import express from "express";
 import createBrand from "../controllers/Inventry/Brand/createBrand.js";
-import {
-  getAllBrands,
-  getBrandById,
-} from "../controllers/Inventry/Brand/getBrand.js";
 import updateBrandById from "../controllers/Inventry/Brand/updateBrand.js";
-import deleteBrandById from "../controllers/Inventry/Brand/deleteBrand.js";
-import uploadBrandImage from "../controllers/Inventry/Brand/brandImage.js";
+import protect from "../utils/authMiddleware.js";
+import getAllBrands from "../controllers/Inventry/Brand/getBrand.js";
+// import uploadBrandImage from "../controllers/Inventry/Brand/brandImage.js";
+import deleteBrand from './../controllers/Inventry/Brand/deleteBrand.js';
 
 const router = express.Router();
 
-router.post("/create", uploadBrandImage, createBrand);
+router.post("/create", protect, createBrand);
 
-router.get("/", getAllBrands);
+router.get("/", protect,getAllBrands);
 
-router.get("/:id", getBrandById);
-
-router.put("/:id", updateBrandById);
+router.put("/update",protect, updateBrandById);
 
 // Route for deleting a brand
-router.delete("/:id", deleteBrandById);
+router.delete("/delete", protect,deleteBrand);
 
 export default router;

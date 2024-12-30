@@ -1,64 +1,27 @@
-import User from "../../../models/User.js";
 import { Brand } from "../../../models/Product.js";
 
 const getAllBrands = async (req, res) => {
   try {
-    const { companyName } = req.body;
+    const user = req.user;
 
-    if (!companyName) {
-      return res.status(400).json({ error: "Company name is required." });
-    }
-
-    const company = await User.findOne({ companyName });
-    if (!company) {
-      return res.status(404).json({ error: "Company not found." });
+    if (!user) {
+      return res.status(401).json({ error: "Not Authorized, User Not Found" });
     }
 
     const brands = await Brand.find();
-    if (!brands || brands.length === 0) {
-      return res
-        .status(404)
-        .json({ error: "No brands found for the company." });
+
+    if (brands.length === 0) {
+      return res.status(404).json({ error: "No brands found" });
     }
 
-    res.status(200).json(brands);
+    res.status(200).json({
+      message: "Brands retrieved successfully",
+      brands,
+    });
   } catch (error) {
-    console.error("Error fetching brands:", error);
-
-    if (error.name === "ValidationError") {
-      return res.status(400).json({ error: "Invalid input data." });
-    } else if (error.name === "CastError") {
-      return res.status(400).json({ error: "Invalid ID format." });
-    }
-
-    res.status(500).json({ error: "Internal Server Error" });
-  }
-};
-const getBrandById = async (req, res) => {
-  try {
-    const { id } = req.params;
-
-    if (!id) {
-      return res.status(400).json({ error: "Brand ID is required." });
-    }
-
-    const brand = await Brand.findById(id);
-    if (!brand) {
-      return res.status(404).json({ error: "Brand not found." });
-    }
-
-    res.status(200).json(brand);
-  } catch (error) {
-    console.error("Error fetching brand by ID:", error);
-
-    if (error.name === "ValidationError") {
-      return res.status(400).json({ error: "Invalid input data." });
-    } else if (error.name === "CastError") {
-      return res.status(400).json({ error: "Invalid ID format." });
-    }
-
-    res.status(500).json({ error: "Internal Server Error" });
+    console.error("Error retrieving brands:", error);
+    res.status(500).json({ error: "Server Error" });
   }
 };
 
-export { getAllBrands, getBrandById };
+export default getAllBrands;
