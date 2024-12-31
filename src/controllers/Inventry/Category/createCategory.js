@@ -1,40 +1,36 @@
-import User from "../../../models/User.js";
 import { Category } from "../../../models/Product.js";
-
 const createCategory = async (req, res) => {
   try {
-    const { company_name, category_name, category_code } = req.body;
+    const user = req.user;
 
-    // Validate input
-    if (!company_name || !category_name || !category_code) {
-      return res.status(400).json({
-        error: "Company name, category name, and category code are required.",
-      });
+    if (!user) {
+      return res.status(401).json({ error: "Not Authorized, User Not Found" });
     }
 
-    // Check if the company exists in the User collection
-    const companyExists = await User.findOne({ companyName: company_name });
-    if (!companyExists) {
-      return res.status(404).json({ error: "Company not found." });
+    const { category_name, category_code } = req.body;
+
+    if (!category_name || !category_code) {
+      return res.status(400).json({ error: "Category name and code are required" });
     }
 
-    // Create a new category with company_name instead of company ID
+    const existingCategory = await Category.findOne({ category_code });
+    if (existingCategory) {
+      return res.status(400).json({ error: "Category code must be unique" });
+    }
+
     const category = new Category({
       category_name,
       category_code,
-      company_name, // Save the name directly
+      company_name: user.companyName, 
     });
 
     await category.save();
 
-    res.status(201).json({
-      message: "Category created successfully",
-      category,
-    });
+    res.status(201).json({ message: "Category created successfully", category });
   } catch (error) {
     console.error("Error creating category:", error);
-    res.status(500).json({ error: "Internal Server Error" });
+    res.status(500).json({ error: "Server Error" });
   }
 };
 
-export default createCategory;
+export default createCategory

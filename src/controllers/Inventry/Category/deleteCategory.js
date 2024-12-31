@@ -1,32 +1,35 @@
 import { Category } from "../../../models/Product.js";
-import User from "../../../models/User.js";
 
 const deleteCategory = async (req, res) => {
   try {
-    const { category_id } = req.params;
-    const { companyName } = req.body;
+    const user = req.user;
 
-    if (!companyName) {
-      return res.status(400).json({ error: "Company name is required." });
+    if (!user) {
+      return res.status(401).json({ error: "Not Authorized, User Not Found" });
     }
 
-    const company = await User.findOne({ companyName: companyName });
+    const { category_code } = req.body;
 
-    if (!company) {
-      return res.status(404).json({ error: "Company not found." });
+    if (!category_code) {
+      return res.status(400).json({ error: "Category code is required to delete the category" });
     }
 
-    const category = await Category.findOne({
-      _id: category_id,
-      company: company._id,
-    });
+    const category = await Category.findOne({ category_code });
 
-    await Category.deleteOne({ _id: category_id });
+    if (!category) {
+      return res.status(404).json({ error: "Category not found" });
+    }
 
-    res.status(200).json({ message: "Category deleted successfully." });
+    if (category.company_name !== user.companyName) {
+      return res.status(403).json({ error: "Not Authorized to delete this category" });
+    }
+
+    await Category.deleteOne({ category_code });
+
+    res.status(200).json({ message: "Category deleted successfully" });
   } catch (error) {
     console.error("Error deleting category:", error);
-    res.status(500).json({ error: "Internal Server Error" });
+    res.status(500).json({ error: "Server Error" });
   }
 };
 
