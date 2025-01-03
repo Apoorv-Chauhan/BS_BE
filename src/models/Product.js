@@ -3,7 +3,10 @@ import mongoose from "mongoose";
 const ProductSchema = new mongoose.Schema({
   pname: { type: String, required: true },
   p_image: { type: String },
-  brand: { type: mongoose.Schema.Types.ObjectId, ref: "Brand", required: true },
+  brand: {
+    id: { type: mongoose.Schema.Types.ObjectId, ref: 'Brand', required: true },
+    name: { type: String, required: true },
+  },
   barcode_symbology: { type: String },
   product_code: { type: String },
   purchase_price: { type: Number, required: true },
@@ -13,11 +16,13 @@ const ProductSchema = new mongoose.Schema({
   p_id: { type: String, unique: true },
   selling_count: { type: Number, default: 0 },
   category: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Category",
-    required: true,
+    id: { type: mongoose.Schema.Types.ObjectId, ref: 'Category', required: true },
+    name: { type: String, required: true },
   },
-  units: { type: mongoose.Schema.Types.ObjectId, ref: "Unit" },
+units: {
+    id: { type: mongoose.Schema.Types.ObjectId, ref: 'Unit', required: true },
+    name: { type: String, required: true },
+  },
   unit_price: { type: Number },
   stock_last_update: { type: Date, default: Date.now },
 });
