@@ -8,7 +8,7 @@ const ProductSchema = new mongoose.Schema({
     name: { type: String, required: true },
   },
   barcode_symbology: { type: String },
-  product_code: { type: String },
+  product_code: {type: String, unique: true  },
   purchase_price: { type: Number, required: true },
   selling_price: { type: Number, required: true },
   gst_percent: { type: Number, required: true },
