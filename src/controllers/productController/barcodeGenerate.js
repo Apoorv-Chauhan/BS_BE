@@ -1,14 +1,7 @@
 import bwipjs from "bwip-js";
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
+import PDFDocument from "pdfkit";
 import { Product } from "../../models/Product.js";
 import { Label } from "../../models/Product.js";
-import PDFDocument from "pdfkit";
-
-// Define __dirname for ES Modules
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 export const generateBarcode = async (req, res) => {
   try {
@@ -20,6 +13,7 @@ export const generateBarcode = async (req, res) => {
         message: "Identifier (Product Code or Name) is required",
       });
     }
+
     const product = await Product.findOne({
       $or: [{ product_code: identifier }, { pname: identifier }],
     });
@@ -43,22 +37,21 @@ export const generateBarcode = async (req, res) => {
     // Generate a high-resolution barcode
     const barcodeBuffer = await bwipjs.toBuffer({
       bcid: barcode_symbology,
-      text: product_code, 
+      text: product_code,
       scale: 4, // Increased scale for higher resolution
-      height: 30, 
-      includetext: false, 
+      height: 30,
+      includetext: false,
     });
 
-    // Create a PDF document for A4 labels
-    const tempDir = path.join(__dirname, "../../../temp");
-    const pdfFilePath = path.join(tempDir, `${product_code}.pdf`);
-
-    if (!fs.existsSync(tempDir)) {
-      fs.mkdirSync(tempDir, { recursive: true });
-    }
-
+    // Create a PDF document in memory
     const doc = new PDFDocument({ size: "A4", margin: 10 });
-    doc.pipe(fs.createWriteStream(pdfFilePath));
+
+    // Set response headers for PDF download
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `inline; filename=${product_code}.pdf`);
+
+    // Pipe the PDF document directly to the response
+    doc.pipe(res);
 
     // Define label dimensions and properties
     const margin = 10;
@@ -123,25 +116,7 @@ export const generateBarcode = async (req, res) => {
       }
     }
 
-    doc.end();
-
-    const label = new Label({
-      product_code,
-      paper_size: "A4",
-    });
-    await label.save();
-
-    const productLabel = {
-      productName: pname,
-      productCode: product_code,
-      pdfPath: pdfFilePath,
-    };
-
-    return res.status(200).json({
-      success: true,
-      message: "Barcode generated and saved successfully",
-      productLabel,
-    });
+    doc.end(); // Finalize the PDF and send it to the client
   } catch (error) {
     console.error(error);
     return res.status(500).json({
