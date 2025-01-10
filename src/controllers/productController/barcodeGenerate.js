@@ -1,7 +1,7 @@
 import bwipjs from "bwip-js";
 import PDFDocument from "pdfkit";
 import { Product } from "../../models/Product.js";
-import { Label } from "../../models/Product.js";
+//import { Label } from "../../models/Product.js";
 
 export const generateBarcode = async (req, res) => {
   try {
