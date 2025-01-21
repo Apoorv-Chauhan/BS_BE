@@ -12,6 +12,7 @@ import brandRoutes from "./src/routes/brandRoutes.js";
 import unitRoutes from "./src/routes/unitRoutes.js";
 import subscriptionRoutes from "./src/routes/subscriptionRoutes.js";
 import productRoutes from "./src/routes/productRoutes.js";
+import salesReturnRoutes from "./src/routes/salesReturnRoutes.js"
 
 const port = process.env.PORT || 5000;
 
@@ -27,6 +28,7 @@ app.use("/api/brand/v1", brandRoutes);
 app.use("/api/unit/v1", unitRoutes);
 app.use("/api/subscriptions/v1", subscriptionRoutes);
 app.use("/api/products/v1", productRoutes);
+app.use("/api/salesreturn/v1", salesReturnRoutes);
 
 
 // Start server
