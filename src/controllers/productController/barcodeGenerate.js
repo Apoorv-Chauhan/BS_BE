@@ -44,17 +44,16 @@ export const generateBarcode = async (req, res) => {
     });
 
     // Create a PDF document in memory
-    const doc = new PDFDocument({ size: "A4", margin: 10 });
+    const doc = new PDFDocument({ size: "A4", margin: 10});
 
     // Set response headers for PDF download
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader("Content-Disposition", `inline; filename=${product_code}.pdf`);
 
-    // Pipe the PDF document directly to the response
     doc.pipe(res);
 
     // Define label dimensions and properties
-    const margin = 10;
+    const margin = 25;
     const labelWidth = 180;
     const labelHeight = 120;
     const pageWidth = 595;
@@ -78,7 +77,7 @@ export const generateBarcode = async (req, res) => {
         .fontSize(10)
         .fillColor("black")
         .font("Helvetica")
-        .text(pname, x + 10, y + 23, {
+        .text(pname, x + 10, y + 20, {
           width: labelWidth - 20,
           align: "center",
         });
@@ -96,7 +95,7 @@ export const generateBarcode = async (req, res) => {
       });
       const spacedProductCode = addSpacingBetweenChars(product_code, 1);
       doc
-        .fontSize(10)
+        .fontSize(11)
         .fillColor("black")
         .font("Helvetica")
         .text(spacedProductCode, x + 10, y + 95, {
@@ -109,18 +108,18 @@ export const generateBarcode = async (req, res) => {
         x = margin;
         y += labelHeight;
         if (y + labelHeight > pageHeight - margin) {
-          doc.addPage();
+         // doc.addPage();
           x = margin;
           y = margin;
         }
       }
     }
 
-    doc.end(); // Finalize the PDF and send it to the client
+    doc.end(); 
   } catch (error) {
     console.error(error);
     return res.status(500).json({
-      success: false,
+      success: false ,
       message: "Error generating barcode",
       error: error.message,
     });
