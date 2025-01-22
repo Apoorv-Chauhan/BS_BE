@@ -4,11 +4,16 @@ import { selectProduct }  from "../controllers/productController/selectProduct.j
 import createProduct from "../controllers/Inventry/Product/createProduct.js";
 import { generateBarcode } from "../controllers/productController/barcodeGenerate.js";
 import protect from "../utils/authMiddleware.js";
-
+import { getAllProducts } from "../controllers/Inventry/Product/getProduct.js";
+import updateProduct from "../controllers/Inventry/Product/updateProduct.js";
+import deleteProduct from "../controllers/Inventry/Product/deleteProduct.js";
 const router = express.Router();
 
 router.post("/select/:uuid", selectProduct); 
 router.post("/create", protect, createProduct);
+router.get("/",protect,getAllProducts)
+router.put("/:id",protect, updateProduct); 
+router.delete("/:id",protect, deleteProduct); 
 router.post("/generate/:identifier", generateBarcode);
 
 export default router;

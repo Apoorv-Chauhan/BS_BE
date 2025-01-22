@@ -13,7 +13,6 @@ const ProductSchema = new mongoose.Schema({
   selling_price: { type: Number, required: true },
   gst_percent: { type: Number, required: true },
   stock: { type: Number, required: true },
-  p_id: { type: String, unique: true },
   selling_count: { type: Number, default: 0 },
   category: {
     id: { type: mongoose.Schema.Types.ObjectId, ref: 'Category', required: true },
@@ -24,6 +23,7 @@ units: {
     name: { type: String, required: true },
   },
   unit_price: { type: Number },
+  company_name: { type: String, required: true },
   stock_last_update: { type: Date, default: Date.now },
 });
 
