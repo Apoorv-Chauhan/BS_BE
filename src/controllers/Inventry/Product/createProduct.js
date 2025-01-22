@@ -12,7 +12,6 @@ const createProduct = async (req, res) => {
       selling_price,
       gst_percent,
       stock,
-      p_id,
       category_id,
       units_id,
       unit_price,
@@ -57,16 +56,18 @@ const createProduct = async (req, res) => {
       return res.status(404).json({ error: "Category not found or not associated with your company" });
     }
 
-let unit = null;
-if (units_id) {
-  unit = await Unit.findById(units_id);
-  if (!unit) {
-    return res.status(404).json({ error: "Unit not found" });
-  }
-}
+    let unit = null;
+    if (units_id) {
+      unit = await Unit.findById(units_id);
+      if (!unit) {
+        return res.status(404).json({ error: "Unit not found" });
+      }
+    }
 
-    // Create product with names instead of IDs
+    const userUuid = user.uuid;
+
     const product = new Product({
+      user_uuid: userUuid,
       pname,
       p_image,
       brand: {
@@ -79,7 +80,6 @@ if (units_id) {
       selling_price,
       gst_percent,
       stock,
-      p_id,
       category: {
         id: category._id,
         name: category.category_name,
