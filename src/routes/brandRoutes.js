@@ -3,12 +3,14 @@ import createBrand from "../controllers/Inventry/Brand/createBrand.js";
 import updateBrandById from "../controllers/Inventry/Brand/updateBrand.js";
 import protect from "../utils/authMiddleware.js";
 import getAllBrands from "../controllers/Inventry/Brand/getBrand.js";
-// import uploadBrandImage from "../controllers/Inventry/Brand/brandImage.js";
 import deleteBrand from './../controllers/Inventry/Brand/deleteBrand.js';
-
+import multer from "multer";
 const router = express.Router();
 
-router.post("/create", protect, createBrand);
+const upload = multer(); // No storage, just handle file in memory
+
+router.post("/create", protect, upload.single("brandImage"), createBrand);
+
 
 router.get("/", protect,getAllBrands);
 

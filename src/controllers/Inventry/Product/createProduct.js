@@ -1,10 +1,10 @@
 import { Product, Category, Brand, Unit } from "../../../models/Product.js";
+import cloudinary from "../../../config/cloudinaryConfig.js";
 
 const createProduct = async (req, res) => {
   try {
     const {
       pname,
-      p_image,
       brand_id,
       barcode_symbology,
       product_code,
@@ -17,18 +17,15 @@ const createProduct = async (req, res) => {
       unit_price,
     } = req.body;
 
-    // Authenticate user
-    const user = req.user; // Populated by the middleware
+    const user = req.user; // Populated by middleware
     if (!user) {
       return res.status(401).json({ error: "Unauthorized access" });
     }
 
-    // Ensure the user has a companyName associated
     if (!user.companyName) {
       return res.status(400).json({ error: "No company associated with this user" });
     }
 
-    // Validate required fields
     if (
       !pname ||
       !brand_id ||
@@ -39,18 +36,15 @@ const createProduct = async (req, res) => {
       !category_id
     ) {
       return res.status(400).json({
-        error:
-          "Missing required fields: pname, brand_id, purchase_price, selling_price, gst_percent, stock, category_id",
+        error: "Missing required fields: pname, brand_id, purchase_price, selling_price, gst_percent, stock, category_id",
       });
     }
 
-    // Fetch brand details
     const brand = await Brand.findOne({ _id: brand_id, company_name: user.companyName });
     if (!brand) {
       return res.status(404).json({ error: "Brand not found or not associated with your company" });
     }
 
-    // Fetch category details
     const category = await Category.findOne({ _id: category_id, company_name: user.companyName });
     if (!category) {
       return res.status(404).json({ error: "Category not found or not associated with your company" });
@@ -64,12 +58,31 @@ const createProduct = async (req, res) => {
       }
     }
 
+    // Process image upload
+    let productImageUrl = null;
+    if (req.file) {
+      const folderName = `products/${user.companyName}`;
+      productImageUrl = await new Promise((resolve, reject) => {
+        cloudinary.uploader.upload_stream(
+          {
+            resource_type: "image",
+            public_id: `${Date.now()}-${req.file.originalname}`,
+            folder: folderName,
+          },
+          (error, result) => {
+            if (error) reject(error);
+            else resolve(result.secure_url);
+          }
+        ).end(req.file.buffer);
+      });
+    }
+
     const userUuid = user.uuid;
 
     const product = new Product({
       user_uuid: userUuid,
       pname,
-      p_image,
+      p_image: productImageUrl,
       brand: {
         id: brand._id,
         name: brand.brand_name,
@@ -91,10 +104,9 @@ const createProduct = async (req, res) => {
           }
         : null,
       unit_price,
-      company_name: user.companyName, // Associate product with user's company
+      company_name: user.companyName,
     });
 
-    // Save product to the database
     await product.save();
 
     res.status(201).json({
