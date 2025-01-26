@@ -3,46 +3,41 @@ import jwt from "jsonwebtoken";
 
 const verifyEmail = async (req, res) => {
   console.log("Verify email route hit");
+  let status = "error";
   try {
     const { token } = req.query;
-
+    const verify = decodeURIComponent(token);
+    console.log(verify);
     if (!token) {
-      return res.redirect(
-        `${process.env.FRONTEND_URL}/verify-email-status?status=error`
-      );
+      throw new Error(`Not a valid token`);
     }
 
     // Verify the token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(verify, process.env.JWT_SECRET);
     const userId = decoded.userId;
 
     // Check if the user exists and is already verified
     const user = await User.findById(userId);
     if (!user) {
-      return res.redirect(
-        `${process.env.FRONTEND_URL}/verify-email-status?status=error`
-      );
-    }
-
-    if (user.verified) {
-      return res.redirect(
-        `${process.env.FRONTEND_URL}/verify-email-status?status=already-verified`
-      );
+      throw new Error(`No user data found`);
     }
 
     // Update user as verified
     user.verified = true;
+    status = "success";
     await user.save();
 
     // Redirect to success page
-    res.redirect(
-      `${process.env.FRONTEND_URL}/verify-email-status?status=success`
-    );
+    res.json({
+      success: true,
+      message: status,
+    });
   } catch (error) {
     console.error("Error in email verification:", error);
-    res.redirect(
-      `${process.env.FRONTEND_URL}/verify-email-status?status=error`
-    );
+    res.json({
+      success: false,
+      message: status,
+    });
   }
 };
 
