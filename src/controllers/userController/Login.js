@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import User from "../../models/User.js";
 import generateToken from "../../utils/generateToken.js";
 import { updateSubscriptionStatus } from "../../controllers/subscriptionController/updateSubscriptionStatus.js";
+import { generateUserData } from "../../utils/generateUserData.js";
 
 const login = async (req, res, next) => {
   try {
@@ -16,9 +17,7 @@ const login = async (req, res, next) => {
     }
 
     // Find the user by email
-    const user = await User.findOne({ email }).select(
-      "_id email username role userID verified password referralCode uuid"
-    );
+    const user = await User.findOne({ email });
 
     // If user not found
     if (!user) {
@@ -46,7 +45,10 @@ const login = async (req, res, next) => {
     }
 
     // Call updateSubscriptionStatus to check and update the subscription status
-    await updateSubscriptionStatus();
+    updateSubscriptionStatus();
+
+    // Generate all needed user data
+    const userData = await generateUserData(user);
 
     // Generate token
     generateToken(res, user.uuid);
@@ -54,14 +56,7 @@ const login = async (req, res, next) => {
     // Send success response
     res.status(200).json({
       success: true,
-      user: {
-        id: user._id,
-        username: user.username,
-        email: user.email,
-        role: user.role,
-        userID: user.userID,
-        uuid: user.uuid,
-      },
+      user: userData,
     });
   } catch (error) {
     console.error("Error in login:", error);
