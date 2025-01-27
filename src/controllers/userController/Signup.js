@@ -139,7 +139,8 @@ const signup = async (req, res) => {
       },
     });
 
-    const verificationLink = `${process.env.BASE_URL}verify-email-status?token=${mailVerificationToken}`;
+    const verificationLink = `${process.env.FRONTEND_URL}/verify-email-status?token=${mailVerificationToken}`;
+    console.log("verificationLink", verificationLink);
     const mailOptions = {
       from: process.env.EMAIL_USER,
       to: email,
