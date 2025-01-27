@@ -6,8 +6,6 @@ import User from "../../models/User.js";
 import { v4 as uuidv4 } from "uuid";
 import crypto from "crypto";
 
-
-
 const initializeCounter = async () => {
   try {
     const existingCounter = await Counter.findOne({ name: "userId" });
@@ -24,26 +22,24 @@ const initializeCounter = async () => {
 const validateReferralCode = async (referralCode) => {
   try {
     if (!referralCode) {
-      return null; 
+      return null;
     }
 
-   
     const referrer = await User.findOne({ referralCode }).select(
       "_id username uuid email referralCode referrals"
     );
 
     if (!referrer) {
-      return null; 
+      throw new Error(
+        "Referrer with this code either not present or deleted his account"
+      );
     }
 
-    return referrer; 
+    return referrer;
   } catch (error) {
     console.error("Error validating referral code:", error);
-    throw new Error("Error validating referral code");
   }
 };
-
-
 
 const signup = async (req, res) => {
   try {
@@ -53,17 +49,9 @@ const signup = async (req, res) => {
       email,
       companyName,
       phoneNumber,
-      f_name,
-      l_name,
-      userImage,
-      address,
-      GST,
-      companyLogo,
       manualReferralCode,
-      wallet,
     } = req.body;
-
-    const referralCodeFromQuery = req.query.referralCode;
+    const { referralCodeFromQuery } = req.query;
 
     if (!username || !password) {
       return res
@@ -72,7 +60,7 @@ const signup = async (req, res) => {
     }
 
     const existingUser = await User.findOne({
-      $or: [{ email }, { phoneNumber }, { companyName }],
+      $or: [{ email }, { phoneNumber }, { username }, { companyName }],
     });
 
     if (existingUser) {
@@ -81,7 +69,10 @@ const signup = async (req, res) => {
           ? "Email"
           : existingUser.phoneNumber === phoneNumber
           ? "Phone number"
+          : existingUser.username === username
+          ? "Username"
           : "Company name";
+
       return res
         .status(400)
         .json({ error: `${errorField} is already registered.` });
@@ -106,9 +97,6 @@ const signup = async (req, res) => {
 
     if (referralCodeToUse) {
       referrer = await validateReferralCode(referralCodeToUse);
-      if (!referrer) {
-        return res.status(400).json({ error: "Invalid referral code provided." });
-      }
     }
 
     const newUser = new User({
@@ -118,33 +106,28 @@ const signup = async (req, res) => {
       companyName,
       phoneNumber,
       role: "admin",
-      createdAt: new Date(),
       userID: userIdCounter.value,
       uuid: userUUID,
       referralCode: newReferralCode,
-      referrer: referrer ? referrer._id : null,
-      f_name,
-      l_name,
-      userImage:
-        userImage || "https://cdn-icons-png.flaticon.com/512/6522/6522516.png",
-      address,
-      GST,
-      companyLogo,
+      referrer: referrer?._id ? referrer._id : null,
+      userImage: "https://cdn-icons-png.flaticon.com/512/6522/6522516.png",
       verified: false,
-      wallet,
     });
 
     const savedUser = await newUser.save();
-
+    console.log(savedUser?._doc);
     if (referrer) {
       await User.findByIdAndUpdate(referrer._id, {
         $push: { referrals: savedUser.uuid },
       });
     }
-
-    const token = jwt.sign({ userId: savedUser._id }, process.env.JWT_SECRET, {
-      expiresIn: "1d",
-    });
+    const mailVerificationToken = jwt.sign(
+      { userId: savedUser._id },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "1d",
+      }
+    );
 
     const transporter = nodemailer.createTransport({
       host: "smtp.gmail.com",
@@ -156,12 +139,13 @@ const signup = async (req, res) => {
       },
     });
 
-   const verificationLink = `${process.env.BASE_URL}/api/users/verify-email?token=${token}`;
-const mailOptions = {
-  from: process.env.EMAIL_USER,
-  to: email,
-  subject: "Verify Your Email",
-  html: `
+    const verificationLink = `${process.env.FRONTEND_URL}/verify-email-status?token=${mailVerificationToken}`;
+    console.log("verificationLink", verificationLink);
+    const mailOptions = {
+      from: process.env.EMAIL_USER,
+      to: email,
+      subject: "Verify Your Email",
+      html: `
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -186,7 +170,6 @@ const mailOptions = {
                 <a href="${verificationLink}" style="display: inline-block; background: #0073e6; color: #ffffff; padding: 10px 20px; text-decoration: none; border-radius: 4px; font-size: 16px; font-weight: bold;">Verify Email</a>
             </p>
             <p style="margin: 0 0 15px;">If the button above doesn't work, copy and paste the link below into your browser:</p>
-            <p style="word-break: break-word; color: #0073e6;">${verificationLink}</p>
             <p style="margin: 0 0 15px;">If you did not sign up for an account with us, please disregard this email.</p>
             <p style="margin: 0 0 15px;">Thank you for choosing Tech Jose.</p>
             <p style="font-weight: bold;">The Tech Jose Team</p>
@@ -211,23 +194,23 @@ const mailOptions = {
     </div>
 </body>
 </html>
-
-  `,
-};
+`,
+    };
     await transporter.sendMail(mailOptions);
 
     res.status(201).json({
+      success: true,
       message:
         "User registered successfully. Please check your email to verify your account.",
-      user: savedUser,
     });
   } catch (error) {
     console.error("Error in signup:", error);
-    res.status(500).json({ error: "Internal Server Error" });
+    res.status(500).json({ success: false, error: "Internal Server Error" });
   }
 };
 
-
 initializeCounter();
+
+// <p style="word-break: break-word; color: #0073e6;">${verificationLink}</p>
 
 export default signup;
