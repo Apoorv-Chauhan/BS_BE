@@ -2,12 +2,10 @@ import User from "../../models/User.js";
 import jwt from "jsonwebtoken";
 
 const verifyEmail = async (req, res) => {
-  console.log("Verify email route hit");
   let status = "error";
   try {
     const { token } = req.query;
     const verify = decodeURIComponent(token);
-    console.log(verify);
     if (!token) {
       throw new Error(`Not a valid token`);
     }

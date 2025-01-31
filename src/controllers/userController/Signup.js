@@ -140,7 +140,7 @@ const signup = async (req, res) => {
     });
 
     const verificationLink = `${process.env.FRONTEND_URL}/verify-email-status?token=${mailVerificationToken}`;
-    console.log("verificationLink", verificationLink);
+
     const mailOptions = {
       from: process.env.EMAIL_USER,
       to: email,
@@ -167,9 +167,8 @@ const signup = async (req, res) => {
                 Thank you for joining <strong>Tech Jose</strong>. We're excited to have you on board! To complete your registration, please verify your email address by clicking the button below:
             </p>
             <p style="text-align: center;">
-                <a href="${verificationLink}" style="display: inline-block; background: #0073e6; color: #ffffff; padding: 10px 20px; text-decoration: none; border-radius: 4px; font-size: 16px; font-weight: bold;">Verify Email</a>
+                <a href="${verificationLink}" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: #0073e6; color: #ffffff; padding: 10px 20px; text-decoration: none; border-radius: 4px; font-size: 16px; font-weight: bold;">Verify Email</a>
             </p>
-            <p style="margin: 0 0 15px;">If the button above doesn't work, copy and paste the link below into your browser:</p>
             <p style="margin: 0 0 15px;">If you did not sign up for an account with us, please disregard this email.</p>
             <p style="margin: 0 0 15px;">Thank you for choosing Tech Jose.</p>
             <p style="font-weight: bold;">The Tech Jose Team</p>
@@ -210,7 +209,9 @@ const signup = async (req, res) => {
 };
 
 initializeCounter();
-
-// <p style="word-break: break-word; color: #0073e6;">${verificationLink}</p>
+{
+  /* <p style="margin: 0 0 15px;">If the button above doesn't work, copy and paste the link below into your browser:</p>
+<p style="word-break: break-word; color: #0073e6;">${verificationLink}</p> */
+}
 
 export default signup;
