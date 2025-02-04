@@ -1,14 +1,14 @@
 import express from "express";
 
-import { selectProduct } from "../controllers/productController/selectProduct.js"; // Correct import
-import createProduct from "../controllers/Inventry/Product/createProduct.js";
-import { generateBarcode } from "../controllers/productController/barcodeGenerate.js";
-import protect from "../utils/authMiddleware.js";
-import { getAllProducts } from "../controllers/Inventry/Product/getProduct.js";
-import updateProduct from "../controllers/Inventry/Product/updateProduct.js";
-import deleteProduct from "../controllers/Inventry/Product/deleteProduct.js";
-const router = express.Router();
 import multer from "multer";
+import createProduct from "../controllers/Inventry/Product/createProduct.js";
+import deleteProduct from "../controllers/Inventry/Product/deleteProduct.js";
+import getAllProducts from "../controllers/Inventry/Product/getallProducts.js";
+import updateProduct from "../controllers/Inventry/Product/updateProduct.js";
+import { generateBarcode } from "../controllers/productController/barcodeGenerate.js";
+import { selectProduct } from "../controllers/productController/selectProduct.js"; // Correct import
+import protect from "../utils/authMiddleware.js";
+const router = express.Router();
 const upload = multer();
 
 router.post("/select/:uuid", selectProduct);
