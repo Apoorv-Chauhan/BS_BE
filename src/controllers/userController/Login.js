@@ -38,7 +38,7 @@ const login = async (req, res, next) => {
     // Validate the password
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) {
-      return res.status(401).json({
+      return res.status(400).json({
         success: false,
         message: "Invalid email or password.",
       });
