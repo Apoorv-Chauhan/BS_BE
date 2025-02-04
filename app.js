@@ -12,7 +12,9 @@ import brandRoutes from "./src/routes/brandRoutes.js";
 import unitRoutes from "./src/routes/unitRoutes.js";
 import subscriptionRoutes from "./src/routes/subscriptionRoutes.js";
 import productRoutes from "./src/routes/productRoutes.js";
-import salesReturnRoutes from "./src/routes/salesReturnRoutes.js"
+import salesReturnRoutes from "./src/routes/salesReturnRoutes.js";
+import billingRoutes from "./src/routes/billingRoutes.js";
+import customerRoutes from "./src/routes/customerRoutes.js";
 
 const port = process.env.PORT || 5000;
 
@@ -36,7 +38,8 @@ app.use("/api/unit/v1", unitRoutes);
 app.use("/api/subscriptions/v1", subscriptionRoutes);
 app.use("/api/products/v1", productRoutes);
 app.use("/api/salesreturn/v1", salesReturnRoutes);
-
+app.use("/api/bills/v1", billingRoutes);
+app.use("/api/customer/v1", customerRoutes);
 
 // Start server
 async function startServer() {
