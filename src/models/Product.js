@@ -4,26 +4,34 @@ const ProductSchema = new mongoose.Schema({
   pname: { type: String, required: true },
   p_image: { type: String },
   brand: {
-    id: { type: mongoose.Schema.Types.ObjectId, ref: 'Brand', required: true },
+    id: { type: mongoose.Schema.Types.ObjectId, ref: "Brand", required: true },
     name: { type: String, required: true },
   },
   barcode_symbology: { type: String },
-  product_code: {type: String, unique: true  },
+  product_code: { type: String, unique: true },
   purchase_price: { type: Number, required: true },
   selling_price: { type: Number, required: true },
   gst_percent: { type: Number, required: true },
   stock: { type: Number, required: true },
   selling_count: { type: Number, default: 0 },
   category: {
-    id: { type: mongoose.Schema.Types.ObjectId, ref: 'Category', required: true },
+    id: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Category",
+      required: true,
+    },
     name: { type: String, required: true },
   },
-units: {
-    id: { type: mongoose.Schema.Types.ObjectId, ref: 'Unit', required: true },
+  units: {
+    id: { type: mongoose.Schema.Types.ObjectId, ref: "Unit", required: true },
     name: { type: String, required: true },
   },
   unit_price: { type: Number },
-  company_name: { type: String, required: true },
+  createdBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true,
+  },
   stock_last_update: { type: Date, default: Date.now },
 });
 
@@ -31,7 +39,12 @@ units: {
 const CategorySchema = new mongoose.Schema({
   category_name: { type: String, required: true },
   category_code: { type: String, unique: true, required: true },
-  company_name: { type: String, required: true },
+  createdBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true,
+  },
+  c_image: { type: String },
 });
 
 // Brand Schema
@@ -39,7 +52,11 @@ const BrandSchema = new mongoose.Schema({
   brand_name: { type: String, required: true },
   b_image: { type: String },
   brand_description: { type: String },
-  company_name: { type: String, required: true },
+  createdBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true,
+  },
 });
 
 // Units Schema

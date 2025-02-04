@@ -60,7 +60,7 @@ const signup = async (req, res) => {
     }
 
     const existingUser = await User.findOne({
-      $or: [{ email }, { phoneNumber }, { username }, { companyName }],
+      $or: [{ email }, { phoneNumber }, { username }],
     });
 
     if (existingUser) {
@@ -69,9 +69,7 @@ const signup = async (req, res) => {
           ? "Email"
           : existingUser.phoneNumber === phoneNumber
           ? "Phone number"
-          : existingUser.username === username
-          ? "Username"
-          : "Company name";
+          : "Username";
 
       return res
         .status(400)

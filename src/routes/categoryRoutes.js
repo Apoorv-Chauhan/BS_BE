@@ -4,12 +4,13 @@ import getCategories from "../controllers/Inventry/Category/getCategory.js";
 import updateCategory from "../controllers/Inventry/Category/updateCategory.js";
 import deleteCategory from "../controllers/Inventry/Category/deleteCategory.js";
 import protect from "../utils/authMiddleware.js";
+import multer from "multer";
 
 const router = express.Router();
-
-router.post("/create",protect, createCategory);
+const upload = multer();
+router.post("/create", protect, upload.single("categoryImage"), createCategory);
 router.get("/", getCategories);
-router.put("/update",protect, updateCategory);
-router.delete("/remove",protect, deleteCategory);
+router.put("/update", protect, upload.single("categoryImage"), updateCategory);
+router.delete("/remove", protect, deleteCategory);
 
 export default router;
