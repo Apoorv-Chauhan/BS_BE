@@ -10,7 +10,8 @@ const router = express.Router();
 const upload = multer();
 router.post("/create", protect, upload.single("categoryImage"), createCategory);
 router.get("/", getCategories);
-router.put("/update", protect, upload.single("categoryImage"), updateCategory);
-router.delete("/remove", protect, deleteCategory);
+router.put("/update/:category_id", protect, upload.single("categoryImage"), updateCategory);
+router.delete("/delete/:category_id",protect, deleteCategory);
+
 
 export default router;

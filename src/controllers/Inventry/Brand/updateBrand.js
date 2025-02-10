@@ -8,21 +8,24 @@ const updateBrand = async (req, res) => {
       return res.status(401).json({ success: false, error: "Not Authorized, User Not Found" });
     }
 
-    const { current_brand_name, new_brand_name, brand_description } = req.body;
+    const { brand_id } = req.params; 
+    const { new_brand_name, brand_description } = req.body;
 
-    if (!current_brand_name) {
-      return res.status(400).json({ success: false, error: "Current brand name is required to locate the brand" });
+    if (!brand_id) {
+      return res.status(400).json({ success: false, error: "Brand ID is required to update the brand" });
     }
-
-    // Find the existing brand
-    const brand = await Brand.findOne({ brand_name: current_brand_name, createdBy: user._id });
+    const brand = await Brand.findById(brand_id);
 
     if (!brand) {
       return res.status(404).json({ success: false, error: "Brand not found" });
     }
 
-    // Check if `new_brand_name` is already taken
-    if (new_brand_name && new_brand_name !== current_brand_name) {
+    if (brand.createdBy.toString() !== user._id.toString()) {
+      return res.status(403).json({ success: false, error: "Not Authorized to update this brand" });
+    }
+
+    // Check if `new_brand_name` is already taken by another brand
+    if (new_brand_name && new_brand_name !== brand.brand_name) {
       const existingBrand = await Brand.findOne({ brand_name: new_brand_name, createdBy: user._id });
       if (existingBrand) {
         return res.status(400).json({ success: false, error: "New brand name is already in use" });
@@ -37,9 +40,9 @@ const updateBrand = async (req, res) => {
 
     // Handle Image Update in Cloudinary
     if (req.file) {
-      // Delete old image from Cloudinary
-      if (brand.b_image) {
-        const publicId = brand.b_image.split("/").pop().split(".")[0]; // Extract public_id
+      // Delete old image from Cloudinary if it exists
+      if (brand.brandImage) {
+        const publicId = brand.brandImage.split("/").pop().split(".")[0]; // Extract public_id
         await cloudinary.uploader.destroy(`brands/${user._id}/${publicId}`);
       }
 
@@ -59,7 +62,7 @@ const updateBrand = async (req, res) => {
         ).end(req.file.buffer);
       });
 
-      brand.b_image = newBrandImageUrl;
+      brand.brandImage = newBrandImageUrl;
     }
 
     // Save updated brand
