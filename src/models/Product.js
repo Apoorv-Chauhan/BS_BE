@@ -50,7 +50,7 @@ const CategorySchema = new mongoose.Schema({
 // Brand Schema
 const BrandSchema = new mongoose.Schema({
   brand_name: { type: String, required: true },
-  b_image: { type: String },
+  brandImage: { type: String },
   brand_description: { type: String },
   createdBy: {
     type: mongoose.Schema.Types.ObjectId,

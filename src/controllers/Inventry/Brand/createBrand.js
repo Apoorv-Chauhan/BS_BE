@@ -54,7 +54,7 @@ const createBrand = async (req, res) => {
     // Create the new brand linked to the user's ID
     const newBrand = await Brand.create({
       brand_name,
-      b_image: brandImageUrl,
+      brandImage: brandImageUrl,
       brand_description,
       createdBy: user._id,
     });
