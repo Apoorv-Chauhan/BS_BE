@@ -113,7 +113,6 @@ const signup = async (req, res) => {
     });
 
     const savedUser = await newUser.save();
-    console.log(savedUser?._doc);
     if (referrer) {
       await User.findByIdAndUpdate(referrer._id, {
         $push: { referrals: savedUser.uuid },

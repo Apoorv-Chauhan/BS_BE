@@ -5,6 +5,7 @@ const verifyEmail = async (req, res) => {
   let status = "error";
   try {
     const { token } = req.query;
+    console.log(token)
     const verify = decodeURIComponent(token);
     if (!token) {
       throw new Error(`Not a valid token`);

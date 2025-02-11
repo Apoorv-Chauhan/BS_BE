@@ -22,6 +22,11 @@ router.post("/signup", signup);
 router.post("/login", login);
 router.post("/logout", logout);
 router.get("/verify-email", verifyEmail);
+
+router.get("/check-auth", protect, (req, res) => {
+  res.json({ isAuthenticated: true, user: req.user });
+});
+
 router.put(
   "/update-profile",
   protect,
