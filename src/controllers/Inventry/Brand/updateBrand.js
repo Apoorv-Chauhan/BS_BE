@@ -20,9 +20,6 @@ const updateBrand = async (req, res) => {
       return res.status(404).json({ success: false, error: "Brand not found" });
     }
 
-    if (brand.createdBy.toString() !== user._id.toString()) {
-      return res.status(403).json({ success: false, error: "Not Authorized to update this brand" });
-    }
 
     // Check if `new_brand_name` is already taken by another brand
     if (new_brand_name && new_brand_name !== brand.brand_name) {

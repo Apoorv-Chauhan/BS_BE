@@ -44,7 +44,7 @@ const CategorySchema = new mongoose.Schema({
     ref: "User",
     required: true,
   },
-  c_image: { type: String },
+  categoryImage: { type: String },
 });
 
 // Brand Schema

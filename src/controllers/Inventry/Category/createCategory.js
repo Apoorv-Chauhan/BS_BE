@@ -42,7 +42,7 @@ const createCategory = async (req, res) => {
     const category = new Category({
       category_name,
       category_code,
-      c_image: categoryImageUrl,
+      categoryImage: categoryImageUrl,
       createdBy: user._id,
     });
 

@@ -22,10 +22,6 @@ const updateCategory = async (req, res) => {
       return res.status(404).json({ success: false, error: "Category not found" });
     }
 
-    if (category.createdBy.toString() !== user._id.toString()) {
-      return res.status(403).json({ success: false, error: "Not Authorized to update this category" });
-    }
-
     // Update the category code if a new one is provided and is different
     if (new_category_code && new_category_code !== category.category_code) {
       const existingCategory = await Category.findOne({ category_code: new_category_code, createdBy: user._id });
@@ -43,8 +39,8 @@ const updateCategory = async (req, res) => {
     // Handle image update in Cloudinary
     if (req.file) {
       // Delete old image from Cloudinary if exists
-      if (category.c_image) {
-        const publicId = category.c_image.split("/").pop().split(".")[0]; // Extract public_id
+      if (category.categoryImage) {
+        const publicId = category.categoryImage.split("/").pop().split(".")[0]; // Extract public_id
         await cloudinary.uploader.destroy(`categories/${user._id}/${publicId}`);
       }
 
@@ -64,7 +60,7 @@ const updateCategory = async (req, res) => {
         ).end(req.file.buffer);
       });
 
-      category.c_image = newCategoryImageUrl;
+      category.categoryImage = newCategoryImageUrl;
     }
 
     // Save the updated category
