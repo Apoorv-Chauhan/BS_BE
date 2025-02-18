@@ -1,9 +1,9 @@
 import { Product, Category, Brand, Unit } from "../../../models/Product.js";
 import cloudinary from "../../../config/cloudinaryConfig.js";
 
-const createProduct = async (req, res) => {
+const createProduct = async (req, res) => { 
   try {
-    const user = req.user; // Populated by the middleware
+    const user = req.user; // Populated by middleware
 
     if (!user) {
       return res
@@ -25,38 +25,39 @@ const createProduct = async (req, res) => {
       unit_price,
     } = req.body;
 
-    if (
-      !pname ||
-      !brand_id ||
-      !purchase_price ||
-      !selling_price ||
-      !gst_percent ||
-      !stock ||
-      !category_id
-    ) {
+    // Check required fields (excluding brand_id and category_id)
+    if (!pname || !purchase_price || !selling_price || !gst_percent || !stock) {
       return res.status(400).json({
-        error:
-          "Missing required fields: pname, brand_id, purchase_price, selling_price, gst_percent, stock, category_id",
+        error: "Missing required fields: pname, purchase_price, selling_price, gst_percent, stock",
       });
     }
 
-    const brand = await Brand.findOne({ _id: brand_id, createdBy: user._id });
-    if (!brand) {
-      return res
-        .status(404)
-        .json({ error: "Brand not found or not associated with your user" });
+    // Fetch brand if provided
+    let brand = null;
+    if (brand_id) {
+      brand = await Brand.findOne({ _id: brand_id, createdBy: user._id });
+      if (!brand) {
+        return res
+          .status(404)
+          .json({ error: "Brand not found or not associated with your user" });
+      }
     }
 
-    const category = await Category.findOne({
-      _id: category_id,
-      createdBy: user._id,
-    });
-    if (!category) {
-      return res
-        .status(404)
-        .json({ error: "Category not found or not associated with your user" });
+    // Fetch category if provided
+    let category = null;
+    if (category_id) {
+      category = await Category.findOne({
+        _id: category_id,
+        createdBy: user._id,
+      });
+      if (!category) {
+        return res
+          .status(404)
+          .json({ error: "Category not found or not associated with your user" });
+      }
     }
 
+    // Fetch unit if provided
     let unit = null;
     if (units_id) {
       unit = await Unit.findById(units_id);
@@ -64,6 +65,7 @@ const createProduct = async (req, res) => {
         return res.status(404).json({ error: "Unit not found" });
       }
     }
+
     let productImageUrl = null;
     if (req.file) {
       const folderName = `products/${user._id}`;
@@ -86,27 +88,31 @@ const createProduct = async (req, res) => {
     }
 
     const product = new Product({
-      user_uuid: userUuid,
+      user_uuid: user._id, // Fixed user_uuid issue
       pname,
       p_image: productImageUrl, // Save the Cloudinary image URL
-      brand: {
-        id: brand._id,
-        name: brand.brand_name,
-      },
+      brand: brand
+        ? {
+            id: brand._id,
+            name: brand.brand_name,
+          }
+        : null,
       barcode_symbology,
       product_code,
       purchase_price,
       selling_price,
       gst_percent,
       stock,
-      category: {
-        id: category._id,
-        name: category.category_name,
-      },
+      category: category
+        ? {
+            id: category._id,
+            name: category.category_name,
+          }
+        : null,
       units: unit
         ? {
             id: unit._id,
-            name: unit.unit_name,
+            short_name: unit.short_name, 
           }
         : null,
       unit_price,

@@ -4,8 +4,8 @@ const ProductSchema = new mongoose.Schema({
   pname: { type: String, required: true },
   p_image: { type: String },
   brand: {
-    id: { type: mongoose.Schema.Types.ObjectId, ref: "Brand", required: true },
-    name: { type: String, required: true },
+    id: { type: mongoose.Schema.Types.ObjectId, ref: "Brand" },
+    name: { type: String },
   },
   barcode_symbology: { type: String },
   product_code: { type: String, unique: true },
@@ -15,16 +15,12 @@ const ProductSchema = new mongoose.Schema({
   stock: { type: Number, required: true },
   selling_count: { type: Number, default: 0 },
   category: {
-    id: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Category",
-      required: true,
-    },
-    name: { type: String, required: true },
+    id: { type: mongoose.Schema.Types.ObjectId, ref: "Category" },
+    name: { type: String },
   },
   units: {
     id: { type: mongoose.Schema.Types.ObjectId, ref: "Unit", required: true },
-    name: { type: String, required: true },
+    short_name: { type: String, required: true },
   },
   unit_price: { type: Number },
   createdBy: {
@@ -62,7 +58,7 @@ const BrandSchema = new mongoose.Schema({
 // Units Schema
 const UnitSchema = new mongoose.Schema({
   unit_name: { type: String, required: true },
-  short_name: { type: String, required: true },
+  short_name: { type: String, required: true }, 
 });
 
 // Label Generator Schema
