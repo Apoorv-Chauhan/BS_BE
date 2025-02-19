@@ -1,12 +1,5 @@
 import express from 'express';
-import { 
-    createCustomer, 
-    getCustomers, 
-    getCustomerById, 
-    updateCustomer, 
-    deleteCustomer 
-} from '../controllers/billingController/customer.js';
-
+import { createCustomer,getCustomers,getCustomerById,updateCustomer,deleteCustomer} from '../controllers/customerController/customer.js';
 const router = express.Router();
 
 
