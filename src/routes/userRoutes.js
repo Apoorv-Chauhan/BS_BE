@@ -14,6 +14,9 @@ import logout from "../controllers/userController/Logout.js";
 import { uploadProfileImage } from "../controllers/userController/ProfileImageUploading.js";
 import upload from "../config/multerConfig.js";
 import protect from "../utils/authMiddleware.js";
+import getAlluser from "../controllers/userController/getAllUsers.js";
+import { deleteUser } from "../controllers/userController/deleteUser.js";
+import { refreshAccessToken } from "../controllers/userController/refereshAccessToken.js";
 
 const router = express.Router();
 
@@ -40,5 +43,9 @@ router.put(
 router.get("/profile", protect, getUserDetails);
 router.post("/forgot-password", forgotPassword);
 router.put("/reset-password/:token", resetPassword);
+
+router.get("/getalluser", getAlluser)
+router.post("/deleteuser",deleteUser)
+router.post("/refreshAccessToken", refreshAccessToken)
 
 export default router;

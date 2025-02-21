@@ -115,7 +115,7 @@ const getUserDetails = async (req, res) => {
     const { uuid } = req.user;
 
     const user = await User.findOne({ uuid }).select(
-      "-password  -createdAt -updatedAt"
+      "-password  -createdAt -updatedAt -refreshToken"
     );
     if (!user) {
       return res.status(404).json({ error: "User not found." });
