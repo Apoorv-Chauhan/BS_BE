@@ -52,7 +52,6 @@ const signup = async (req, res) => {
       manualReferralCode,
     } = req.body;
 
-console.log(req.body)
     const { referralCodeFromQuery } = req.query;
 
     if (!username || !password) {

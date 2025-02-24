@@ -26,7 +26,8 @@ const refreshAccessToken = async (req, res) => {
     }
     const options = {
         httpOnly: true,
-        secure: true
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'Strict',
     }
     generateToken(res, user.uuid);
 
