@@ -38,11 +38,15 @@ const userSchema = new mongoose.Schema(
       default: 'inactive' // Initially set to 'inactive'
     },
     selectedProductsCount: { type: Number, default: 0 }, 
+    refreshToken: { type: String},
 
   },
   { timestamps: true }
 );
 
 const User = mongoose.model("User", userSchema);
+
+
+
 
 export default User;

@@ -51,6 +51,7 @@ const signup = async (req, res) => {
       phoneNumber,
       manualReferralCode,
     } = req.body;
+
     const { referralCodeFromQuery } = req.query;
 
     if (!username || !password) {

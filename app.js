@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import express from "express";
 import cookieParser from "cookie-parser";
 import { connectDb } from "./src/config/dbConfig.js";
+import helmet from "helmet";
 dotenv.config();
 
 // Import your routes
@@ -15,12 +16,13 @@ import productRoutes from "./src/routes/productRoutes.js";
 import salesReturnRoutes from "./src/routes/salesReturnRoutes.js";
 import billingRoutes from "./src/routes/billingRoutes.js";
 import customerRoutes from "./src/routes/customerRoutes.js";
+import rateLimit from "express-rate-limit";
 
 const port = process.env.PORT || 5000;
 
 const app = express();
 
-
+app.use(helmet());
 
 app.use(
   cors({
@@ -28,6 +30,13 @@ app.use(
     credentials:true,
   })
 );
+
+const limiter = rateLimit({
+  max:3,
+  windowMs: 60 * 60 * 1000,
+  message: "Too many requests from this IP, please try again after an hour"
+})
+app.use("/api/users/v1/login", limiter);
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));

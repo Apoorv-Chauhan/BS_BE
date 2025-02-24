@@ -3,6 +3,7 @@ import User from "../../models/User.js";
 import generateToken from "../../utils/generateToken.js";
 import { updateSubscriptionStatus } from "../../controllers/subscriptionController/updateSubscriptionStatus.js";
 import { generateUserData } from "../../utils/generateUserData.js";
+import jwt from "jsonwebtoken";
 
 const login = async (req, res, next) => {
   try {
@@ -53,10 +54,30 @@ const login = async (req, res, next) => {
     // Generate token
     generateToken(res, user.uuid);
 
-    // Send success response
-    res.status(200).json({
+    const refreshToken = jwt.sign({ userId: user._id }, process.env.REFRESH_TOKEN_SECRET, { expiresIn: '7d' });
+
+
+
+    // Store the refresh token in the user document
+    user.refreshToken = refreshToken;
+    await user.save();
+
+    console.log("Refresh token", refreshToken);
+    
+    const cookieObj = {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'Strict',
+    }
+
+    
+    res
+    .cookie('refreshToken', refreshToken, cookieObj)
+    .status(200)
+    .json({
       success: true,
       user: userData,
+      RefreshToken:refreshToken
     });
   } catch (error) {
     console.error("Error in login:", error);
