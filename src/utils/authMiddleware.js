@@ -10,7 +10,7 @@ const protect = async (req, res, next) => {
       return;
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
 
     req.user = await User.findOne({ uuid: decoded.uuid }).select("-password -refreshToken");
     if (!req.user) {
