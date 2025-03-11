@@ -17,6 +17,7 @@ import salesReturnRoutes from "./src/routes/salesReturnRoutes.js";
 import billingRoutes from "./src/routes/billingRoutes.js";
 import customerRoutes from "./src/routes/customerRoutes.js";
 import rateLimit from "express-rate-limit";
+import vendorRoute from "./src/routes/VendorRoutes.js";
 
 const port = process.env.PORT || 5000;
 
@@ -49,6 +50,7 @@ app.use("/api/products/v1", productRoutes);
 app.use("/api/salesreturn/v1", salesReturnRoutes);
 app.use("/api/bills/v1", billingRoutes);
 app.use("/api/customer/v1", customerRoutes);
+app.use("/api/vendor/v1", vendorRoute);
 
 // Start server
 async function startServer() {
