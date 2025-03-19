@@ -1,47 +1,55 @@
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
+const { Schema } = mongoose;
 
-const BillSchema = new mongoose.Schema({
-    bill_no: { type: String, unique: true, required: true, index: true }, 
+const BillSchema = new Schema(
+  {
+    bill_no: { type: String, unique: true },
     bill_date: { type: Date, default: Date.now },
-    company_logo: { type: String },
-    company_name: { type: String, required: true },
+    company_id: { type: Schema.Types.ObjectId, ref: 'User' },
+    company_logo: { type: String, default: null },
+    company_name: { type: String },
     company_address: { type: String },
     company_gst: { type: String },
-
-
-    customer: { type: mongoose.Schema.Types.ObjectId, ref: 'Customer', required: true },
-    customer_name: { type: String, required: true },
-    customer_phno: { type: String },
+    
+    customer: { type: Schema.Types.ObjectId, ref: 'Customer' },
+    customer_name: { type: String },
     customer_email: { type: String },
-    customer_address: { type: String, required: true },
-    customer_gstno: { type: String },
+    customer_address: { type: String },
+    customer_gstno: { type: String, default: "N/A" },
 
-    // Bill Line Items
     items: [
       {
-        sno: { type: Number }, 
-        p_name: { type: String, required: true },
-        product_code: { type: String, required: true },
-        qty: { type: Number, required: true },
-        discount: { type: Number, default: 0 },
-        unitPrice: { type: Number, required: true },
-        gst: { type: Number, required: true },
-        cgst: { type: Number, required: true },
-        sgst: { type: Number, required: true },
-        net: { type: Number, required: true },
-        total: { type: Number, required: true },
-
-        // References to other collections
-        brand: { type: mongoose.Schema.Types.ObjectId, ref: 'Brand' },
-        category: { type: mongoose.Schema.Types.ObjectId, ref: 'Category' },
-        unit: { type: mongoose.Schema.Types.ObjectId, ref: 'Unit' },
-      }
+        p_name: { type: String },
+        product_code: { type: String },
+        qty: { type: Number },
+        unitPrice: { type: Number },
+        gst: { type: String },
+        cgst: { type: String },
+        sgst: { type: String },
+        net: { type: Number },
+        purchase_price: { type: Number, default: 0 },
+        totalWithoutGST: { type: Number },
+        perUnitGstAmount: { type: Number },
+        totalGstAmount: { type: Number },
+        basePrice: { type: Number },
+        discount: { type: String },
+        discountAmount: { type: Number },
+        total: { type: Number },
+        profit: { type: Number },
+      },
     ],
 
-    grand_total: { type: Number, required: true },
-    amount_in_words: { type: String, required: true },
-    total_profit: { type: Number, default: 0 },
-    createdAt: { type: Date, default: Date.now }
-});
+    amount_in_words: { type: String },
+    due_amount: { type: Number },
 
-export const Bill = mongoose.model("Bill", BillSchema);
+    total_profit: { type: Number, default: 0 },
+    totalAmount: { type: Number },
+    amountGiven: { type: Number },
+    balanceAmount: { type: Number },
+    totalPamentDue: { type: Number },
+    todayPaymentDue: { type: Number },
+  },
+  { timestamps: true, }
+);
+
+export const Bill = mongoose.model('Bill', BillSchema);

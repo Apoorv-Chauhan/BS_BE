@@ -4,6 +4,7 @@ import Customer from "../../models/Customer.js";
 import User from "../../models/User.js";
 import pkg from "number-to-words";
 import { generateInvoicePDF } from "./template/invoiceTemplate.js";
+import { v4 as uuidv4 } from 'uuid';
 
 const { toWords } = pkg;
 
@@ -63,7 +64,7 @@ export const getCustomerByPhone = async (req, res) => {
 //       return res.status(404).json({ error: "First product not found" });
 //     }
 
-//     const bill_no = `BILL-${new Date().getTime()}`;
+//     const bill_no = BILL-${new Date().getTime()};
 //     const billItems = [];
 
 //     // Process each bill item
@@ -130,7 +131,7 @@ export const getCustomerByPhone = async (req, res) => {
 //     res.status(201).json({
 //       message: "Bill created successfully",
 //       bill: savedBill,
-//       invoice_url: `/download-invoice/${savedBill._id}`,
+//       invoice_url: /download-invoice/${savedBill._id},
 //     });
 //   } catch (error) {
 //     console.error("Error creating bill:", error);
@@ -199,7 +200,7 @@ export const createBill = async (req, res) => {
     // }
 
     // Generate a unique bill number
-    const bill_no = `BILL-${new Date().getTime()}`;
+    // const bill_no = BILL-${new Date().getTime()};
     const billItems = [];
     const outOfStockItems = [];
     const productNotFoundItems = [];
@@ -318,7 +319,7 @@ export const createBill = async (req, res) => {
 
     // Create the bill document
      newBill = {
-      bill_no,
+      // bill_no,
       bill_date: new Date(),
       company_id,
       company_logo,
@@ -346,7 +347,7 @@ export const createBill = async (req, res) => {
       bill: newBill,
       outOfStock: outOfStockItems,
       productNotFound: productNotFoundItems,
-      // invoice_url: `/download-invoice/${savedBill._id}`,
+      // invoice_url: /download-invoice/${savedBill._id},
     });
   } catch (error) {
     console.error("Error creating bill:", error);
@@ -366,7 +367,7 @@ if (newBill !== null) {
   const billItems = []
 
     for (let i = 0; i < newBill.items.length; i++) {
-      console.log("------------",newBill.items[i])
+      // console.log("------------",newBill.items[i])
       const itemDetails = {
         p_name: newBill.items[i].p_name,
         product_code: newBill.items[i].product_code,
@@ -402,36 +403,69 @@ if (newBill !== null) {
       totals.total += item.total
       return totals; // Return the updated totals object
     }, { profits: 0 });
+
+    
   
   console.log("billItems",billItems)
-  const a = await Bill.create({
-        bill_no: newBill.bill, 
-        // bill_date: newBill.bill_date,
-        // company_logo: newBill.company_logo,
-        // company_name: newBill.company_name,
-        // company_address: newBill.company_address,
-        // company_gst: newBill.company_gst,
+  const bill_no = uuidv4();
+  const a = await new Bill({
+        bill_no, 
+        company_logo: newBill.company_logo,
+        company_name: newBill.company_name,
+        company_address: newBill.company_address,
+        company_gst: newBill.company_gst,
     
         
-        // customer_id: newBill.customer,
-        // customer_name: newBill.customer_name,
-        // customer_phno: newBill.customer_phno,
-        // customer_email: newBill.customer_email,
-        // customer_address: newBill.customer_address,
-        // customer_gstno: newBill.customer_gstno,
-        // items: billItems,
-        // totalProfit : totalProfit,
-        // totalAmount,
-        // amountGiven,
-        // balanceAmount,
-        // totalPamentDue,
-        // todayPaymentDue
+        customer_id: newBill.customer,
+        customer_name: newBill.customer_name,
+        customer_phno: newBill.customer_phno,
+        customer_email: newBill.customer_email,
+        customer_address: newBill.customer_address,
+        customer_gstno: newBill.customer_gstno,
+        items: billItems,
+        total_profit : totalProfit,
+        totalAmount,
+        amountGiven,
+        balanceAmount,
+        totalPamentDue,
+        todayPaymentDue
+        
     
-  })
+  }).save()
 
   
   
    res.status(200).json(a)
-   newBill = null;
+  //  newBill = null;
 }
 }
+
+
+
+// export const downloadInvoice = async (req, res) => {
+//   try {
+//     const { billId } = req.params;
+//     const bill = await Bill.findById(billId);
+
+//     if (!bill) {
+//       return res.status(404).json({ error: "Invoice not found" });
+//     }
+
+//     // Set response headers for PDF download
+//     res.setHeader("Content-Type", "application/pdf");
+//     res.setHeader(
+//       "Content-Disposition",
+//       attachment; filename="invoice-${bill.bill_no}.pdf"
+//     );
+
+//     const pdfBuffer = await generateInvoicePDF(bill);
+
+//     res.status(200).send(pdfBuffer);
+//   } catch (error) {
+//     console.error("Error downloading invoice:", error);
+//     res.status(500).json({
+//       error: "Internal Server Error",
+//       details: error.message,
+//     });
+//   }
+// };
