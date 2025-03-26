@@ -28,6 +28,8 @@ const ProductSchema = new mongoose.Schema({
     ref: "User",
     required: true,
   },
+  discount: { type: Number, default: 0 },
+
   stock_last_update: { type: Date, default: Date.now },
 });
 
