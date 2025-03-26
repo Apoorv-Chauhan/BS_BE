@@ -10,8 +10,7 @@ const createBrand = async (req, res) => {
         .status(401)
         .json({ success: false, error: "Not Authorized, User Not Found" });
     }
-    console.log("Request Body:", req.body); // Debugging
-    console.log("Uploaded File:", req.file); // Debugging
+    
     const { brand_name, brand_description } = req.body;
 
     if (!brand_name || !brand_description) {
