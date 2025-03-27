@@ -8,6 +8,7 @@ const customerSchema = new mongoose.Schema({
   city: { type: String, required: false },
   gstNo: { type: String, required: false, default: 'Not Available' }, 
   address: { type: String, required: false },
+  createdBy: { type: String, required: true },
   //userUuid: { type: String, required: true, unique: true } 
 }, { timestamps: true });
 

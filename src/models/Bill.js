@@ -48,6 +48,8 @@ const BillSchema = new Schema(
     balanceAmount: { type: Number },
     totalPamentDue: { type: Number },
     todayPaymentDue: { type: Number },
+    customer_id: { type: String },
+    company_id: { type: String }
   },
   { timestamps: true, }
 );
