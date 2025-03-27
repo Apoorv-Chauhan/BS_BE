@@ -461,7 +461,7 @@ export const getCustomerByPhone = async (req, res) => {
     if (!customercheck) {
       return res.status(404).json({ error: "Customer not found" });
     }else{
-      customerid=customercheck._id;customername=customercheck.name;
+      customerid=customercheck._id;
       const user = await User.findById(userid);
      user_id=userid;
      customerdatavalue=customercheck;
@@ -492,7 +492,7 @@ export const getCustomerByPhone = async (req, res) => {
 };
 
 export const conformBill = async (req, res) => {
-  var customerid=0;var user_id='67c4ac093bbb9c60f0c01172';
+ // var customerid=0;var user_id='67c4ac093bbb9c60f0c01172';
   const { totalProfit,totalAmount, amountGiven, balanceAmount, totalPamentDue, todayPaymentDue,customer_phone, items, name, email,city} = req.body;
   if(customerid==0){
     const customer = await Customer.findOne({
