@@ -10,15 +10,17 @@ const { toWords } = pkg;
 
 let customerid=0;
 let company_id =0;let user_id=0;let company_logo='';let company_name='';let company_address='';let company_gst='';let customerdatavalue;
+
 export const getCustomerByPhone = async (req, res) => {
   try {
-    const { phoneNumber , userid} = req.params; const customercheck = await Customer.findOne({ phoneNumber });
+    const user1 = req.user;
+    const { phoneNumber } = req.params; 
+    const customercheck = await Customer.findOne({ phoneNumber });
     if (!customercheck) {
       return res.status(404).json({ error: "Customer not found" });
     }else{
       customerid=customercheck._id;
-      const user = await User.findById(userid);
-     user_id=userid;
+      const user = await User.findById(user1._id);
      customerdatavalue=customercheck;
 
       if (!user) {
@@ -177,41 +179,3 @@ export const conformBill = async (req, res) => {
      res.status(200).json(record);    
    
 }
-
-/*  Altered Code End  */
-
-
-
-
-
-
-
-
-
-// export const downloadInvoice = async (req, res) => {
-//   try {
-//     const { billId } = req.params;
-//     const bill = await Bill.findById(billId);
-
-//     if (!bill) {
-//       return res.status(404).json({ error: "Invoice not found" });
-//     }
-
-//     // Set response headers for PDF download
-//     res.setHeader("Content-Type", "application/pdf");
-//     res.setHeader(
-//       "Content-Disposition",
-//       attachment; filename="invoice-${bill.bill_no}.pdf"
-//     );
-
-//     const pdfBuffer = await generateInvoicePDF(bill);
-
-//     res.status(200).send(pdfBuffer);
-//   } catch (error) {
-//     console.error("Error downloading invoice:", error);
-//     res.status(500).json({
-//       error: "Internal Server Error",
-//       details: error.message,
-//     });
-//   }
-// };

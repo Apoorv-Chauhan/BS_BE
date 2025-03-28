@@ -5,7 +5,7 @@ import protect from "../utils/authMiddleware.js";
 const router = express.Router();
 
 
-router.get('/customer/phone/:phoneNumber/:userid', getCustomerByPhone);
+router.get('/customer/phone/:phoneNumber',protect, getCustomerByPhone);
 router.post("/create-bill", protect, conformBill);
 // router.get('/download-invoice/:billId', downloadInvoice);
 

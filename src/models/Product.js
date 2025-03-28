@@ -23,12 +23,11 @@ const ProductSchema = new mongoose.Schema({
     short_name: { type: String, required: true },
   },
   unit_price: { type: Number },
-  // createdBy: {
-  //   type: mongoose.Schema.Types.ObjectId,
-  //   ref: "User",
-  //   required: true,
-  // },
-  createdBy: { type: String, required: true },
+  createdBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true,
+  },
 
   discount: { type: Number, default: 0 },
 
