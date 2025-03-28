@@ -14,13 +14,14 @@ let company_id =0;let user_id=0;let company_logo='';let company_name='';let comp
 export const getCustomerByPhone = async (req, res) => {
   try {
     const user1 = req.user;
+    user_id=user1._id;
     const { phoneNumber } = req.params; 
     const customercheck = await Customer.findOne({ phoneNumber });
     if (!customercheck) {
       return res.status(404).json({ error: "Customer not found" });
     }else{
       customerid=customercheck._id;
-      const user = await User.findById(user1._id);
+      const user = await User.findById(user_id);
      customerdatavalue=customercheck;
 
       if (!user) {
@@ -51,6 +52,7 @@ export const getCustomerByPhone = async (req, res) => {
 export const conformBill = async (req, res) => {
   const { totalProfit,totalAmount, amountGiven, balanceAmount, totalPamentDue, todayPaymentDue,customer_phone, items, name, email,city} = req.body;
   if(customerid==0){
+    console.log(customerid)
     const customer = await Customer.findOne({
       $and:[{ phoneNumber: customer_phone },{ createdBy: user_id }]
     });
