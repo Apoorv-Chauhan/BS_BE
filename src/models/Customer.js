@@ -7,11 +7,11 @@ const customerSchema = new mongoose.Schema(
     email: { type: String, trim: true, lowercase: true },
     city: { type: String, trim: true },
     address: { type: String, trim: true },
-    createdBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
+     createdBy: {
+       type: mongoose.Schema.Types.ObjectId,
+       ref: "User",
+       required: true,
+     },
   },
   { timestamps: true }
 );
