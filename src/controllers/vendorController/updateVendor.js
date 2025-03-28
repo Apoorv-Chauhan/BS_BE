@@ -7,8 +7,8 @@ const updateVendor = async (req, res) => {
             return res.status(401).json({ success: false, error: "Unauthorized: User not found" });
         }
 
-        const { name, phone, gstno, email, billNo, totalSpend, status } = req.body;
-        if (!name || !phone || !gstno || !email || !billNo || !totalSpend || !status) {
+        const { name, phone, gstno, email,city, address } = req.body;
+        if (!name || !phone || !gstno || !email || !city || !address) {
             return res.status(400).json({ success: false, error: "Please fill all required fields" });
         }
 
