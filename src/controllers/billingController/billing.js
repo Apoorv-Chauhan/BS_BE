@@ -10,31 +10,17 @@ const { toWords } = pkg;
 
 let customerid=0;
 let company_id =0;let user_id=0;let company_logo='';let company_name='';let company_address='';let company_gst='';let customerdatavalue;
-export const getCustomerByPhone2= async (req, res) => {
-  try {
-    const { phoneNumber } = req.params;
-    const customer = await Customer.findOne({ phoneNumber });
-    if (!customer) {
-      return res.status(404).json({ error: "Customer not found" });
-    }
 
-    res.status(200).json({ message: "Customer found", customer });
-  } catch (error) {
-    console.error("Error fetching customer by phone:", error);
-    res
-      .status(500)
-      .json({ error: "Internal Server Error", details: error.message });
-  }
-};
 export const getCustomerByPhone = async (req, res) => {
   try {
-    const { phoneNumber , userid} = req.params; const customercheck = await Customer.findOne({ phoneNumber });
+    const user1 = req.user;
+    const { phoneNumber } = req.params; 
+    const customercheck = await Customer.findOne({ phoneNumber });
     if (!customercheck) {
       return res.status(404).json({ error: "Customer not found" });
     }else{
       customerid=customercheck._id;
-      const user = await User.findById(userid);
-     user_id=userid;
+      const user = await User.findById(user1._id);
      customerdatavalue=customercheck;
 
       if (!user) {
