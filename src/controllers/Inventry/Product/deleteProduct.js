@@ -3,13 +3,14 @@ import { Product } from './../../../models/Product.js';
 export const deleteProduct = async (req, res) => {
   try {
     const { id } = req.params;  
+    console.log(req.params)
     const user = req.user; 
 
     if (!user) return res.status(401).json({ success: false, error: "Unauthorized access" });
 
     const deletedProduct = await Product.findOneAndDelete({
       _id: id,
-      user_id: user._id,
+      createdBy: user._id,
     });
 
     if (!deletedProduct) return res.status(404).json({ success: false, error: "Product not found or not authorized to delete" });
