@@ -50,7 +50,7 @@ export const getCustomerByPhone = async (req, res) => {
 };
 
 export const conformBill = async (req, res) => {
-  const { totalProfit,totalAmount, amountGiven, balanceAmount, totalPamentDue, todayPaymentDue,customer_phone, items, name, email,city} = req.body;
+  const { totalItems,totalProfit,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,customer_phone, items, name, email,city} = req.body;
   if(customerid==0){
     console.log(customerid)
     const customer = await Customer.findOne({
@@ -76,108 +76,105 @@ export const conformBill = async (req, res) => {
       if (!user) {
         return res.status(404).json({ error: "User not found" });
       }
-       company_name = user.companyName || "Unknown Company";
-       company_address = user.address || "N/A";
-       company_gst = user.GST || "N/A";
-       company_logo = user.companyLogo || null;
-       company_id = user._id;
+      //  company_name = user.companyName || "Unknown Company";
+      //  company_address = user.address || "N/A";
+      //  company_gst = user.GST || "N/A";
+      //  company_logo = user.companyLogo || null;
+      //  company_id = user._id;
     }
   }
+  // Create the bill document    
+  const record = await new Bill({
+    bill_no:uuidv4(), 
+    customer_id: customerid,
+    customer_name: customerdatavalue.name,
+    customer_number: customer_phone,
+    items: items,
+    totalItems:totalItems,
+    totalProfit : totalProfit || 0,
+    totalAmount:totalAmount,
+    paidAmount:amountGiven,
+    totalPaymentDue:totalPaymentDue,
+    todayPaymentDue:todayPaymentDue,
+    company_id: company_id
+    }).save();    
+    customerid=0;
+res.status(200).json(record);   
 
    // Check if items array is not empty
-   if (!items || items.length === 0) {
-    return res.status(400).json({ error: "No items provided for billing" });
-  }
-  for (let i = 0; i < items.length; i++) {
-    if (!items[i].qty || items[i].qty <= 0 || Number.isNaN(items[i].qty)) {
-      return res.status(400).json({ error: "Quantity should be greater than 0 for item " + items[i].pname });
-    }
-  }
+  //  if (!items || items.length === 0) {
+  //   return res.status(400).json({ error: "No items provided for billing" });
+  // }
+  // for (let i = 0; i < items.length; i++) {
+  //   if (!items[i].qty || items[i].qty <= 0 || Number.isNaN(items[i].qty)) {
+  //     return res.status(400).json({ error: "Quantity should be greater than 0 for item " + items[i].pname });
+  //   }
+  // }
 
 
 
 
-   const billItems = [];
-   const outOfStockItems = [];
-   const productNotFoundItems = [];
+//    const billItems = [];
+//    const outOfStockItems = [];
+//    const productNotFoundItems = [];
+// let total_profit=0;
+//    // Process each bill item
+//    for (const item of items) {
+//      const product = await Product.findOne({
+//        $and: [
+//          { createdBy: user_id },
+//          {
+//            $or: [
+//              { product_code: item.pCode },
+//              { pname: item.pname }
+//            ]
+//          }
+//        ]
+//      });
 
-   // Process each bill item
-   for (const item of items) {
-     const product = await Product.findOne({
-       $and: [
-         { createdBy: user_id },
-         {
-           $or: [
-             { product_code: item.pCode },
-             { pname: item.pname }
-           ]
-         }
-       ]
-     });
+//      if (!product) {
+//        productNotFoundItems.push({
+//          pname: item.pname,
+//          pCode: item.pCode,
+//        });
+//        continue;
+//      }
 
-     if (!product) {
-       productNotFoundItems.push({
-         pname: item.pname,
-         pCode: item.pCode,
-       });
-       continue;
-     }
+//      if (product.stock < item.qty) {
+//        outOfStockItems.push({
+//          pname: product.pname,
+//          pCode: product.product_code,
+//          stock: product.stock,
+//          qty: item.qty,
+//        });      
+//        continue
+//      }
+//       /*   profit */
+//      let qtydata=item.qty;
+//      let discountAmount= product.selling_price * item.qty * (product.discount / 100)
+//      let actual=product.selling_price-product.purchase_price-product.discount / 100;
+//      let profitamnt=qtydata * actual;
+//      total_profit=total_profit+profitamnt;
+//      /*   profit */
+//      const itemDetails = {
+//        p_name: product.pname,
+//        product_code: product.product_code,
+//        qty: item.qty,
+//        unitPrice: product.selling_price ,
+//        gst: product.gst_percent+ " %",
+//        cgst: product.gst_percent / 2 + " %",
+//        sgst: product.gst_percent / 2 + " %",
+//        net: product.selling_price * item.qty,
+//        discountAmount: product.discount / 100,
+//        total: total,
+//        profit:profitamnt
+//      };
 
-     if (product.stock < item.qty) {
-       outOfStockItems.push({
-         pname: product.pname,
-         pCode: product.product_code,
-         stock: product.stock,
-         qty: item.qty,
-       });
-       continue
-     }
-     const itemDetails = {
-       p_name: product.pname,
-       product_code: product.product_code,
-       qty: item.qty,
-       unitPrice: product.selling_price ,
-       gst: product.gst_percent+ " %",
-       cgst: product.gst_percent / 2 + " %",
-       sgst: product.gst_percent / 2 + " %",
-       net: product.selling_price * item.qty,
-       purchase_price: product.purchase_price || 0,
-       totalWithoutGST: product.selling_price * item.qty * (1-(product.gst_percent/100)),
-       perUnitGstAmount: product.selling_price * item.qty * (product.gst_percent / 100) / item.qty,
-       totalGstAmount: product.selling_price * item.qty * (product.gst_percent / 100),       
-       basePrice: product.purchase_price * item.qty,
-       discount: product.discount + " %",
-       discountAmount: product.selling_price * item.qty * (product.discount / 100),
-       total: (product.selling_price * item.qty) - ( product.selling_price * item.qty * (product.discount / 100) ),
-     };
+//      billItems.push(itemDetails);
+//     }
 
-     billItems.push(itemDetails);
-    }
+//       total: (product.selling_price * item.qty) - ( product.selling_price * item.qty * (product.discount / 100) ),
 
-
-     // Create the bill document    
-    const record = await new Bill({
-          bill_no:uuidv4(), 
-          company_logo: company_logo,
-          company_name: company_name,
-          company_address: company_address,
-          company_gst: company_gst, 
-          customer_id: customerid,
-          customer_name: customerdatavalue.name,
-          customer_phno: customer_phone,
-          customer_email: customerdatavalue.email,
-          customer_address: customerdatavalue.address,
-          customer_gstno: customerdatavalue.gstNo || "N/A",
-          items: billItems,
-          total_profit : totalProfit || 0,
-          totalAmount,
-          amountGiven,
-          balanceAmount,
-          totalPamentDue,
-          todayPaymentDue,
-          company_id: company_id          
-      
-    }).save();    
-     res.status(200).json(record);    
+    
    
 }
