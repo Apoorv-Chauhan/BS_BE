@@ -1,27 +1,39 @@
 import Bill from '../../models/Bill.js';
+//import mongoose from 'mongoose';
 
 // Get all customers
-const getSales = async (req, res) => {
+const getsalesrecord = async (req, res) => {
     try {
         const user = req.user;
         if (!user) {
             return res.status(401).json({ success: false, error: "Unauthorized: User not found" });
         }
 
-        const billdata = await Bill.find({ company_id: user._id });
-
-        if (!billdata.length) {
-            return res.status(404).json({ success: false, error: "No Bill found for this user" });
+        let company_id = user._id;console.log(company_id);
+        const { start,end } = req.body; 
+        const fromDate = new Date(start);
+        const toDate = new Date(end);
+        fromDate.setHours(0, 0, 0, 0);
+        toDate.setHours(23, 59, 59, 999); 
+        const records = await Bill.find({
+           createdAt: { $gte: fromDate, $lte: toDate } ,company_id: company_id
+        });
+        if (!records.length) {
+            return res.status(404).json({ success: false, error: "No Bill found for this user"+records.length});
+        }else{
+            res.status(200).json({
+                success: true,
+                message: "Bill retrieved successfully",
+                records,
+            });
         }
 
-        res.status(200).json({
-            success: true,
-            message: "Bill retrieved successfully",
-            billdata,
-        });
+        
+
+      
     } catch (error) {
         console.error("Error retrieving Bill:", error);
         res.status(500).json({ success: false, error: "Internal Server Error" });
     }
 };
-export default getSales;
+export default getsalesrecord;
