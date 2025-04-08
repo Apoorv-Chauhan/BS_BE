@@ -258,6 +258,7 @@ const outOfStockItems = [];
 const productNotFoundItems = [];
 export const conformBill = async (req, res) => {
   const { discountAmount,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,customer_number, items, customer_name, customer_email,customer_city} = req.body;
+
   if(customerid==0){
     console.log(customerid)
     const customer = await Customer.findOne({
@@ -281,6 +282,7 @@ export const conformBill = async (req, res) => {
       if (!user) {
         return res.status(404).json({ error: "User not found" });
       }
+
     }
   }
   let totalProfit=0;
@@ -337,13 +339,6 @@ export const conformBill = async (req, res) => {
 res.status(200).json(record);   
 
 
-
-
-
-
-
-
-
    // Check if items array is not empty
   //  if (!items || items.length === 0) {
   //   return res.status(400).json({ error: "No items provided for billing" });
@@ -395,9 +390,11 @@ res.status(200).json(record);
 //       /*   profit */
 //      let qtydata=item.qty;
 //      let discountAmount= product.selling_price * item.qty * (product.discount / 100)
+
     //  let actual=product.selling_price-product.purchase_price-product.discount / 100;
     //  let profitamnt=qtydata * actual;
     //  total_profit=total_profit+profitamnt;
+
 //      /*   profit */
 //      const itemDetails = {
 //        p_name: product.pname,
