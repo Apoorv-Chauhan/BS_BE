@@ -4,9 +4,12 @@ const { Schema } = mongoose;
 const BillSchema = new Schema(
   {
     bill_no: { type: String, unique: true },
-    company_id: { type: Schema.Types.ObjectId, ref: 'User' },  
+    company_id: { type: Schema.Types.ObjectId, ref: 'User' },
     customer_id: { type: Schema.Types.ObjectId, ref: 'Customer' },
+    customer_name: {  type: String },
     customer_number: {  type: String },
+    customer_email: {  type: String },
+    customer_city: {  type: String },
     items: [
       {
         p_name: { type: String },
