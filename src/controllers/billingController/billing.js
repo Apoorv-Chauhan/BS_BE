@@ -3,7 +3,7 @@ import { Product } from "../../models/Product.js";
 import Customer from "../../models/Customer.js";
 import User from "../../models/User.js";
 import pkg from "number-to-words";
-import { generateInvoicePDF } from "./template/invoice.js";
+import { generateInvoicePDF } from "./template/invoiceTemplate.js";
 import { v4 as uuidv4 } from 'uuid';
 
 
