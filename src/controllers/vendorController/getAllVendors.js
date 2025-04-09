@@ -7,7 +7,10 @@ const getAllVendors = async (req, res) => {
             return res.status(401).json({ success: false, error: "Unauthorized: User not found" });
         }
 
-        const vendors = await Vendor.find();
+        const vendors = await Vendor.find({ createdBy: user._id });
+        if (!vendors.length) {
+            return res.status(404).json({ success: false, error: "No vendors found for this user" });
+        }
 
         res.status(200).json({
             success: true,
