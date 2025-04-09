@@ -10,6 +10,11 @@ const vendorSchema = new mongoose.Schema({
     Outstanding_Payable: {type:Number, required:false, default: 0},
     Outstanding_Receivable: {type:Number, required: false, default: 0},
     address: {type: String, required: false},
+     createdBy: {
+           type: mongoose.Schema.Types.ObjectId,
+           ref: "User",
+           required: true,
+         },
 }, {timestamps: true})
 
 const Vendor = mongoose.model("Vendor", vendorSchema)
