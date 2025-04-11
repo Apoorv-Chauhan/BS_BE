@@ -5,20 +5,27 @@ import User from "../../models/User.js";
 import pkg from "number-to-words";
 import { generateInvoicePDF } from "./template/invoiceTemplate.js";
 import { v4 as uuidv4 } from 'uuid';
+import nodemailer from 'nodemailer';
+import mongoose from 'mongoose';
 
 
 let customerid=0;
-let company_id =0;let user_id=0;let company_logo='';let company_name='';let company_address='';let company_gst='';let customerdatavalue;let userinfo='';
+let company_id =0;let user_id=0;let customerdatavalue;let userinfo='';let customer_phone='';let company_logo='';let company_name='';let company_address='';let company_gst='';let Outstanding_Payable='';let Outstanding_Receivable='';
 export const getCustomerByPhone = async (req, res) => {
   try {
+    
     const user1 = req.user;
     user_id=user1._id;
     const { phoneNumber } = req.params; 
-    const customercheck = await Customer.findOne({ phoneNumber });
+      const customercheck = await Customer.findOne({ phoneNumber:phoneNumber,createdBy: user1._id });
     if (!customercheck) {
-      return res.status(404).json({ error: "Customer not found" });
+      return res.status(404).json({ error: "Customer not founddf",user_id:user1._id,phoneNumber:phoneNumber });
     }else{
       customerid=customercheck._id;
+      customer_phone=customercheck.customer_phone;
+      Outstanding_Payable=customercheck.Outstanding_Payable;
+      Outstanding_Receivable=customercheck.Outstanding_Receivable;
+
       const user = await User.findById(user_id);
      customerdatavalue=customercheck;
      userinfo=user;
@@ -53,6 +60,7 @@ var billdata='0';
 
 const outOfStockItems = [];
 const productNotFoundItems = [];
+let totaldiscount=0;
 export const conformBill = async (req, res) => {
   const { discountAmount,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,customer_number, items, customer_name, customer_email,customer_city} = req.body;
 
@@ -62,17 +70,18 @@ export const conformBill = async (req, res) => {
     });
     if (!customer) {
       const customerdata = new Customer({
-        customer_name,
-        customer_number,
-        customer_email,
-        customer_city,
+        name:customer_name,
+        phoneNumber:customer_number,
+        email:customer_email,
+        city:customer_city,
         createdBy:user_id
       });
 
       await customerdata.save();     
       const customerrec = await Customer.findOne({
-        $and:[{ phoneNumber: customer_phone },{ createdBy: user_id }]
+        $and:[{ phoneNumber: customer_number },{ createdBy: user_id }]
       });
+      
       customerdatavalue=customerrec;
       const user = await User.findById(user_id);
       userinfo=user;
@@ -104,7 +113,7 @@ export const conformBill = async (req, res) => {
        });
        continue;
      }
-
+     let totaldiscount=totaldiscount+discountAmount;
      let actual=(product.selling_price)-(product.purchase_price)-(discountAmount);
      let profitamnt=(item.qty) * actual; 
      totalProfit=totalProfit+profitamnt;
@@ -113,6 +122,17 @@ export const conformBill = async (req, res) => {
     product.stock = availablestock;
     await product.save();
     }
+
+   //update product stock count 
+     const customerupdate = await Customer.findOne({
+       $and:[{ phoneNumber: customer_number },{ createdBy: user_id }]
+    });
+    Outstanding_Payable=customerupdate.Outstanding_Payable;
+    Outstanding_Receivable=customerupdate.Outstanding_Receivable;
+        customerupdate.Outstanding_Payable = Number(todayPaymentDue)+Number(Outstanding_Payable);
+        customerupdate.Outstanding_Receivable = Number(Outstanding_Receivable)+Number(amountGiven);
+          await customerupdate.save();
+
   // Create the bill document    
   const record = await new Bill({
     bill_no:uuidv4(), 
@@ -126,14 +146,45 @@ export const conformBill = async (req, res) => {
     paidAmount:amountGiven,
     totalPaymentDue:totalPaymentDue,
     todayPaymentDue:todayPaymentDue,
-    company_id: company_id,
-    availablestockupdate:0
+    totalDiscount:totaldiscount,
+    company_id: company_id
     }).save();    
     customerid=0;
     billdata=record;
-    const pdfBuffer = await generateInvoicePDF(record,userinfo,customerdatavalue);
-    res.status(200).send(pdfBuffer);
+    const transporter = nodemailer.createTransport({
+      service: 'gmail', 
+      auth: {
+        user: 'janethmario07@gmail.com',
+        pass: 'ukrlsxlprqwonqpw', 
+      },
+    });
+  
+      const mailOptions = {
+        from: 'janethmario07@gmail.com', 
+        to: customerdatavalue.email, 
+        subject: 'Here is your generated PDF1',
+        text: 'Please find attached the generated PDF.',
+        // attachments: [
+        //   {
+        //     filename: 'Techjose Invoice', 
+        //     content: record, 
+        //     encoding: 'base64',
+        //   },
+        // ],
+      };
+      try {
+        const info = await transporter.sendMail(mailOptions);
+        console.log('Email sent:', info.response);
+      } catch (error) {
+        console.error('Error sending email:', error);
+        console.error('Error details:', error.stack);
+      }
+
+    res.status(200).send(record);
 }
+
+
+
 
 
 export const downloadInvoice = async (req, res) => {

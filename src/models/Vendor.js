@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+const { Schema } = mongoose;
 
 const vendorSchema = new mongoose.Schema({
     name: {type: String, required: true},
@@ -10,6 +11,7 @@ const vendorSchema = new mongoose.Schema({
     Outstanding_Payable: {type:Number, required:false, default: 0},
     Outstanding_Receivable: {type:Number, required: false, default: 0},
     address: {type: String, required: false},
+    company_id: { type: Schema.Types.ObjectId, ref: 'User' },
      createdBy: {
            type: mongoose.Schema.Types.ObjectId,
            ref: "User",

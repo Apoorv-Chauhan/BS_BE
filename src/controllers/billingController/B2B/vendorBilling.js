@@ -1,24 +1,30 @@
-import Bill from "../../../models/Bill.js";
 import User from "../../../models/User.js";
 import Vendor from "../../../models/Vendor.js";
-let vendorid=0;
-let vendordatavalue;
-let company_id =0;let user_id=0;let company_logo='';let company_name='';let company_address='';let company_gst='';let customerdatavalue;
+import Purchase  from "../../../models/Purchase.js";
+import { Product } from "../../../models/Product.js";
+import { v4 as uuidv4 } from 'uuid';
+import nodemailer from 'nodemailer';
 
+let vendorid=0;
+let Vendorrecordvalue;let userinfo='';
+let company_id =0;let user_id=0;let company_logo='';let company_name='';let company_address='';let company_gst='';let customerdatavalue;
+let currentdue=0;let vendorphone;
 export const getVendorByPhone = async (req, res) => {
     try {
       const user1 = req.user;
       user_id=user1._id;
       const { phone } = req.params; 
-      const vendorcheck = await Vendor.findOne({ phone });
-      console.log(phone);
-      if (!vendorcheck) {
+      const Vendorrec = await Vendor.findOne({
+        $and:[{ phone: phone },{ createdBy: user_id }]
+      });
+      if (!Vendorrec) {
         return res.status(404).json({ error: "Vendor not found" });
       }else{
-        vendorid=vendorcheck._id;
-        const user = await User.findById(user_id);
-       vendordatavalue=vendorcheck;
-  
+        vendorid=Vendorrec._id;     
+        vendorphone=Vendorrec.phone;  
+        Vendorrecordvalue=Vendorrec;
+        const user = await User.findById(user_id);  
+        userinfo=user;
         if (!user) {
           return res.status(404).json({ error: "User not found" });
         }
@@ -26,14 +32,10 @@ export const getVendorByPhone = async (req, res) => {
          company_address = user.address || "N/A";
          company_gst = user.GST || "N/A";
          company_logo = user.companyLogo || null;
-         company_id = user._id;
-        
-        const findDueAmount = await Bill.findOne({ 
-          $and:[{ vendor_id: vendorid },{ company_id: company_id }]
-        })
-        .sort({ created_at: -1 })
-        .limit(1);
-        res.status(200).json({ message: "Vendor found", vendor:vendorcheck,DueAmount:findDueAmount,company_id:company_id});
+         company_id = user._id;    
+
+          currentdue=Vendorrec.Outstanding_Payable;
+        res.status(200).json({ message: "Vendor found", currentdue:currentdue,Vendorrec:Vendorrec,company_id:company_id});
       }    
   
     } catch (error) {
@@ -44,3 +46,101 @@ export const getVendorByPhone = async (req, res) => {
     }
   };
   
+  
+  const productNotFoundItems = [];
+  export const conformBill = async (req, res) => {
+    const { totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue} = req.body;
+    let { items } = req.body;
+  
+       for (const item of items) {
+       const product = await Product.findOne({
+         $and: [
+           { createdBy: user_id },
+           {
+             $or: [
+               { product_code:item.product_code }
+                ,{ pname: item.p_name }
+             ]
+           }
+         ]
+       });
+  
+       if (!product) {
+         productNotFoundItems.push({
+           pname: item.p_name,
+           pCode: item.product_code,
+         });
+         continue;
+       }
+
+
+  //update product stock count 
+      let availablestock=(product.stock)+(item.qty);   
+      product.stock = availablestock;
+      await product.save();
+      }
+      items.forEach(item => {
+        if (item.gst === 0 || item.gst === null) {
+          delete item.gst;  // Removes the 'gst' field from that item
+        }
+      });
+
+      items.forEach(item => {
+        if (item.discountAmount === 0 || item.gst === null) {
+          delete item.discountAmount;  // Removes the 'gst' field from that item
+        }
+      });
+
+      //update product stock count 
+      const Vendorrec = await Vendor.findOne({
+        $and:[{ phone: vendorphone },{ createdBy: user_id }]
+      });
+      let Outstanding_Payable=Vendorrec.Outstanding_Payable;
+          Outstanding_Receivable=Vendorrec.Outstanding_Receivable;
+          Vendorrec.Outstanding_Payable = Number(todayPaymentDue)+Number(Outstanding_Payable);
+          Vendorrec.Outstanding_Receivable = Number(Outstanding_Receivable)+Number(amountGiven);
+      await Vendorrec.save();
+
+    // Create the bill document    
+    const record = await new Purchase({
+      bill_no:uuidv4(), 
+      vendor_id: vendorid,
+      items: items,
+      totalItems:totalItems,
+      totalAmount:totalAmount,
+      paidAmount:amountGiven,
+      totalPaymentDue:totalPaymentDue,
+      todayPaymentDue:todayPaymentDue,
+      company_id: company_id
+      }).save();    
+      vendorid=0;
+         const transporter = nodemailer.createTransport({
+            service: 'gmail', 
+            auth: {
+              user: 'janethmario07@gmail.com',
+              pass: 'ukrlsxlprqwonqpw', 
+            },
+          });
+        
+            const mailOptions = {
+              from: 'janethmario07@gmail.com', 
+              to: Vendorrecordvalue.email, 
+              subject: 'Here is your generated PDF2',
+              text: 'Please find attached the generated PDF.',
+              // attachments: [
+              //   {
+              //     filename: 'Techjose Invoice', 
+              //     content: record, 
+              //     encoding: 'base64',
+              //   },
+              // ],
+            };
+            try {
+              const info = await transporter.sendMail(mailOptions);
+              console.log('Email sent:', info.response);
+            } catch (error) {
+              console.error('Error sending email:', error);
+              console.error('Error details:', error.stack);
+            }
+      res.status(200).send(record);
+  }
