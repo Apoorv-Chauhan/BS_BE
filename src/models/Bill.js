@@ -30,6 +30,7 @@ const BillSchema = new Schema(
     totalAmount: { type: Number },
     todayPaymentDue: { type: Number },
     totalPaymentDue: { type: Number },
+    totalDiscount:{ type: Number },
   },
   { timestamps: true, }
 );
