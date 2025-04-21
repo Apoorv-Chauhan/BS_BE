@@ -19,7 +19,11 @@ const getsalesrecord = async (req, res) => {
            createdAt: { $gte: fromDate, $lte: toDate } ,company_id: company_id
         });
         if (!records.length) {
-            return res.status(404).json({ success: false, error: "No Bill found for this user"+records.length});
+            return res.status(200).json({
+                success: true,
+                message: "No bills found for the selected date range.",
+                records: [],
+            });
         }else{
             res.status(200).json({
                 success: true,
