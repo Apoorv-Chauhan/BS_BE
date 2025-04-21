@@ -9,7 +9,7 @@ const updateCategory = async (req, res) => {
     }
 
     const { category_id } = req.params; // Extract category ID from params
-    const { new_category_name, new_category_code } = req.body;
+    const { new_category_name } = req.body;
 
     if (!category_id) {
       return res.status(400).json({ success: false, error: "Category ID is required to update the category" });
@@ -20,16 +20,7 @@ const updateCategory = async (req, res) => {
 
     if (!category) {
       return res.status(404).json({ success: false, error: "Category not found" });
-    }
-
-    // Update the category code if a new one is provided and is different
-    if (new_category_code && new_category_code !== category.category_code) {
-      const existingCategory = await Category.findOne({ category_code: new_category_code, createdBy: user._id });
-      if (existingCategory) {
-        return res.status(400).json({ success: false, error: "New category code is already in use" });
-      }
-      category.category_code = new_category_code;
-    }
+    }  
 
     // Update category name if provided
     if (new_category_name) {

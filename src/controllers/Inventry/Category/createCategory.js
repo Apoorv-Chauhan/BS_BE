@@ -9,13 +9,13 @@ const createCategory = async (req, res) => {
       return res.status(401).json({ success: false, error: "Not Authorized, User Not Found" });
     }
 
-    const { category_name, category_code } = req.body;
+    const { category_name } = req.body;
 
-    if (!category_name || !category_code) {
-      return res.status(400).json({ success: false, error: "Category name and code are required" });
+    if (!category_name) {
+      return res.status(400).json({ success: false, error: "Category name" });
     }
 
-    const existingCategory = await Category.findOne({ category_code, createdBy: user._id });
+    const existingCategory = await Category.findOne({ createdBy: user._id });
     if (existingCategory) {
       return res.status(400).json({ success: false, error: "Category code must be unique" });
     }
@@ -40,8 +40,7 @@ const createCategory = async (req, res) => {
     }
 
     const category = new Category({
-      category_name,
-      category_code,
+      category_name,      
       categoryImage: categoryImageUrl,
       createdBy: user._id,
     });
