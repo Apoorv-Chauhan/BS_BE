@@ -1,6 +1,6 @@
 import { Category } from "../../../models/Product.js";
 
-const getUserCategories = async (req, res) => {
+const getCategory = async (req, res) => {
   try {
     const user = req.user;
 
@@ -10,10 +10,6 @@ const getUserCategories = async (req, res) => {
 
     // Fetch only categories created by the authenticated user
     const categories = await Category.find({ createdBy: user._id });
-
-    if (!categories || categories.length === 0) {
-      return res.status(404).json({ success: false, message: "No categories found for this user" });
-    }
 
     res.status(200).json({
       success: true,
@@ -26,4 +22,4 @@ const getUserCategories = async (req, res) => {
   }
 };
 
-export default getUserCategories;
+export default getCategory;

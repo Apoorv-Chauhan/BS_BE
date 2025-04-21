@@ -50,7 +50,7 @@ export const getVendorByPhone = async (req, res) => {
   
   const productNotFoundItems = [];
   export const conformBill = async (req, res) => {
-    const { totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue} = req.body;
+    const {status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue} = req.body;
     let { items } = req.body;
   
        for (const item of items) {
@@ -76,9 +76,11 @@ export const getVendorByPhone = async (req, res) => {
 
 
   //update product stock count 
-      let availablestock=(product.stock)+(item.qty);   
-      product.stock = availablestock;
-      await product.save();
+      if(status==1){
+          let availablestock=(product.stock)+(item.qty);   
+          product.stock = availablestock;
+          await product.save();
+      }
       }
       items.forEach(item => {
         if (item.gst === 0 || item.gst === null) {
@@ -93,15 +95,16 @@ export const getVendorByPhone = async (req, res) => {
       });
 
       //update product stock count 
+      if(status==1){
       const Vendorrec = await Vendor.findOne({
         $and:[{ phone: vendorphone },{ createdBy: user_id }]
       });
       let Outstanding_Payable=Vendorrec.Outstanding_Payable;
-          Outstanding_Receivable=Vendorrec.Outstanding_Receivable;
+      let Outstanding_Receivable=Vendorrec.Outstanding_Receivable;
           Vendorrec.Outstanding_Payable = Number(todayPaymentDue)+Number(Outstanding_Payable);
           Vendorrec.Outstanding_Receivable = Number(Outstanding_Receivable)+Number(amountGiven);
       await Vendorrec.save();
-
+    }
     // Create the bill document    
     const record = await new Purchase({
       bill_no:uuidv4(), 
@@ -112,7 +115,8 @@ export const getVendorByPhone = async (req, res) => {
       paidAmount:amountGiven,
       totalPaymentDue:totalPaymentDue,
       todayPaymentDue:todayPaymentDue,
-      company_id: company_id
+      company_id: company_id,
+      status:status
       }).save();    
       vendorid=0;
          const transporter = nodemailer.createTransport({
@@ -145,6 +149,7 @@ export const getVendorByPhone = async (req, res) => {
             }
       res.status(200).send(record);
   }
+
     export const getautomaticrecordsPurchase = async (req, res) => {
       try {
           const user = req.user;
@@ -153,6 +158,7 @@ export const getVendorByPhone = async (req, res) => {
           }
   
           let company_id = user._id;console.log(company_id);
+
           const { date } = req.body; 
          
           const start = new Date(date); // e.g. "2025-04-16"
@@ -178,6 +184,7 @@ export const getVendorByPhone = async (req, res) => {
           console.error("Error retrieving Bill:", error);
           res.status(500).json({ success: false, error: "Internal Server Error" });
       }
+
   };
     export const getautomaticrecordsPurchaseReturns = async (req, res) => {
         try {
@@ -283,3 +290,4 @@ export const getVendorByPhone = async (req, res) => {
           vendorid=0;          
           res.status(200).send(record);
       }
+

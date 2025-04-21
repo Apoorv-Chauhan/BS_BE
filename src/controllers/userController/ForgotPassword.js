@@ -26,7 +26,7 @@ const forgotPassword = async (req, res) => {
 
     // Set up transporter for sending email
     const transporter = nodemailer.createTransport({
-      host: "smtp.gmail.com",
+      host: "smtp.hostinger.com",
       port: 465,
       secure: true,
       auth: {

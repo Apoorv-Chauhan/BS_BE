@@ -24,6 +24,7 @@ const PurchaseSchema = new Schema(
     totalAmount: { type: Number },
     todayPaymentDue: { type: Number },
     totalPaymentDue: { type: Number },
+    status:{type: Number},
   },
   { timestamps: true, }
 );
