@@ -37,7 +37,6 @@ const ProductSchema = new mongoose.Schema({
 // Category Schema
 const CategorySchema = new mongoose.Schema({
   category_name: { type: String, required: true },
-  category_code: { type: String, unique: true, required: true },
   createdBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",

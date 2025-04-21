@@ -1,6 +1,7 @@
 import User from "../../../models/User.js";
 import Vendor from "../../../models/Vendor.js";
 import Purchase  from "../../../models/Purchase.js";
+import purchasesReturn  from "../../../models/purchasesReturns.js";
 import { Product } from "../../../models/Product.js";
 import { v4 as uuidv4 } from 'uuid';
 import nodemailer from 'nodemailer';
@@ -144,3 +145,141 @@ export const getVendorByPhone = async (req, res) => {
             }
       res.status(200).send(record);
   }
+    export const getautomaticrecordsPurchase = async (req, res) => {
+      try {
+          const user = req.user;
+          if (!user) {
+              return res.status(401).json({ success: false, error: "Unauthorized: User not found" });
+          }
+  
+          let company_id = user._id;console.log(company_id);
+          const { date } = req.body; 
+         
+          const start = new Date(date); // e.g. "2025-04-16"
+          start.setHours(0, 0, 0, 0);
+          
+          const end = new Date(date);
+          end.setHours(23, 59, 59, 999);
+          const records = await purchasesReturn.find({
+            createdAt: { $gte: start, $lte: end },
+            status:0,
+            company_id: company_id
+          });
+          if (!records.length) {
+              return res.status(404).json({ success: false, error: "No purchases found for this user"+records.length});
+          }else{
+              res.status(200).json({
+                  success: true,
+                  message: "purchases retrieved successfully",
+                  records,
+              });
+          }
+      } catch (error) {
+          console.error("Error retrieving Bill:", error);
+          res.status(500).json({ success: false, error: "Internal Server Error" });
+      }
+  };
+    export const getautomaticrecordsPurchaseReturns = async (req, res) => {
+        try {
+            const user = req.user;
+            if (!user) {
+                return res.status(401).json({ success: false, error: "Unauthorized: User not found" });
+            }
+    
+            let company_id = user._id;console.log(company_id);
+            const { date } = req.body; 
+           
+            const start = new Date(date);
+            start.setHours(0, 0, 0, 0);
+            
+            const end = new Date(date);
+            end.setHours(23, 59, 59, 999);
+            const records = await purchasesReturn.find({
+              createdAt: { $gte: start, $lte: end },
+              status:0,
+              company_id: company_id
+            });
+            if (!records.length) {
+                return res.status(404).json({ success: false, error: "No purchasesReturn found for this user"+records.length});
+            }else{
+                res.status(200).json({
+                    success: true,
+                    message: "purchasesReturns retrieved successfully",
+                    records,
+                });
+            }
+        } catch (error) {
+            console.error("Error retrieving Bill:", error);
+            res.status(500).json({ success: false, error: "Internal Server Error" });
+        }
+    };
+
+    
+      export const PurchseReturn = async (req, res) => { 
+        const {billno,status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue} = req.body;
+        let { items } = req.body;
+      
+           for (const item of items) {
+           const product = await Product.findOne({
+             $and: [
+               { createdBy: user_id },
+               {
+                 $or: [
+                   { product_code:item.product_code }
+                    ,{ pname: item.p_name }
+                 ]
+               }
+             ]
+           });
+      
+           if (!product) {
+             productNotFoundItems.push({
+               pname: item.p_name,
+               pCode: item.product_code,
+             });
+             continue;
+           }
+          if(status==1){
+              let availablestock=(product.stock)-(item.qty);   
+              product.stock = availablestock;
+              await product.save();
+          }
+          }
+          items.forEach(item => {
+            if (item.gst === 0 || item.gst === null) {
+              delete item.gst; 
+            }
+          });
+    
+          items.forEach(item => {
+            if (item.discountAmount === 0 || item.gst === null) {
+              delete item.discountAmount; 
+            }
+          });
+              //update product stock count 
+          if(status==1){
+          const Vendorrec = await Vendor.findOne({
+            $and:[{ phone: vendorphone },{ createdBy: user_id }]
+          });
+          let Outstanding_Payable=Vendorrec.Outstanding_Payable;
+          let Outstanding_Receivable=Vendorrec.Outstanding_Receivable;
+              Vendorrec.Outstanding_Payable = Number(todayPaymentDue)+Number(Outstanding_Payable);
+              Vendorrec.Outstanding_Receivable = Number(Outstanding_Receivable)+Number(amountGiven);
+          await Vendorrec.save();
+        }
+        // Create the bill document    
+        const record = await new purchasesReturn({
+          bill_no:billno, 
+          vendor_id: vendorid,
+          items: items,
+          totalItems:totalItems,
+          totalAmount:totalAmount,
+          paidAmount:amountGiven,
+          totalPaymentDue:totalPaymentDue,
+          todayPaymentDue:todayPaymentDue,
+          company_id: company_id,
+          status:status
+          }).save();    
+          vendorid=0;          
+          res.status(200).send(record);
+      }
