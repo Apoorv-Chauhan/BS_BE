@@ -1,6 +1,6 @@
 import { Brand } from "../../../models/Product.js";
 
-const getUserBrands = async (req, res) => {
+const getBrand = async (req, res) => {
   try {
     const user = req.user;
 
@@ -25,4 +25,4 @@ const getUserBrands = async (req, res) => {
   }
 };
 
-export default getUserBrands;
+export default getBrand;
