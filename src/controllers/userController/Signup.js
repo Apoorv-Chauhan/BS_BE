@@ -57,7 +57,7 @@ const signup = async (req, res) => {
     if (!username || !password) {
       return res
         .status(400)
-        .json({ error: "Username and password are required." });
+        .json({success: false, message: "Username and password are required." });
     }
 
     const existingUser = await User.findOne({
@@ -74,7 +74,7 @@ const signup = async (req, res) => {
 
       return res
         .status(400)
-        .json({ error: `${errorField} is already registered.` });
+        .json({success: false, message: `${errorField} is already registered.` });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
