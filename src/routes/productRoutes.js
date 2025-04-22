@@ -9,6 +9,8 @@ import { generateBarcode } from "../controllers/productController/barcodeGenerat
 import { selectProduct } from "../controllers/productController/selectProduct.js"; // Correct import
 import protect from "../utils/authMiddleware.js";
 import getProductById from "../controllers/Inventry/Product/getProductById.js";
+import { insertBulkProduct } from "../controllers/productController/insertBulkProduct.js";
+
 const router = express.Router();
 const upload = multer();
 
@@ -27,5 +29,6 @@ router.get("/", protect, getAllProducts);
 
 router.delete("/:id", protect, deleteProduct);
 router.post("/generate/:identifier", generateBarcode);
+router.post("/insertBulkProduct", protect, insertBulkProduct);
 
 export default router;
