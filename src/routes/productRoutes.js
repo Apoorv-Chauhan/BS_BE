@@ -10,7 +10,6 @@ import { selectProduct } from "../controllers/productController/selectProduct.js
 import { insertBulkProduct } from "../controllers/productController/insertBulkProduct.js";
 import protect from "../utils/authMiddleware.js";
 import getProductById from "../controllers/Inventry/Product/getProductById.js";
-import { insertBulkProduct } from "../controllers/productController/insertBulkProduct.js";
 
 const router = express.Router();
 const upload = multer();
