@@ -14,5 +14,4 @@ B2bRouter.post('/vendor/PurchseReturn',protect, PurchseReturn);
 B2bRouter.get('/vendor/getautomaticrecordsPurchase',protect, getautomaticrecordsPurchase);
 B2bRouter.get('/vendor/getautomaticrecordsPurchaseReturns',protect, getautomaticrecordsPurchaseReturns);
 
-
 export default B2bRouter

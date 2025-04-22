@@ -62,7 +62,7 @@ const outOfStockItems = [];
 const productNotFoundItems = [];
 let totaldiscount=0;
 export const conformBill = async (req, res) => {
-  const { discountAmount,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,customer_number, items, customer_name, customer_email,customer_city} = req.body;
+  const { pdf,discountAmount,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,customer_number, items, customer_name, customer_email,customer_city} = req.body;
 
   if(customerid==0){
     const customer = await Customer.findOne({
@@ -164,13 +164,13 @@ export const conformBill = async (req, res) => {
         to: customerdatavalue.email, 
         subject: 'Here is your generated PDF1',
         text: 'Please find attached the generated PDF.',
-        // attachments: [
-        //   {
-        //     filename: 'Techjose Invoice', 
-        //     content: record, 
-        //     encoding: 'base64',
-        //   },
-        // ],
+        attachments: [
+          {
+            filename: 'Techjose Invoice.pdf', 
+            content: pdf, 
+            encoding: 'base64',
+          },
+        ],
       };
       try {
         const info = await transporter.sendMail(mailOptions);

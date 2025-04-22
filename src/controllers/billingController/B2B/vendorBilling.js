@@ -149,7 +149,7 @@ export const getVendorByPhone = async (req, res) => {
             }
       res.status(200).send(record);
   }
-
+  
     export const getautomaticrecordsPurchase = async (req, res) => {
       try {
           const user = req.user;
