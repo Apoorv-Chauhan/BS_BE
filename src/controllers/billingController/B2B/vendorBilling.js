@@ -149,6 +149,7 @@ export const getVendorByPhone = async (req, res) => {
             }
       res.status(200).send(record);
   }
+  
     export const getautomaticrecordsPurchase = async (req, res) => {
       try {
           const user = req.user;
@@ -157,6 +158,7 @@ export const getVendorByPhone = async (req, res) => {
           }
   
           let company_id = user._id;console.log(company_id);
+
           const { date } = req.body; 
          
           const start = new Date(date); // e.g. "2025-04-16"
@@ -182,6 +184,7 @@ export const getVendorByPhone = async (req, res) => {
           console.error("Error retrieving Bill:", error);
           res.status(500).json({ success: false, error: "Internal Server Error" });
       }
+
   };
     export const getautomaticrecordsPurchaseReturns = async (req, res) => {
         try {
@@ -287,3 +290,4 @@ export const getVendorByPhone = async (req, res) => {
           vendorid=0;          
           res.status(200).send(record);
       }
+

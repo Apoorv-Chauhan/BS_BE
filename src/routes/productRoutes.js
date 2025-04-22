@@ -7,6 +7,7 @@ import getAllProducts from "../controllers/Inventry/Product/getallProducts.js";
 import updateProduct from "../controllers/Inventry/Product/updateProduct.js";
 import { generateBarcode } from "../controllers/productController/barcodeGenerate.js";
 import { selectProduct } from "../controllers/productController/selectProduct.js"; // Correct import
+import { insertBulkProduct } from "../controllers/productController/insertBulkProduct.js";
 import protect from "../utils/authMiddleware.js";
 import getProductById from "../controllers/Inventry/Product/getProductById.js";
 import { insertBulkProduct } from "../controllers/productController/insertBulkProduct.js";
