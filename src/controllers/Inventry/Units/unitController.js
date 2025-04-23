@@ -16,7 +16,7 @@ const seedUnits = async (req, res) => {
 const getAllUnits = async (req, res) => {
   try {
     const units = await Unit.find();
-    res.status(200).json({success: false,message:units});
+    res.status(200).json({success: false,message:"Units retrieved successfully",units:units});
   } catch (error) {
     console.error("Error fetching units:", error);
     res.status(500).json({ error: "Internal Server Error" });
