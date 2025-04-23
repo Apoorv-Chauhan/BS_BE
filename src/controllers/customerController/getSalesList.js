@@ -20,7 +20,7 @@ const getsaleslist = async (req, res) => {
            createdAt: { $gte: fromDate, $lte: toDate } ,company_id: company_id,customer_id:customer_id
         });
         if (!records.length) {
-            return res.status(404).json({ success: false, error: "No Sales found for this user"});
+            return res.status(200).json({ success: false, error: "No Sales found for this user"});
         }else{
             res.status(200).json({
                 success: true,

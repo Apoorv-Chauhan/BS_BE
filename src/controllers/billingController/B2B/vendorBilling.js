@@ -19,7 +19,7 @@ export const getVendorByPhone = async (req, res) => {
         $and:[{ phone: phone },{ createdBy: user_id }]
       });
       if (!Vendorrec) {
-        return res.status(404).json({ error: "Vendor not found" });
+        return res.status(404).json({ success: false,message: "Vendor not found" });
       }else{
         vendorid=Vendorrec._id;     
         vendorphone=Vendorrec.phone;  
@@ -27,7 +27,7 @@ export const getVendorByPhone = async (req, res) => {
         const user = await User.findById(user_id);  
         userinfo=user;
         if (!user) {
-          return res.status(404).json({ error: "User not found" });
+          return res.status(404).json({ success: false,message: "User not found" });
         }
          company_name = user.companyName || "Unknown Company";
          company_address = user.address || "N/A";
@@ -36,7 +36,7 @@ export const getVendorByPhone = async (req, res) => {
          company_id = user._id;    
 
           currentdue=Vendorrec.Outstanding_Payable;
-        res.status(200).json({ message: "Vendor found", currentdue:currentdue,Vendorrec:Vendorrec,company_id:company_id});
+        res.status(200).json({ success: true,message: "Vendor found", currentdue:currentdue,Vendorrec:Vendorrec,company_id:company_id});
       }    
   
     } catch (error) {
@@ -50,7 +50,7 @@ export const getVendorByPhone = async (req, res) => {
   
   const productNotFoundItems = [];
   export const conformBill = async (req, res) => {
-    const {status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue} = req.body;
+    const {pdf,status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue} = req.body;
     let { items } = req.body;
   
        for (const item of items) {
@@ -130,15 +130,15 @@ export const getVendorByPhone = async (req, res) => {
             const mailOptions = {
               from: 'janethmario07@gmail.com', 
               to: Vendorrecordvalue.email, 
-              subject: 'Here is your generated PDF2',
+              subject: 'Here is your generated PDF2 vendor billing',
               text: 'Please find attached the generated PDF.',
-              // attachments: [
-              //   {
-              //     filename: 'Techjose Invoice', 
-              //     content: record, 
-              //     encoding: 'base64',
-              //   },
-              // ],
+              attachments: [
+                {
+                  filename: 'Techjose Invoice', 
+                  content: pdf, 
+                  encoding: 'base64',
+                },
+              ],
             };
             try {
               const info = await transporter.sendMail(mailOptions);
@@ -147,14 +147,14 @@ export const getVendorByPhone = async (req, res) => {
               console.error('Error sending email:', error);
               console.error('Error details:', error.stack);
             }
-      res.status(200).send(record);
+      res.status(200).send({success: true,message:record});
   }
   
     export const getautomaticrecordsPurchase = async (req, res) => {
       try {
           const user = req.user;
           if (!user) {
-              return res.status(401).json({ success: false, error: "Unauthorized: User not found" });
+              return res.status(401).json({ success: false, message: "Unauthorized: User not found" });
           }
   
           let company_id = user._id;console.log(company_id);
@@ -172,7 +172,7 @@ export const getVendorByPhone = async (req, res) => {
             company_id: company_id
           });
           if (!records.length) {
-              return res.status(404).json({ success: false, error: "No purchases found for this user"+records.length});
+              return res.status(404).json({ success: false, message: "No purchases found for this user"});
           }else{
               res.status(200).json({
                   success: true,
@@ -207,7 +207,7 @@ export const getVendorByPhone = async (req, res) => {
               company_id: company_id
             });
             if (!records.length) {
-                return res.status(404).json({ success: false, error: "No purchasesReturn found for this user"+records.length});
+                return res.status(404).json({ success: false, message: "No purchasesReturn found for this user"+records.length});
             }else{
                 res.status(200).json({
                     success: true,
@@ -288,6 +288,6 @@ export const getVendorByPhone = async (req, res) => {
           status:status
           }).save();    
           vendorid=0;          
-          res.status(200).send(record);
+          res.status(200).send({success: true,message:record});
       }
 

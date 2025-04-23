@@ -1,14 +1,14 @@
 import mongoose from "mongoose";
 
 const ProductSchema = new mongoose.Schema({
-  pname: { type: String, required: true },
+  pname: { type: String, required: true, unique: true  },
   p_image: { type: String },
   brand: {
     id: { type: mongoose.Schema.Types.ObjectId, ref: "Brand" },
     name: { type: String },
   },
   barcode_symbology: { type: String },
-  product_code: { type: String, unique: true },
+  product_code: { type: String },
   purchase_price: { type: Number, required: true },
   selling_price: { type: Number, required: true },
   gst_percent: { type: Number, required: true },

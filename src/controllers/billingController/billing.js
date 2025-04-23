@@ -10,7 +10,7 @@ import mongoose from 'mongoose';
 
 
 let customerid=0;
-let company_id =0;let user_id=0;let customerdatavalue;let userinfo='';let customer_phone='';let company_logo='';let company_name='';let company_address='';let company_gst='';let Outstanding_Payable='';let Outstanding_Receivable='';
+let company_id =0;let user_id=0;let customerdatavalue='';let userinfo='';let customer_phone='';let company_logo='';let company_name='';let company_address='';let company_gst='';let Outstanding_Payable='';let Outstanding_Receivable='';
 export const getCustomerByPhone = async (req, res) => {
   try {
     
@@ -19,7 +19,7 @@ export const getCustomerByPhone = async (req, res) => {
     const { phoneNumber } = req.params; 
       const customercheck = await Customer.findOne({ phoneNumber:phoneNumber,createdBy: user1._id });
     if (!customercheck) {
-      return res.status(404).json({ error: "Customer not founddf",user_id:user1._id,phoneNumber:phoneNumber });
+      return res.status(404).json({ success: false,message: "Customer not found",user_id:user1._id,phoneNumber:phoneNumber });
     }else{
       customerid=customercheck._id;
       customer_phone=customercheck.customer_phone;
@@ -31,7 +31,7 @@ export const getCustomerByPhone = async (req, res) => {
      userinfo=user;
 
       if (!user) {
-        return res.status(404).json({ error: "User not found" });
+        return res.status(404).json({success: false, error: "User not found" });
       }
        company_name = user.companyName || "Unknown Company";
        company_address = user.address || "N/A";
@@ -44,7 +44,7 @@ export const getCustomerByPhone = async (req, res) => {
       })
       .sort({ created_at: -1 })
       .limit(1);
-      res.status(200).json({ message: "Customer found", customer:customercheck,DueAmount:findDueAmount,company_id:company_id});
+      res.status(200).json({ success: true,message: "Customer found", customer:customercheck,DueAmount:findDueAmount,company_id:company_id});
     }    
 
   } catch (error) {
@@ -83,16 +83,17 @@ export const conformBill = async (req, res) => {
       });
       
       customerdatavalue=customerrec;
+      customerid=customerrec._id;
+
       const user = await User.findById(user_id);
       userinfo=user;
       if (!user) {
-        return res.status(404).json({ error: "User not found" });
+        return res.status(404).json({ success: false,error: "User not found" });
       }
 
     }
   }
   let totalProfit=0;
-
      for (const item of items) {
      const product = await Product.findOne({
        $and: [
@@ -131,6 +132,8 @@ export const conformBill = async (req, res) => {
     Outstanding_Receivable=customerupdate.Outstanding_Receivable;
         customerupdate.Outstanding_Payable = Number(todayPaymentDue)+Number(Outstanding_Payable);
         customerupdate.Outstanding_Receivable = Number(Outstanding_Receivable)+Number(amountGiven);
+        let totalSpend=customerupdate.totalSpend;
+        customerupdate.totalSpend = Number(totalSpend)+Number(totalAmount);
           await customerupdate.save();
 
   // Create the bill document    
@@ -180,7 +183,7 @@ export const conformBill = async (req, res) => {
         console.error('Error details:', error.stack);
       }
 
-    res.status(200).send(record);
+    res.status(200).send({success: false,message:record});
 }
 
 
@@ -193,11 +196,11 @@ export const downloadInvoice = async (req, res) => {
     const bill = await Bill.findById(billId);
 
     if (!bill) {
-      return res.status(404).json({ error: "Invoice not found" });
+      return res.status(200).json({ success: false,message: "Invoice not found" });
     }
       const pdfBuffer = await generateInvoicePDF(bill);
 
-    res.status(200).send(pdfBuffer);
+    res.status(200).send({success: false,message:pdfBuffer});
   } catch (error) {
     console.error("Error downloading invoice:", error);
     res.status(500).json({

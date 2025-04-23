@@ -6,7 +6,7 @@ const deleteCustomer = async (req, res) => {
     try {
         const user = req.user;
         if (!user) {
-            return res.status(401).json({ success: false, error: "Unauthorized: User not found" });
+            return res.status(401).json({ success: false, message: "Unauthorized: User not found" });
         }
 
         const deletedCustomer = await Customer.findOneAndDelete({
@@ -15,7 +15,7 @@ const deleteCustomer = async (req, res) => {
         });
 
         if (!deletedCustomer) {
-            return res.status(404).json({ success: false, error: "Customer not found or unauthorized" });
+            return res.status(200).json({ success: false, message: "Customer not found or unauthorized" });
         }
 
         res.status(200).json({

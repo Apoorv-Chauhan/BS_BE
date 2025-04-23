@@ -9,6 +9,7 @@ const customerSchema = new mongoose.Schema(
     address: { type: String, trim: true },
     Outstanding_Payable: {type:Number, required:false, default: 0},
     Outstanding_Receivable: {type:Number, required: false, default: 0},
+    totalSpend:{type:Number, required: false, default: 0},
      createdBy: {
        type: mongoose.Schema.Types.ObjectId,
        ref: "User",

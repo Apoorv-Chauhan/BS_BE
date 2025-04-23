@@ -9,7 +9,7 @@ const getVendorById = async (req, res) => {
 
         const vendor = await Vendor.findById(req.params.id);
         if (!vendor) {
-            return res.status(404).json({ success: false, error: "Vendor not found" });
+            return res.status(200).json({ success: false, messagge: "Vendor not found" });
         }
 
         res.status(200).json({

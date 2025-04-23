@@ -9,7 +9,7 @@ const deleteVendor = async (req, res) => {
 
         const deletedVendor = await Vendor.findByIdAndDelete(req.params.id);
         if (!deletedVendor) {
-            return res.status(404).json({ success: false, error: "Vendor not found" });
+            return res.status(200).json({ success: false, error: "Vendor not found" });
         }
 
         res.status(200).json({

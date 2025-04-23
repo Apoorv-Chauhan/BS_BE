@@ -12,12 +12,12 @@ const updateBrand = async (req, res) => {
     const { new_brand_name, brand_description } = req.body;
 
     if (!brand_id) {
-      return res.status(400).json({ success: false, error: "Brand ID is required to update the brand" });
+      return res.status(200).json({ success: false, message: "Brand ID is required to update the brand" });
     }
     const brand = await Brand.findById(brand_id);
 
     if (!brand) {
-      return res.status(404).json({ success: false, error: "Brand not found" });
+      return res.status(200).json({ success: false, message: "Brand not found" });
     }
 
 
@@ -25,7 +25,7 @@ const updateBrand = async (req, res) => {
     if (new_brand_name && new_brand_name !== brand.brand_name) {
       const existingBrand = await Brand.findOne({ brand_name: new_brand_name, createdBy: user._id });
       if (existingBrand) {
-        return res.status(400).json({ success: false, error: "New brand name is already in use" });
+        return res.status(200).json({ success: false, message: "New brand name is already in use" });
       }
       brand.brand_name = new_brand_name;
     }

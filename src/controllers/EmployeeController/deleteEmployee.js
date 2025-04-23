@@ -9,16 +9,16 @@ export const deleteEmployee = async (req, res) => {
     const { id } = req.body;
 
     if (!id) {
-      return res.status(400).json({ error: "Employee ID is required" });
+      return res.status(200).json({ success: false,message: "Employee ID is required" });
     }
 
     const deleted = await Employee.findByIdAndDelete(id);
 
     if (!deleted) {
-      return res.status(404).json({ error: "Employee not found" });
+      return res.status(200).json({ success: false,message: "Employee not found" });
     }
 
-    res.status(200).json({ message: "Employee deleted successfully" });
+    res.status(200).json({ success: true,message: "Employee deleted successfully" });
   } catch (err) {
     console.error("Delete Employee Error:", err);
     res.status(500).json({ error: "Server error" });

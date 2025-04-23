@@ -4,7 +4,7 @@ import cloudinary from "../../config/cloudinaryConfig.js";
 export const uploadProfileImage = async (req, res) => {
   try {
     if (!req.file) {
-      return res.status(400).json({ error: "No file uploaded" });
+      return res.status(200).json({success: false,error: "No file uploaded" });
     }
 
     const { buffer, originalname } = req.file;
@@ -12,7 +12,7 @@ export const uploadProfileImage = async (req, res) => {
 
     const user = await User.findById(userId);
     if (!user) {
-      return res.status(404).json({ error: "User not found" });
+      return res.status(404).json({ success: false,error: "User not found" });
     }
 
     cloudinary.uploader

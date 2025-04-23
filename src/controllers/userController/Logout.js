@@ -8,10 +8,10 @@ const logout = (req, res) => {
     });
 
     // Respond with a success message
-    return res.status(200).json({ message: "Logout successful." });
+    return res.status(200).json({ success: true,message: "Logout successful." });
   } catch (error) {
     console.error("Error in logout:", error);
-    return res.status(500).json({ message: "Logout failed. Try again later." });
+    return res.status(500).json({ success: false,message: "Logout failed. Try again later." });
   }
 };
 

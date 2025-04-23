@@ -12,7 +12,7 @@ const getProductById = async (req, res) => {
 
     if (!product) {
       return res
-        .status(404)
+        .status(200)
         .json({ success: false, message: "Product not found" });
     }
 
