@@ -4,11 +4,11 @@ import User from "../../../models/User.js"
 export const getB2bUser = async (req, res)=> {
     try {
         const { phoneNumber, GST } = req.body
-        if (!phoneNumber && !GST) return res.status(400).json({ message: "Please provide either phone number or GST" })
+        if (!phoneNumber && !GST) return res.status(200).json({ success: false,message: "Please provide either phone number or GST" })
 
         const user = await User.findOne({ $or: [{ phoneNumber }, { GST }] })
 
-        if (!user) return res.status(404).json({ message: "User not found" })
+        if (!user) return res.status(200).json({ success: false,message: "User not found" })
 
         return res.status(200).json({ userId: user._id })
     } catch (error) {

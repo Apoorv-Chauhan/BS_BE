@@ -12,7 +12,7 @@ const createVendor = async (req, res) => {
         // Check if a vendor with the same phone number already exists
         const existingVendor = await Vendor.findOne({ phone });
         if (existingVendor) {
-            return res.status(400).json({ success: false, error: "Vendor with this phone number already exists" });
+            return res.status(200).json({ success: false, message: "Vendor with this phone number already exists" });
         }
 
         // Create a new vendor

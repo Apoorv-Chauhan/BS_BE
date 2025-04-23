@@ -19,7 +19,7 @@ export const getCustomerByPhone = async (req, res) => {
     const { phoneNumber } = req.params; 
       const customercheck = await Customer.findOne({ phoneNumber:phoneNumber,createdBy: user1._id });
     if (!customercheck) {
-      return res.status(404).json({ error: "Customer not founddf",user_id:user1._id,phoneNumber:phoneNumber });
+      return res.status(404).json({ success: false,message: "Customer not found",user_id:user1._id,phoneNumber:phoneNumber });
     }else{
       customerid=customercheck._id;
       customer_phone=customercheck.customer_phone;
@@ -31,7 +31,7 @@ export const getCustomerByPhone = async (req, res) => {
      userinfo=user;
 
       if (!user) {
-        return res.status(404).json({ error: "User not found" });
+        return res.status(404).json({success: false, error: "User not found" });
       }
        company_name = user.companyName || "Unknown Company";
        company_address = user.address || "N/A";
@@ -44,7 +44,7 @@ export const getCustomerByPhone = async (req, res) => {
       })
       .sort({ created_at: -1 })
       .limit(1);
-      res.status(200).json({ message: "Customer found", customer:customercheck,DueAmount:findDueAmount,company_id:company_id});
+      res.status(200).json({ success: true,message: "Customer found", customer:customercheck,DueAmount:findDueAmount,company_id:company_id});
     }    
 
   } catch (error) {
@@ -88,7 +88,7 @@ export const conformBill = async (req, res) => {
       const user = await User.findById(user_id);
       userinfo=user;
       if (!user) {
-        return res.status(404).json({ error: "User not found" });
+        return res.status(404).json({ success: false,error: "User not found" });
       }
 
     }
@@ -183,7 +183,7 @@ export const conformBill = async (req, res) => {
         console.error('Error details:', error.stack);
       }
 
-    res.status(200).send(record);
+    res.status(200).send({success: false,message:record});
 }
 
 
@@ -196,11 +196,11 @@ export const downloadInvoice = async (req, res) => {
     const bill = await Bill.findById(billId);
 
     if (!bill) {
-      return res.status(404).json({ error: "Invoice not found" });
+      return res.status(200).json({ success: false,message: "Invoice not found" });
     }
       const pdfBuffer = await generateInvoicePDF(bill);
 
-    res.status(200).send(pdfBuffer);
+    res.status(200).send({success: false,message:pdfBuffer});
   } catch (error) {
     console.error("Error downloading invoice:", error);
     res.status(500).json({

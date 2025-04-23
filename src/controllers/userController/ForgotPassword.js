@@ -97,11 +97,11 @@ const forgotPassword = async (req, res) => {
 
     await transporter.sendMail(mailOptions);
     console.log(`Password reset email sent to ${user.email}`);
-    res.status(200).json({ message: "Password reset email sent." });
+    res.status(200).json({ success: true,message: "Password reset email sent." });
   } catch (error) {
     console.error("Error in forgotPassword:", error);
     if (error.response) {
-      res.status(500).json({ error: "Failed to send reset email." });
+      res.status(200).json({ success: false,message: "Failed to send reset email." });
     } else {
       res.status(500).json({ error: "Internal Server Error" });
     }
@@ -129,12 +129,12 @@ const resetPassword = async (req, res) => {
     });
 
     if (!user) {
-      return res.status(400).json({ message: "Invalid or expired token." });
+      return res.status(200).json({ success: false,message: "Invalid or expired token." });
     }
 
     // Check if the token has already been used
     if (!user.resetPasswordToken || user.resetPasswordExpiry < Date.now()) {
-      return res.status(400).json({
+      return res.status(200).json({
         status: 400,
         message:
           "This reset link has already been used or expired. Please request a new one.",
@@ -151,19 +151,19 @@ const resetPassword = async (req, res) => {
     await user.save(); // Save the updated user document
 
     // Respond success
-    return res.status(200).json({ message: "Password updated successfully." });
+    return res.status(200).json({ success: true,message: "Password updated successfully." });
   } catch (error) {
     if (
       error.name === "JsonWebTokenError" ||
       error.name === "TokenExpiredError"
     ) {
-      return res.status(400).json({ message: "Invalid or expired token." });
+      return res.status(200).json({ success: false,message: "Invalid or expired token." });
     }
 
     // Log the error for debugging
     console.error("Error resetting password:", error);
 
-    return res.status(500).json({
+    return res.status(200).json({success: false,
       message: "An error occurred while resetting the password.",
     });
   }

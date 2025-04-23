@@ -12,12 +12,12 @@ const createCategory = async (req, res) => {
     const { category_name } = req.body;
 
     if (!category_name) {
-      return res.status(400).json({ success: false, error: "Category name" });
+      return res.status(200).json({ success: false, message: "Category name" });
     }
 
     const existingCategory = await Category.findOne({ createdBy: user._id });
     if (existingCategory) {
-      return res.status(400).json({ success: false, error: "Category code must be unique" });
+      return res.status(200).json({ success: false, message: "Category code must be unique" });
     }
 
     // Process image upload

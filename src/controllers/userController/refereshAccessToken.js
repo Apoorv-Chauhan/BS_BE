@@ -12,7 +12,7 @@ const refreshAccessToken = async (req, res) => {
     const decoded = jwt.verify(incomingRefreshToken, process.env.REFRESH_TOKEN_SECRET);
 
     if (!decoded) {
-        return res.status(401).json({ message: 'Invalid refresh token' });
+        return res.status(200).json({ success: false,message: 'Invalid refresh token' });
     }
     const user = await User.findById(decoded.userId)
 
@@ -21,7 +21,7 @@ const refreshAccessToken = async (req, res) => {
     }
 
     if (incomingRefreshToken !== user?.refreshToken) {
-        return res.status(401).json({ message: 'Invalid refresh token' });
+        return res.status(200).json({ success: false,message: 'Invalid refresh token' });
         
     }
     const options = {

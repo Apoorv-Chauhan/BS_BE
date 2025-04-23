@@ -16,7 +16,7 @@ const getUserProducts = async (req, res) => {
       .exec();
 
     if (!products || products.length === 0) {
-      return res.status(404).json({ success: false, message: "No products found for this user" });
+      return res.status(200).json({ success: false, message: "No products found for this user" });
     }
 
     res.status(200).json({

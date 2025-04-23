@@ -14,7 +14,7 @@ export const insertBulkProduct = async (req, res) => {
     }
 
     if (!Array.isArray(bulkProducts) || bulkProducts.length === 0) {
-      return res.status(400).json({ success: false, error: "No products to upload." });
+      return res.status(200).json({ success: false, error: "No products to upload." });
     }
 
     // ✅ Validator function

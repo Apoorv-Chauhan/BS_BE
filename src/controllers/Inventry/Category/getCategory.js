@@ -5,7 +5,7 @@ const getCategory = async (req, res) => {
     const user = req.user;
 
     if (!user) {
-      return res.status(401).json({ success: false, error: "Not Authorized, User Not Found" });
+      return res.status(401).json({ success: false, message: "Not Authorized, User Not Found" });
     }
 
     // Fetch only categories created by the authenticated user
@@ -18,7 +18,7 @@ const getCategory = async (req, res) => {
     });
   } catch (error) {
     console.error("Error fetching user categories:", error);
-    res.status(500).json({ success: false, error: "Server Error" });
+    res.status(500).json({ success: false, message: "Server Error" });
   }
 };
 

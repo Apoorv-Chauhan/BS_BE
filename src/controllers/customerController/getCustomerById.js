@@ -6,14 +6,14 @@ const getCustomerById = async (req, res) => {
     try {
         const user = req.user;
         if (!user) {
-            return res.status(401).json({ success: false, error: "Unauthorized: User not found" });
+            return res.status(401).json({ success: false, message: "Unauthorized: User not found" });
         }
 
         // Ensure the customer belongs to the authenticated user
         const customer = await Customer.findOne({ _id: req.params.id, createdBy: user._id });
 
         if (!customer) {
-            return res.status(404).json({ success: false, error: "Customer not found or unauthorized" });
+            return res.status(202).json({ success: false, message: "Customer not found or unauthorized" });
         }
 
         res.status(200).json({

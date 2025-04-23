@@ -15,10 +15,10 @@ const createBrand = async (req, res) => {
 
     if (!brand_name || !brand_description) {
       return res
-        .status(400)
+        .status(200)
         .json({
           success: false,
-          error: "Brand name and description are required",
+          message: "Brand name and description are required",
         });
     }
     const existingBrand = await Brand.findOne({
@@ -27,8 +27,8 @@ const createBrand = async (req, res) => {
     });
     if (existingBrand) {
       return res
-        .status(400)
-        .json({ success: false, error: "Brand already exists" });
+        .status(200)
+        .json({ success: false, message: "Brand already exists" });
     }
 
     let brandImageUrl = null;

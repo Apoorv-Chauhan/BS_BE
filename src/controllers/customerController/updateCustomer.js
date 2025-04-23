@@ -15,7 +15,7 @@ const updateCustomer = async (req, res) => {
         );
 
         if (!updatedCustomer) {
-            return res.status(404).json({ success: false, error: "Customer not found or unauthorized" });
+            return res.status(200).json({ success: false, error: "Customer not found or unauthorized" });
         }
 
         res.status(200).json({

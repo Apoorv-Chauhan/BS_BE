@@ -9,14 +9,14 @@ const updateVendor = async (req, res) => {
 
         const { name, phone, gstno, email,city, address } = req.body;
         if (!name || !phone || !gstno || !email || !city || !address) {
-            return res.status(400).json({ success: false, error: "Please fill all required fields" });
+            return res.status(200).json({ success: false, message: "Please fill all required fields" });
         }
 
         const id = req.params.id;
         const updatedVendor = await Vendor.findByIdAndUpdate(id, req.body, { new: true, runValidators: true });
 
         if (!updatedVendor) {
-            return res.status(404).json({ success: false, error: "Vendor not found" });
+            return res.status(200).json({ success: false, message: "Vendor not found" });
         }
 
         res.status(200).json({
