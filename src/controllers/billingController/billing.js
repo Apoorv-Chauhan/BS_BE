@@ -10,7 +10,7 @@ import mongoose from 'mongoose';
 
 
 let customerid=0;
-let company_id =0;let user_id=0;let customerdatavalue;let userinfo='';let customer_phone='';let company_logo='';let company_name='';let company_address='';let company_gst='';let Outstanding_Payable='';let Outstanding_Receivable='';
+let company_id =0;let user_id=0;let customerdatavalue='';let userinfo='';let customer_phone='';let company_logo='';let company_name='';let company_address='';let company_gst='';let Outstanding_Payable='';let Outstanding_Receivable='';
 export const getCustomerByPhone = async (req, res) => {
   try {
     
@@ -83,6 +83,8 @@ export const conformBill = async (req, res) => {
       });
       
       customerdatavalue=customerrec;
+      customerid=customerrec._id;
+
       const user = await User.findById(user_id);
       userinfo=user;
       if (!user) {
@@ -92,7 +94,6 @@ export const conformBill = async (req, res) => {
     }
   }
   let totalProfit=0;
-
      for (const item of items) {
      const product = await Product.findOne({
        $and: [
@@ -131,6 +132,8 @@ export const conformBill = async (req, res) => {
     Outstanding_Receivable=customerupdate.Outstanding_Receivable;
         customerupdate.Outstanding_Payable = Number(todayPaymentDue)+Number(Outstanding_Payable);
         customerupdate.Outstanding_Receivable = Number(Outstanding_Receivable)+Number(amountGiven);
+        let totalSpend=customerupdate.totalSpend;
+        customerupdate.totalSpend = Number(totalSpend)+Number(totalAmount);
           await customerupdate.save();
 
   // Create the bill document    

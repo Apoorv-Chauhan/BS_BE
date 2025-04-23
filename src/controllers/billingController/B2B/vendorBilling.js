@@ -50,7 +50,7 @@ export const getVendorByPhone = async (req, res) => {
   
   const productNotFoundItems = [];
   export const conformBill = async (req, res) => {
-    const {status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue} = req.body;
+    const {pdf,status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue} = req.body;
     let { items } = req.body;
   
        for (const item of items) {
@@ -130,15 +130,15 @@ export const getVendorByPhone = async (req, res) => {
             const mailOptions = {
               from: 'janethmario07@gmail.com', 
               to: Vendorrecordvalue.email, 
-              subject: 'Here is your generated PDF2',
+              subject: 'Here is your generated PDF2 vendor billing',
               text: 'Please find attached the generated PDF.',
-              // attachments: [
-              //   {
-              //     filename: 'Techjose Invoice', 
-              //     content: record, 
-              //     encoding: 'base64',
-              //   },
-              // ],
+              attachments: [
+                {
+                  filename: 'Techjose Invoice', 
+                  content: pdf, 
+                  encoding: 'base64',
+                },
+              ],
             };
             try {
               const info = await transporter.sendMail(mailOptions);

@@ -25,7 +25,6 @@ export const insertBulkProduct = async (req, res) => {
         "selling_price",
         "gst_percent",
         "stock",
-        "product_code",
         "createdBy",
       ];
 
@@ -40,45 +39,73 @@ export const insertBulkProduct = async (req, res) => {
         : null;
     }
 
-    // ✅ Fetch existing product codes once
-    const existingCodes = await Product.find({
-      product_code: { $in: bulkProducts.map((p) => p.product_code) },
-    }).distinct("product_code");
+    // Fetch existing products by pname
+    const existingpnames = await Product.find({
+      pname: { $in: bulkProducts.map((p) => p.pname) },
+    }).distinct("pname");
 
     const validProducts = [];
     const invalidProducts = [];
     const errors = [];
 
-    // ✅ Loop and validate
+    // ✅ Loop through bulk products and validate
     for (let i = 0; i < bulkProducts.length; i++) {
       const product = bulkProducts[i];
 
       const error = validateProduct(product);
       if (error) {
-        console.error("❌ Skipping product:", product.product_code || "N/A", error);
-        errors.push({ index: i, product_code: product.product_code || null, error });
+        console.error("❌ Skipping product:", product.pname || "N/A", error);
+        errors.push({ index: i, pname: product.pname || null, error });
         invalidProducts.push(product);
         continue;
       }
 
-      if (existingCodes.includes(product.product_code)) {
-        errors.push({
-          index: i,
-          product_code: product.product_code,
-          error: "Product already exists with this product_code",
-        });
-        continue;
+      // Check if the product already exists
+      if (existingpnames.includes(product.pname)) {
+        try {
+          // Find the existing product by pname
+          const existingProduct = await Product.findOne({ pname: product.pname });
+
+          if (existingProduct) {
+            // If the product exists, update the quantity
+            const updatedProduct = await Product.findOneAndUpdate(
+              { _id: existingProduct._id }, // Match by _id to ensure the correct product is updated
+              { $inc: { stock: product.stock } }, // Increment the quantity by the value in product.quantity
+              { new: true } // Return the updated document
+            );
+
+            console.log(`✅ Product updated: ${updatedProduct.pname} with new quantity: ${updatedProduct.stock}`);
+            validProducts.push(updatedProduct); // Add the updated product to validProducts
+          }
+        } catch (err) {
+          console.error('❌ Error updating product:', product.pname, err.message);
+          errors.push({ index: i, pname: product.pname, error: err.message });
+          invalidProducts.push(product);
+        }
+        continue; // Skip further logic for the existing product
       }
 
-      validProducts.push(product);
+      // ✅ Insert new products that don't exist
+      try {
+        // Ensure that the product doesn't already have an _id, which could conflict with the database
+        const productToInsert = { ...product };
+        delete productToInsert._id; // Prevent any conflict with _id
+
+        const newProduct = await Product.create(productToInsert); // Direct insert for new products
+
+        console.log(`✅ New product inserted: ${product.pname}`);
+        validProducts.push(newProduct); // Add the new product if it was inserted
+      } catch (err) {
+        console.error('❌ Error inserting product:', product.pname, err.message);
+        errors.push({ index: i, pname: product.pname, error: err.message });
+        invalidProducts.push(product);
+      }
     }
 
-    // ✅ Insert valid products
+    // ✅ Return a response
     if (validProducts.length > 0) {
-      const inserted = await Product.insertMany(validProducts);
-
       return res.status(200).json({
-        message: `✅ Inserted ${inserted.length} product(s) successfully.` +
+        message: `✅ Inserted ${validProducts.length} product(s) successfully.` +
           (invalidProducts.length > 0 ? ` ❌ Skipped ${invalidProducts.length} invalid product(s).` : ""),
         errors: errors,
       });
@@ -88,7 +115,6 @@ export const insertBulkProduct = async (req, res) => {
         errors: errors,
       });
     }
-
   } catch (error) {
     console.error("💥 Error inserting products:", error);
     return res.status(500).json({
