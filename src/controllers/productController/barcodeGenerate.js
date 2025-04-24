@@ -8,7 +8,7 @@ export const generateBarcode = async (req, res) => {
     const { identifier } = req.params;
 
     if (!identifier) {
-      return res.status(400).json({
+      return res.status(200).json({
         success: false,
         message: "Identifier (Product Code or Name) is required",
       });

@@ -16,7 +16,7 @@ export const createEmployee = async (req, res) => {
     // Check if the username already exists
     const existing = await Employee.findOne({ username });
     if (existing) {
-      return res.status(400).json({ error: "Username already exists" });
+      return res.status(200).json({ success: false,message: "Username already exists" });
     }
 
     // Hash the password
@@ -36,7 +36,7 @@ export const createEmployee = async (req, res) => {
     });
 
     await newEmployee.save();
-    res.status(201).json({ message: "Employee created", employee: newEmployee });
+    res.status(200).json({ success: false,message: "Employee created", employee: newEmployee });
   } catch (err) {
     console.error("Create Employee Error:", err);
     res.status(500).json({ error: "Server error" });

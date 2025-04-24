@@ -117,7 +117,7 @@ export const getSalesReturnByProductId = async (req, res) => {
     const { productId } = req.params; 
 
     if (!mongoose.Types.ObjectId.isValid(productId)) {
-      return res.status(400).json({ message: "Invalid Product ID format!" });
+      return res.status(200).json({ success: false,message: "Invalid Product ID format!" });
     }
 
     const salesReturns = await SalesReturn.find({ "product.id": productId }).populate(
@@ -126,7 +126,7 @@ export const getSalesReturnByProductId = async (req, res) => {
     );
 
     if (!salesReturns || salesReturns.length === 0) {
-      return res.status(404).json({ message: "No sales returns found for the given product!" });
+      return res.status(200).json({ success: false,message: "No sales returns found for the given product!" });
     }
 
     // Transform the response to include only the required fields
@@ -144,6 +144,7 @@ export const getSalesReturnByProductId = async (req, res) => {
     });
 
     res.status(200).json({
+      success: true,
       message: "Sales returns retrieved successfully!",
       data: optimizedData,
     });
@@ -165,7 +166,7 @@ export const getAllSalesReturns = async (req, res) => {
     );
 
     if (!salesReturns || salesReturns.length === 0) {
-      return res.status(404).json({ message: "No sales returns found!" });
+      return res.status(200).json({ success: false,message: "No sales returns found!" });
     }
 
     // Transform the response to include only the required fields
@@ -183,6 +184,7 @@ export const getAllSalesReturns = async (req, res) => {
     });
 
     res.status(200).json({
+      success: true,
       message: "Sales returns retrieved successfully!",
       data: optimizedData,
     });

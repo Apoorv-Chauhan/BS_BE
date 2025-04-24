@@ -6,7 +6,7 @@ const createCustomer = async (req, res) => {
     try {
         const user = req.user;
         if (!user) {
-            return res.status(401).json({ success: false, error: "Unauthorized: User not found" });
+            return res.status(401).json({ success: false, message: "Unauthorized: User not found" });
         }
 
         const { name, phoneNumber, email, city, address } = req.body;
@@ -14,7 +14,7 @@ const createCustomer = async (req, res) => {
         // Check if a customer with the same phone number already exists
         const existingCustomer = await Customer.findOne({ phoneNumber });
         if (existingCustomer) {
-            return res.status(400).json({ success: false, error: "Customer with this phone number already exists" });
+            return res.status(200).json({ success: false, message: "Customer with this phone number already exists" });
         }
 
         // Create a new customer

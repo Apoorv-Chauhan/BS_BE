@@ -5,13 +5,13 @@ const getCustomers = async (req, res) => {
     try {
         const user = req.user;
         if (!user) {
-            return res.status(401).json({ success: false, error: "Unauthorized: User not found" });
+            return res.status(401).json({ success: false, message: "Unauthorized: User not found" });
         }
 
         const customers = await Customer.find({ createdBy: user._id });
 
         if (!customers.length) {
-            return res.status(404).json({ success: false, error: "No customers found for this user" });
+            return res.status(200).json({ success: false, message: "No customers found for this user" });
         }
 
         res.status(200).json({

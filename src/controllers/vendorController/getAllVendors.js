@@ -9,7 +9,7 @@ const getAllVendors = async (req, res) => {
 
         const vendors = await Vendor.find({ createdBy: user._id });
         if (!vendors.length) {
-            return res.status(404).json({ success: false, error: "No vendors found for this user" });
+            return res.status(200).json({ success: false, message: "No vendors found for this user" });
         }
 
         res.status(200).json({

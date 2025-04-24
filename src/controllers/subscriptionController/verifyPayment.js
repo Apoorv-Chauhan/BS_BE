@@ -8,11 +8,11 @@ export const verifyPayment = async (req, res) => {
 
   try {
     const subscription = await Subscription.findOne({ orderId });
-    if (!subscription) return res.status(404).json({ message: "Subscription not found." });
+    if (!subscription) return res.status(200).json({ success: false,message: "Subscription not found." });
 
     const isVerified = verifySignature(paymentId, orderId, signature);
     if (!isVerified) {
-      return res.status(400).json({ message: "Payment verification failed." });
+      return res.status(200).json({ success: false,message: "Payment verification failed." });
     }
     subscription.paymentStatus = "completed";
     await subscription.save();
@@ -33,7 +33,7 @@ export const verifyPayment = async (req, res) => {
       await user.save();
     }
     // await updateSubscriptionStatus();
-    res.status(200).json({ message: "Payment verified and subscription activated." });
+    res.status(200).json({ success: true,message: "Payment verified and subscription activated." });
   } catch (error) {
     console.error("Error verifying payment:", error);
     res.status(500).json({ message: "Error verifying payment." });

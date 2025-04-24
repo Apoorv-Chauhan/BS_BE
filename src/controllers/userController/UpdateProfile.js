@@ -21,7 +21,7 @@ const updateProfile = async (req, res) => {
 
     const user = await User.findOne({ uuid });
     if (!user) {
-      return res.status(404).json({ error: "User not found" });
+      return res.status(404).json({ success: false,error: "User not found" });
     }
 
     // Update text fields
@@ -100,7 +100,7 @@ const updateProfile = async (req, res) => {
       ...userDetails
     } = updatedUser.toObject();
 
-    res.status(200).json({
+    res.status(200).json({success: true,
       message: "Profile updated successfully",
       user: userDetails,
     });
@@ -118,7 +118,7 @@ const getUserDetails = async (req, res) => {
       "-password  -createdAt -updatedAt -refreshToken"
     );
     if (!user) {
-      return res.status(404).json({ error: "User not found." });
+      return res.status(404).json({ success: false,error: "User not found." });
     }
 
     res.json({ user });
