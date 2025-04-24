@@ -28,7 +28,8 @@ export const insetProduct = async (req, res) => {
             price
         })
         await newB2B.save()
-        res.status(201).json({success: true,newB2B})
+        res.status(201).json({success: true,message:newB2B})
+
     } catch (error) {
         console.error("Error in insert product");
         res.status(500).json({ error: "Server Error" })
