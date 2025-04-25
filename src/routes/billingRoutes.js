@@ -1,5 +1,5 @@
 import express from "express";
-import { conformBill , getCustomerByPhone, downloadInvoice} from "../controllers/billingController/billing.js";
+import { conformBill , getCustomerByPhone, downloadInvoice,SalesReturnbill} from "../controllers/billingController/billing.js";
 import protect from "../utils/authMiddleware.js";
 
 const router = express.Router();
@@ -7,6 +7,8 @@ const router = express.Router();
 
 router.get('/customer/phone/:phoneNumber',protect, getCustomerByPhone);
 router.post("/create-bill", protect, conformBill);
+router.post("/SalesReturn", protect, SalesReturnbill);
+
 // router.get('/download-invoice/:billId', downloadInvoice);
 router.get('/generateinvoicepdf/:billid',protect, downloadInvoice);
 

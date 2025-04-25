@@ -1,16 +1,35 @@
 import mongoose from "mongoose";
+const { Schema } = mongoose;
 
 const salesReturnSchema = new mongoose.Schema({
-  billno: { type: String, required: true },
-  bill_date: { type: Date, required: false },
-  customer_name: { type: String, required: true },
-  product: {
-    id: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true }, 
-    name: { type: String, required: true },  
-    code: { type: String, required: true },  
+
+    bill_no: { type: String, required: true },
+    company_id: { type: Schema.Types.ObjectId, ref: 'User' },
+    customer_id: { type: Schema.Types.ObjectId, ref: 'Customer' },
+    items: [
+      {
+        p_name: { type: String },
+        product_code: { type: String },
+        qty: { type: Number },
+        unitPrice: { type: Number },
+        net: { type: Number },
+        gst: { type: String },
+        discountAmount: { type: Number },
+        total: { type: Number },
+        profit: { type: Number },
+      },
+    ],
+    totalItems:{type: Number},
+    amount_in_words: { type: String },
+    paidAmount: { type: Number },
+    totalProfit: { type: Number, default: 0 },
+    totalAmount: { type: Number },
+    todayPaymentDue: { type: Number },
+    totalPaymentDue: { type: Number },
+    totalDiscount:{ type: Number },
+    reason: { type: String},
   },
-  quantity: { type: Number, required: true },
-  reason: { type: String, required: true },
-});
+  { timestamps: true, }
+);
 
 export const SalesReturn = mongoose.model("SalesReturn", salesReturnSchema);

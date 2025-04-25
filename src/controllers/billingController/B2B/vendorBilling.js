@@ -103,6 +103,8 @@ export const getVendorByPhone = async (req, res) => {
       let Outstanding_Receivable=Vendorrec.Outstanding_Receivable;
           Vendorrec.Outstanding_Payable = Number(todayPaymentDue)+Number(Outstanding_Payable);
           Vendorrec.Outstanding_Receivable = Number(Outstanding_Receivable)+Number(amountGiven);
+          let totalSpend=customerupdate.totalSpend;
+          Vendorrec.totalSpend = Number(totalSpend)+Number(totalAmount);
       await Vendorrec.save();
     }
     // Create the bill document    
@@ -134,7 +136,7 @@ export const getVendorByPhone = async (req, res) => {
               text: 'Please find attached the generated PDF.',
               attachments: [
                 {
-                  filename: 'Techjose Invoice', 
+                  filename: 'Techjose Invoice.pdf', 
                   content: pdf, 
                   encoding: 'base64',
                 },
@@ -270,8 +272,10 @@ export const getVendorByPhone = async (req, res) => {
           });
           let Outstanding_Payable=Vendorrec.Outstanding_Payable;
           let Outstanding_Receivable=Vendorrec.Outstanding_Receivable;
-              Vendorrec.Outstanding_Payable = Number(todayPaymentDue)+Number(Outstanding_Payable);
-              Vendorrec.Outstanding_Receivable = Number(Outstanding_Receivable)+Number(amountGiven);
+              Vendorrec.Outstanding_Payable = Number(todayPaymentDue)-Number(Outstanding_Payable);
+              Vendorrec.Outstanding_Receivable = Number(Outstanding_Receivable)-Number(amountGiven);
+              let totalSpend=customerupdate.totalSpend;
+              Vendorrec.totalSpend = Number(totalSpend)-Number(totalAmount);
           await Vendorrec.save();
         }
         // Create the bill document    

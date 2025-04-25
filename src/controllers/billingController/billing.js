@@ -1,6 +1,7 @@
 import Bill  from "../../models/Bill.js";
 import { Product } from "../../models/Product.js";
 import Customer from "../../models/Customer.js";
+import {SalesReturn} from "../../models/SalesReturn.js";
 import User from "../../models/User.js";
 import pkg from "number-to-words";
 import { generateInvoicePDF } from "./template/invoiceTemplate.js";
@@ -23,9 +24,6 @@ export const getCustomerByPhone = async (req, res) => {
     }else{
       customerid=customercheck._id;
       customer_phone=customercheck.customer_phone;
-      Outstanding_Payable=customercheck.Outstanding_Payable;
-      Outstanding_Receivable=customercheck.Outstanding_Receivable;
-
       const user = await User.findById(user_id);
      customerdatavalue=customercheck;
      userinfo=user;
@@ -66,7 +64,7 @@ export const conformBill = async (req, res) => {
 
   if(customerid==0){
     const customer = await Customer.findOne({
-      $and:[{ phoneNumber: customer_number },{ createdBy: user_id }]
+      $and:[{ phoneNumber: customer_phone },{ createdBy: user_id }]
     });
     if (!customer) {
       const customerdata = new Customer({
@@ -79,7 +77,7 @@ export const conformBill = async (req, res) => {
 
       await customerdata.save();     
       const customerrec = await Customer.findOne({
-        $and:[{ phoneNumber: customer_number },{ createdBy: user_id }]
+        $and:[{ phoneNumber: customer_phone },{ createdBy: user_id }]
       });
       
       customerdatavalue=customerrec;
@@ -185,6 +183,86 @@ export const conformBill = async (req, res) => {
 
     res.status(200).send({success: false,message:record});
 }
+
+
+
+let availablestock=0;
+ 
+      export const SalesReturnbill = async (req, res) => { 
+        const {billno,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue} = req.body;
+        let { items } = req.body;
+      
+           for (const item of items) {
+           const product = await Product.findOne({
+             $and: [
+               { createdBy: user_id },
+               {
+                 $or: [
+                   { product_code:item.product_code }
+                    ,{ pname: item.p_name }
+                 ]
+               }
+             ]
+           });
+
+           if (!product) {
+             productNotFoundItems.push({
+               pname: item.p_name,
+               pCode: item.product_code,
+             });
+             continue;
+           }           console.log('product.stock='+product.stock);
+
+              availablestock=(product.stock)+(item.qty);   
+              console.log(availablestock);
+              product.stock = availablestock;
+              await product.save();
+         
+          }
+          items.forEach(item => {
+            if (item.gst === 0 || item.gst === null) {
+              delete item.gst; 
+            }
+          });
+    
+          items.forEach(item => {
+            if (item.discountAmount === 0 || item.gst === null) {
+              delete item.discountAmount; 
+            }
+          });
+              //update product stock count 
+            const customerupdaterec = await Customer.findOne({
+              $and:[{ phoneNumber: customer_phone },{ createdBy: user_id }]
+           });
+           if (customerupdaterec) {
+            Outstanding_Payable=customerupdaterec.Outstanding_Payable;
+            Outstanding_Receivable=customerupdaterec.Outstanding_Receivable;
+            customerupdaterec.Outstanding_Payable = Number(todayPaymentDue)-Number(Outstanding_Payable);
+            customerupdaterec.Outstanding_Receivable = Number(Outstanding_Receivable)-Number(amountGiven);
+                let totalSpend=customerupdaterec.totalSpend;
+                customerupdaterec.totalSpend = Number(totalSpend)-Number(totalAmount);
+                  await customerupdaterec.save();
+        }
+
+          
+       
+      
+     
+        // Create the bill document    
+        const record = await new SalesReturn({
+          bill_no:billno, 
+          customer_id: customerid,
+          items: items,
+          totalItems:totalItems,
+          totalAmount:totalAmount,
+          paidAmount:amountGiven,
+          totalPaymentDue:totalPaymentDue,
+          todayPaymentDue:todayPaymentDue,
+          company_id: company_id,
+          }).save();    
+          customerid=0;          
+          res.status(200).send({success: true,message:record});
+      }
 
 
 
