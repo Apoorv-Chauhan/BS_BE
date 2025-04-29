@@ -11,7 +11,7 @@ const login = async (req, res, next) => {
 
     // Validate input
     if (!email || !password) {
-      return res.status(200).json({
+      return res.status(400).json({
         success: false,
         message: "Email and password are required.",
       });
@@ -22,7 +22,7 @@ const login = async (req, res, next) => {
 
     // If user not found
     if (!user) {
-      return res.status(200).json({
+      return res.status(401).json({
         success: false,
         message: "Invalid email or password.",
       });
@@ -30,7 +30,7 @@ const login = async (req, res, next) => {
 
     // Check if the user is verified
     if (!user.verified) {
-      return res.status(200).json({
+      return res.status(403).json({
         success: false,
         message: "Please verify your email before logging in.",
       });
@@ -39,7 +39,7 @@ const login = async (req, res, next) => {
     // Validate the password
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) {
-      return res.status(200).json({
+      return res.status(401).json({
         success: false,
         message: "Invalid email or password.",
       });
