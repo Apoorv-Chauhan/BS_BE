@@ -1,7 +1,7 @@
 import User from "../../../models/User.js";
 import Vendor from "../../../models/Vendor.js";
 import Purchase  from "../../../models/Purchase.js";
-import purchasesReturn  from "../../../models/purchasesReturns.js";
+import purchasesReturn  from "../../../models/PurchasesReturns.js";
 import { Product } from "../../../models/Product.js";
 import { v4 as uuidv4 } from 'uuid';
 import nodemailer from 'nodemailer';
