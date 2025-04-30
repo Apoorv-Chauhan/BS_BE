@@ -36,7 +36,7 @@ app.use(
 );
 
 // Trust proxy to get correct IPs
-app.set('trust proxy', true);
+app.set('trust proxy', 1);
 
 const limiter = rateLimit({
   max:100,
