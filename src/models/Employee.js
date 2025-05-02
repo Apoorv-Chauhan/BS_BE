@@ -9,6 +9,7 @@ const employeeSchema = new mongoose.Schema({
   email: { type: String },
   status: { type: String, enum: ["Approved", "Rejected", "Working"], default: "Working" },
   role: { type: String, default: "Cashier" },
+  verified: { type: Boolean, default: false },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" }, // Links to creator
 }, {
   timestamps: true

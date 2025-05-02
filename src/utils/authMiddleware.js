@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
+import Employee from "../models/Employee.js";
 
 const protect = async (req, res, next) => {
   try {
@@ -14,8 +15,11 @@ const protect = async (req, res, next) => {
 
     req.user = await User.findOne({ uuid: decoded.uuid }).select("-password -refreshToken");
     if (!req.user) {
-      res.status(401).json({ error: "Not Authorized, User Not Found" });
-      return;
+      req.emp = await User.findOne({ uuid: decoded.uuid }).select("-password -refreshToken");
+      if (!req.emp) {
+        res.status(401).json({ error: "Not Authorized, Employee Not Found" });
+        return;
+      }
     }
 
     next();
