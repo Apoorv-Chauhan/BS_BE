@@ -62,6 +62,8 @@ app.use("/api/B2B/v1", B2bRouter);
 app.use("/api/sales/v1", salesRoutes);
 app.use("/api/employees/v1", employeeRoutes);
 app.use("/api/createwithdraw/v1", widthdrawRoutes);
+app.use("/api/getallwithdrawals/v1", widthdrawRoutes);
+app.use("/api/getWithdrawById/v1", widthdrawRoutes)
 
 // Start server
 async function startServer() {

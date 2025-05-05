@@ -17,7 +17,7 @@ const createwithdraw = async(req, res)=>{
           // return res.status(400).json({msg:"User with this UPIID already exists"})
         //}
         // if new user
-        const newUser = new withdraw({userID,name, upiID, balance, createdBy: user._id});
+        const newUser = new withdraw({userID,name, upiID, balance, createdBy: req.user._id});
         await newUser.save();
         res.status(201).json({msg:"User Created successfully", user:newUser});
 
