@@ -1,6 +1,7 @@
 import express from "express";
 import signup from "../controllers/userController/Signup.js";
 import login from "../controllers/userController/Login.js";
+import stafflogin from "../controllers/userController/StaffLogin.js";
 import verifyEmail from "../controllers/userController/VerifyEmail.js";
 import {
   updateProfile,
@@ -23,6 +24,7 @@ router.post("/signup", signup);
 router.post("/login", login);
 router.post("/logout", logout);
 router.get("/verify-email", verifyEmail);
+router.post("/staff-login", stafflogin);
 
 // router.get("/check-auth", protect, (req, res) => {
 //   res.json({ isAuthenticated: true, user: req.user });

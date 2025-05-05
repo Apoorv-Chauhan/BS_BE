@@ -103,7 +103,7 @@ export const getVendorByPhone = async (req, res) => {
       let Outstanding_Receivable=Vendorrec.Outstanding_Receivable;
           Vendorrec.Outstanding_Payable = Number(todayPaymentDue)+Number(Outstanding_Payable);
           Vendorrec.Outstanding_Receivable = Number(Outstanding_Receivable)+Number(amountGiven);
-          let totalSpend=customerupdate.totalSpend;
+          let totalSpend=Vendorrec.totalSpend;
           Vendorrec.totalSpend = Number(totalSpend)+Number(totalAmount);
       await Vendorrec.save();
     }
@@ -274,10 +274,10 @@ export const getVendorByPhone = async (req, res) => {
           let Outstanding_Receivable=Vendorrec.Outstanding_Receivable;
               Vendorrec.Outstanding_Payable = Number(todayPaymentDue)-Number(Outstanding_Payable);
               Vendorrec.Outstanding_Receivable = Number(Outstanding_Receivable)-Number(amountGiven);
-              let totalSpend=customerupdate.totalSpend;
+              let totalSpend=Vendorrec.totalSpend;
               Vendorrec.totalSpend = Number(totalSpend)-Number(totalAmount);
           await Vendorrec.save();
-        }
+        } 
         // Create the bill document    
         const record = await new purchasesReturn({
           bill_no:billno, 
