@@ -11,18 +11,18 @@ const deleteCategory = async (req, res) => {
     const { category_id } = req.params; // Extract category ID from params
 
     if (!category_id) {
-      return res.status(200).json({ success: false, message: "Category ID is required to delete the category" });
+      return res.status(400).json({ success: false, message: "Category ID is required to delete the category" });
     }
 
     const category = await Category.findById(category_id);
 
     if (!category) {
-      return res.status(200).json({ success: false, message: "Category not found" });
+      return res.status(404).json({ success: false, message: "Category not found" });
     }
 
     // Ensure the category was created by the logged-in user
     if (category.createdBy.toString() !== user._id.toString()) {
-      return res.status(200).json({ success: false, message: "Not Authorized to delete this category" });
+      return res.status(403).json({ success: false, message: "Not Authorized to delete this category" });
     }
 
     await Category.findByIdAndDelete(category_id);

@@ -11,18 +11,18 @@ const deleteBrand = async (req, res) => {
     const { brand_id } = req.params; 
 
     if (!brand_id) {
-      return res.status(200).json({ success: false, message: "Brand ID is required to delete the brand" });
+      return res.status(400).json({ success: false, message: "Brand ID is required to delete the brand" });
     }
 
     const brand = await Brand.findById(brand_id);
 
     if (!brand) {
-      return res.status(200).json({ success: false, message: "Brand not found" });
+      return res.status(404).json({ success: false, message: "Brand not found" });
     }
 
     // Ensure the brand was created by the logged-in user
     if (brand.createdBy.toString() !== user._id.toString()) {
-      return res.status(200).json({ success: false, message: "Not Authorized to delete this brand" });
+      return res.status(403).json({ success: false, message: "Not Authorized to delete this brand" });
     }
 
     await Brand.findByIdAndDelete(brand_id);

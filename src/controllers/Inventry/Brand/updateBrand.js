@@ -12,12 +12,12 @@ const updateBrand = async (req, res) => {
     const { new_brand_name, brand_description } = req.body;
 
     if (!brand_id) {
-      return res.status(200).json({ success: false, message: "Brand ID is required to update the brand" });
+      return res.status(400).json({ success: false, message: "Brand ID is required to update the brand" });
     }
     const brand = await Brand.findById(brand_id);
 
     if (!brand) {
-      return res.status(200).json({ success: false, message: "Brand not found" });
+      return res.status(404).json({ success: false, message: "Brand not found" });
     }
 
 

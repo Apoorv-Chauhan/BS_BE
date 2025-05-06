@@ -294,4 +294,42 @@ export const getVendorByPhone = async (req, res) => {
           vendorid=0;          
           res.status(200).send({success: true,message:record});
       }
+      
+export const updatePurchaseStatus = async (req, res) => {
+  const { status, id } = req.body;
+
+  if (!status || !id) {
+    return res.status(400).json({ 
+      success: false, 
+      message: "Please provide both 'status' and 'id'." 
+    });
+  }
+  
+  try {
+    const updatedVendor = await Purchase.findByIdAndUpdate(
+      id,
+      { status },
+      { new: true, runValidators: true }
+    );
+  
+    if (!updatedVendor) {
+      return res.status(404).json({ 
+        success: false, 
+        message: "Purchase record not found." 
+      });
+    }
+  
+    return res.status(200).json({
+      success: true,
+      message: "Purchase Approved successfully.",
+      data: updatedVendor
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "An error occurred while updating the vendor.",
+      error: error.message
+    });
+  }
+};
 

@@ -27,7 +27,7 @@ const createProduct = async (req, res) => {
 
     // Check required fields (excluding brand_id and category_id)
     if (!pname || !purchase_price || !selling_price || !gst_percent || !stock) {
-      return res.status(200).json({success: false,
+      return res.status(400).json({success: false,
         messaage: "Missing required fields: pname, purchase_price, selling_price, gst_percent, stock",
       });
     }
@@ -38,7 +38,7 @@ const createProduct = async (req, res) => {
       brand = await Brand.findOne({ _id: brand_id, createdBy: user._id });
       if (!brand) {
         return res
-          .status(200)
+          .status(404)
           .json({ success: false,message: "Brand not found or not associated with your user" });
       }
     }
@@ -52,7 +52,7 @@ const createProduct = async (req, res) => {
       });
       if (!category) {
         return res
-          .status(200)
+          .status(404)
           .json({ error: "Category not found or not associated with your user" });
       }
     }

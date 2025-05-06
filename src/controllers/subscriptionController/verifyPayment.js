@@ -8,11 +8,11 @@ export const verifyPayment = async (req, res) => {
 
   try {
     const subscription = await Subscription.findOne({ orderId });
-    if (!subscription) return res.status(200).json({ success: false,message: "Subscription not found." });
+    if (!subscription) return res.status(404).json({ success: false,message: "Subscription not found." });
 
     const isVerified = verifySignature(paymentId, orderId, signature);
     if (!isVerified) {
-      return res.status(200).json({ success: false,message: "Payment verification failed." });
+      return res.status(400).json({ success: false,message: "Payment verification failed." });
     }
     subscription.paymentStatus = "completed";
     await subscription.save();
