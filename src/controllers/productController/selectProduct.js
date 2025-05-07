@@ -8,19 +8,19 @@ export const selectProduct= async (req, res) => {
 
     
     if (!productId) {
-      return res.status(200).json({ success: false, message: "Product ID is required" });
+      return res.status(400).json({ success: false, message: "Product ID is required" });
     }
 
     
     const product = await Product.findOne({ p_id: productId });
     if (!product) {
-      return res.status(200).json({ success: false, message: "Product not found" });
+      return res.status(404).json({ success: false, message: "Product not found" });
     }
 
    
     const user = await User.findOne({ uuid });
     if (!user) {
-      return res.status(200).json({ success: false, message: "User not found" });
+      return res.status(403).json({ success: false, message: "User not found" });
     }
 
   
@@ -29,7 +29,7 @@ export const selectProduct= async (req, res) => {
     } else {
       // Limit selection to 5 products for unsubscribed users
       if (user.selectedProductsCount >= 5) {
-        return res.status(200).json({
+        return res.status(400).json({
           success: false,
           message: "You can only select up to 5 products",
         });

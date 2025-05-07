@@ -4,7 +4,7 @@ export const getPurchaseList = async (req, res) => {
     try {
         const user = req.user;
         if (!user) {
-            return res.status(401).json({ success: false, error: "Unauthorized: User not found" });
+            return res.status(401).json({ success: false, message: "Unauthorized: User not found" });
         }
 
         let company_id = user._id;console.log(company_id);

@@ -1,7 +1,7 @@
 import express from 'express'
 import { getB2bUser } from '../controllers/billingController/B2B/getUser.js'
 import { insetProduct } from '../controllers/billingController/B2B/inserProduct.js'
-import { getVendorByPhone,conformBill,PurchseReturn,getautomaticrecordsPurchase,getautomaticrecordsPurchaseReturns } from "../controllers/billingController/B2B/vendorBilling.js";
+import { getVendorByPhone,conformBill,PurchseReturn,getautomaticrecordsPurchase,getautomaticrecordsPurchaseReturns,updatePurchaseStatus } from "../controllers/billingController/B2B/vendorBilling.js";
 import { getPurchaseList } from "../controllers/billingController/B2B/getPurchaseList.js";
 import protect from "../utils/authMiddleware.js";
 
@@ -15,5 +15,6 @@ B2bRouter.post('/vendor/PurchseReturn',protect, PurchseReturn);
 B2bRouter.get('/vendor/getautomaticrecordsPurchase',protect, getautomaticrecordsPurchase);
 B2bRouter.get('/vendor/getautomaticrecordsPurchaseReturns',protect, getautomaticrecordsPurchaseReturns);
 B2bRouter.post('/getPurchaseList', protect, getPurchaseList);
+B2bRouter.post('/updatePurchaseStatus', protect, updatePurchaseStatus);
 
 export default B2bRouter

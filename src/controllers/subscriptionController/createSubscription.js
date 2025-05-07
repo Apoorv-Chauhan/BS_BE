@@ -8,7 +8,7 @@ export const createSubscription = async (req, res) => {
 
   try {
     const plan = await Plan.findOne({ duration: planDuration });
-    if (!plan) return res.status(200).json({ success: false,message: "Invalid plan selected." });
+    if (!plan) return res.status(400).json({ success: false,message: "Invalid plan selected." });
 
     const order = await razorpay.orders.create({
       amount: plan.amount * 100,

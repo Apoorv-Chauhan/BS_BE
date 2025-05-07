@@ -12,14 +12,14 @@ const updateCategory = async (req, res) => {
     const { new_category_name } = req.body;
 
     if (!category_id) {
-      return res.status(200).json({ success: false, message: "Category ID is required to update the category" });
+      return res.status(400).json({ success: false, message: "Category ID is required to update the category" });
     }
 
     // Find the category by ID and verify ownership
     const category = await Category.findById(category_id);
 
     if (!category) {
-      return res.status(200).json({ success: false, message: "Category not found" });
+      return res.status(404).json({ success: false, message: "Category not found" });
     }  
 
     // Update category name if provided

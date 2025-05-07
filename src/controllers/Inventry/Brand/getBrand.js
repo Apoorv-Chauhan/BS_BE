@@ -11,7 +11,7 @@ const getBrand = async (req, res) => {
     const brands = await Brand.find({ createdBy: user._id });
 
     if (brands.length === 0) {
-      return res.status(200).json({ success: false, message: "No brands found for this user" });
+      return res.status(404).json({ success: false, message: "No brands found for this user" });
     }
 
     res.status(200).json({

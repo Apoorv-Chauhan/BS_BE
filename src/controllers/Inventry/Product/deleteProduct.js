@@ -13,7 +13,7 @@ export const deleteProduct = async (req, res) => {
       createdBy: user._id,
     });
 
-    if (!deletedProduct) return res.status(200).json({ success: false, message: "Product not found or not authorized to delete" });
+    if (!deletedProduct) return res.status(401).json({ success: false, message: "Product not found or not authorized to delete" });
 
     res.status(200).json({ success: true, message: "Product deleted successfully" });
   } catch (error) {
