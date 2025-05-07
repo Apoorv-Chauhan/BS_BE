@@ -39,7 +39,8 @@ const userSchema = new mongoose.Schema(
     },
     selectedProductsCount: { type: Number, default: 0 }, 
     refreshToken: { type: String},
-
+    authEmail:{type: String, default: null},
+    authPassword:{type: String, default: null},
   },
   { timestamps: true }
 );

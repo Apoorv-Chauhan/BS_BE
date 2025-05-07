@@ -16,6 +16,7 @@ import { uploadProfileImage } from "../controllers/userController/ProfileImageUp
 import upload from "../config/multerConfig.js";
 import protect from "../utils/authMiddleware.js";
 import { refreshAccessToken } from "../controllers/userController/refereshAccessToken.js";
+import EmailConfig from "../controllers/userController/EmailConfig.js";
 
 const router = express.Router();
 
@@ -25,6 +26,7 @@ router.post("/login", login);
 router.post("/logout", logout);
 router.get("/verify-email", verifyEmail);
 router.post("/staff-login", stafflogin);
+router.post("/EmailConfig",protect, EmailConfig);
 
 // router.get("/check-auth", protect, (req, res) => {
 //   res.json({ isAuthenticated: true, user: req.user });

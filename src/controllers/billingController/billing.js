@@ -12,47 +12,44 @@ import mongoose from 'mongoose';
 
 let customerid=0;
 let company_id =0;let user_id=0;let customerdatavalue='';let userinfo='';let customer_phone='';let company_logo='';let company_name='';let company_address='';let company_gst='';let Outstanding_Payable='';let Outstanding_Receivable='';
-export const getCustomerByPhone = async (req, res) => {
-  // try {
-  //   // const emp = req.emp;
-  //   // console.log(emp);
-  //   // return res.status(404).json({ success: emp});
-  //   // const user1 = req.user;
-  //   // user_id=user1._id;
-  //   // const { phoneNumber } = req.params; 
-  //   //   const customercheck = await Customer.findOne({ phoneNumber:phoneNumber,createdBy: user1._id });
-  //   // if (!customercheck) {
-  //   //   return res.status(404).json({ success: false,message: "Customer not found",user_id:user1._id,phoneNumber:phoneNumber });
-  //   // }else{
-  //   //   customerid=customercheck._id;
-  //   //   customer_phone=customercheck.customer_phone;
-  //   //   const user = await User.findById(user_id);
-  //   //  customerdatavalue=customercheck;
-  //   //  userinfo=user;
+export const getCustomerByPhone = async (req, res) => {  
+  try { 
+    const user1 = req.user;console.log(user1);
+    user_id=user1._id;
+    const { phoneNumber } = req.params; 
+      const customercheck = await Customer.findOne({ phoneNumber:phoneNumber,createdBy: user1._id });
+    if (!customercheck) {
+      return res.status(404).json({ success: false,message: "Customer not found",user_id:user1._id,phoneNumber:phoneNumber });
+    }else{
+      customerid=customercheck._id;
+      customer_phone=customercheck.customer_phone;
+      const user = await User.findById(user_id);
+     customerdatavalue=customercheck;
+     userinfo=user;
 
-  //   //   if (!user) {
-  //   //     return res.status(404).json({success: false, error: "User not found" });
-  //   //   }
-  //   //    company_name = user.companyName || "Unknown Company";
-  //   //    company_address = user.address || "N/A";
-  //   //    company_gst = user.GST || "N/A";
-  //   //    company_logo = user.companyLogo || null;
-  //   //    company_id = user._id;
+      if (!user) {
+        return res.status(404).json({success: false, error: "User not found" });
+      }
+       company_name = user.companyName || "Unknown Company";
+       company_address = user.address || "N/A";
+       company_gst = user.GST || "N/A";
+       company_logo = user.companyLogo || null;
+       company_id = user._id;
       
-  //   //   const findDueAmount = await Bill.findOne({ 
-  //   //     $and:[{ customer_id: customerid },{ company_id: company_id }]
-  //   //   })
-  //   //   .sort({ created_at: -1 })
-  //   //   .limit(1);
-  //   //   res.status(200).json({ success: true,message: "Customer found", customer:customercheck,DueAmount:findDueAmount,company_id:company_id});
-  //   // }    
+      const findDueAmount = await Bill.findOne({ 
+        $and:[{ customer_id: customerid },{ company_id: company_id }]
+      })
+      .sort({ created_at: -1 })
+      .limit(1);
+      res.status(200).json({ success: true,message: "Customer found", customer:customercheck,DueAmount:findDueAmount,company_id:company_id});
+    }    
 
-  // } catch (error) {
-  //   // console.error("Error fetching customer by phone:", error);
-  //   // res
-  //   //   .status(500)
-  //   //   .json({ error: "Internal Server Error", details: error.message });
-  // }
+  } catch (error) {
+    console.error("Error fetching customer by phone:", error);
+    res
+      .status(500)
+      .json({ error: "Internal Server Error", details: error.message });
+  }
 };
 
 
