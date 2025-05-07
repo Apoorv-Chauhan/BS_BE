@@ -9,13 +9,13 @@ export const deleteEmployee = async (req, res) => {
     const { id } = req.body;
 
     if (!id) {
-      return res.status(200).json({ success: false,message: "Employee ID is required" });
+      return res.status(400).json({ success: false,message: "Employee ID is required" });
     }
 
     const deleted = await Employee.findByIdAndDelete(id);
 
     if (!deleted) {
-      return res.status(200).json({ success: false,message: "Employee not found" });
+      return res.status(404).json({ success: false,message: "Employee not found" });
     }
 
     res.status(200).json({ success: true,message: "Employee deleted successfully" });

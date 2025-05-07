@@ -27,7 +27,7 @@ const getUnitById = async (req, res) => {
   try {
     const unit = await Unit.findById(req.params.id);
     if (!unit) {
-      return res.status(200).json({ success: false,message: "Unit not found" });
+      return res.status(404).json({ success: false,message: "Unit not found" });
     }
     res.status(200).json({success: false,message:unit});
   } catch (error) {

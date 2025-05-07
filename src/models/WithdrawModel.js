@@ -2,9 +2,9 @@ import mongoose from "mongoose";
 const { Schema } = mongoose;
 
 const withdrawSchema =new mongoose.Schema({
-    userID: { type: Number, unique: true, required: true},
     name:{type:String, required:true},
     upiID:{type:String, required:true, unique:true},
+    userID: { type: Number, unique: true, required: true},
     balance:{type:Number, default:1000},
     createdBy: {
                type: mongoose.Schema.Types.ObjectId,
@@ -13,5 +13,5 @@ const withdrawSchema =new mongoose.Schema({
              },
     }, {timestamps: true});
 
-const withdraw =mongoose.model("withdraw", withdrawSchema);
+const withdraw = mongoose.model("withdraw", withdrawSchema);
 export default withdraw;

@@ -101,7 +101,7 @@ const forgotPassword = async (req, res) => {
   } catch (error) {
     console.error("Error in forgotPassword:", error);
     if (error.response) {
-      res.status(200).json({ success: false,message: "Failed to send reset email." });
+      res.status(404).json({ success: false,message: "Failed to send reset email." });
     } else {
       res.status(500).json({ error: "Internal Server Error" });
     }
@@ -129,7 +129,7 @@ const resetPassword = async (req, res) => {
     });
 
     if (!user) {
-      return res.status(200).json({ success: false,message: "Invalid or expired token." });
+      return res.status(401).json({ success: false,message: "Invalid or expired token." });
     }
 
     // Check if the token has already been used
@@ -157,13 +157,13 @@ const resetPassword = async (req, res) => {
       error.name === "JsonWebTokenError" ||
       error.name === "TokenExpiredError"
     ) {
-      return res.status(200).json({ success: false,message: "Invalid or expired token." });
+      return res.status(401).json({ success: false,message: "Invalid or expired token." });
     }
 
     // Log the error for debugging
     console.error("Error resetting password:", error);
 
-    return res.status(200).json({success: false,
+    return res.status(500).json({success: false,
       message: "An error occurred while resetting the password.",
     });
   }

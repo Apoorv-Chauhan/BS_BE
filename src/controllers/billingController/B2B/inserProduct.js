@@ -7,13 +7,13 @@ export const insetProduct = async (req, res) => {
         const { pname, quantity } = req.body;
         const userId = req.params.id
 
-        if (!pname) return res.status(200).json({ success: false,message: "Product name is required" })
+        if (!pname) return res.status(400).json({ success: false,message: "Product name is required" })
 
         // find product 
         const product = await Product.findOne({ pname })
-        if (!product) return res.status(200).json({success: false, message: "Product not found" })
+        if (!product) return res.status(404).json({success: false, message: "Product not found" })
 
-        if (product.stock == 0) return res.status(200).json({ success: false,message: "Product out of quantity" })
+        if (product.stock == 0) return res.status(409).json({ success: false,message: "Product out of quantity" })
 
         let stock = quantity == undefined ? product.stock - 1 : product.stock - quantity
 

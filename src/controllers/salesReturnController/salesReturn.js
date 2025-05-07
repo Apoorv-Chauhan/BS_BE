@@ -83,7 +83,7 @@ export const searchSalesReturn = async (req, res) => {
     }).populate("product.id", "pname product_code"); // Populate product details
 
     if (!salesReturns || salesReturns.length === 0) {
-      return res.status(404).json({ message: "No sales returns found!" });
+      return res.status(200).json({ message: "No sales returns found!" });
     }
 
     const optimizedData = salesReturns.map((salesReturn) => {

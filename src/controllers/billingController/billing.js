@@ -309,7 +309,7 @@ export const downloadInvoice = async (req, res) => {
     const bill = await Bill.findById(billId);
 
     if (!bill) {
-      return res.status(200).json({ success: false,message: "Invoice not found" });
+      return res.status(404).json({ success: false,message: "Invoice not found" });
     }
       const pdfBuffer = await generateInvoicePDF(bill);
 
