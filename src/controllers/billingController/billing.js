@@ -151,35 +151,7 @@ export const conformBill = async (req, res) => {
     }).save();    
     customerid=0;
     billdata=record;
-    const transporter = nodemailer.createTransport({
-      service: 'gmail', 
-      auth: {
-        user: 'janethmario07@gmail.com',
-        pass: 'ukrlsxlprqwonqpw', 
-      },
-    });
-  
-      const mailOptions = {
-        from: 'janethmario07@gmail.com', 
-        to: customerdatavalue.email, 
-        subject: 'Here is your generated PDF1',
-        text: 'Please find attached the generated PDF.',
-        attachments: [
-          {
-            filename: 'Techjose Invoice.pdf', 
-            content: pdf, 
-            encoding: 'base64',
-          },
-        ],
-      };
-      try {
-        const info = await transporter.sendMail(mailOptions);
-        console.log('Email sent:', info.response);
-      } catch (error) {
-        console.error('Error sending email:', error);
-        console.error('Error details:', error.stack);
-      }
-
+    await downloadInvoice(customerdatavalue.email, pdf);
     res.status(200).send({success: false,message:record});
 }
 
@@ -303,22 +275,34 @@ export  const getsalesreturns = async (req, res) => {
         }
     };
 
-export const downloadInvoice = async (req, res) => {
-  try {
-    const { billId } = req.params;
-    const bill = await Bill.findById(billId);
-
-    if (!bill) {
-      return res.status(404).json({ success: false,message: "Invoice not found" });
-    }
-      const pdfBuffer = await generateInvoicePDF(bill);
-
-    res.status(200).send({success: false,message:pdfBuffer});
-  } catch (error) {
-    console.error("Error downloading invoice:", error);
-    res.status(500).json({
-      error: "Internal Server Error",
-      details: error.message,
-    });
-  }
-};
+    export const downloadInvoice = async (toemail, pdf) => {
+      console.log(pdf);
+      const transporter = nodemailer.createTransport({
+      service: 'gmail', 
+      auth: {
+        user: 'janethmario07@gmail.com',
+        pass: 'ukrlsxlprqwonqpw', 
+      },
+    });
+  
+      const mailOptions = {
+        from: 'janethmario07@gmail.com', 
+        to: toemail, 
+        subject: 'Here is your generated PDF1',
+        text: 'Please find attached the generated PDF.',
+        attachments: [
+          {
+            filename: 'Techjose Invoice.pdf', 
+            content: pdf, 
+            encoding: 'base64',
+          },
+        ],
+      };
+      try {
+        const info = await transporter.sendMail(mailOptions);
+        console.log('Email sent:', info.response);
+      } catch (error) {
+        console.error('Error sending email:', error);
+        console.error('Error details:', error.stack);
+      }
+    };
