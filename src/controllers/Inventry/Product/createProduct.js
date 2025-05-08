@@ -22,7 +22,6 @@ const createProduct = async (req, res) => {
       stock,
       category_id,
       units_id,
-      unit_price,
     } = req.body;
 
     // Check required fields (excluding brand_id and category_id)
@@ -115,7 +114,6 @@ const createProduct = async (req, res) => {
             short_name: unit.short_name, 
           }
         : null,
-      unit_price,
       createdBy: user._id,
     });
 

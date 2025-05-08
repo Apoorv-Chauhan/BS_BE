@@ -22,7 +22,6 @@ const ProductSchema = new mongoose.Schema({
     id: { type: mongoose.Schema.Types.ObjectId, ref: "Unit", required: true },
     short_name: { type: String, required: true },
   },
-  unit_price: { type: Number },
   createdBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
