@@ -2,11 +2,18 @@ import mongoose from "mongoose";
 import { Product } from "../../models/Product.js";
 import { SalesReturn } from "../../models/SalesReturn.js";
 
-
 //create salesreturn
 export const createSalesReturn = async (req, res) => {
   try {
-    const { billno, bill_date, customer_name, product_name, product_code, quantity, reason } = req.body;
+    const {
+      billno,
+      bill_date,
+      customer_name,
+      product_name,
+      product_code,
+      quantity,
+      reason,
+    } = req.body;
 
     const normalizedProductName = product_name.trim().replace(/\s+/g, " "); // Normalize spaces in product name
     const normalizedProductCode = product_code.trim();
@@ -18,7 +25,8 @@ export const createSalesReturn = async (req, res) => {
 
     if (!product) {
       return res.status(404).json({
-        message: "Product not found! Ensure both the product code and product name are correct.",
+        message:
+          "Product not found! Ensure both the product code and product name are correct.",
       });
     }
 
@@ -56,18 +64,16 @@ export const createSalesReturn = async (req, res) => {
   }
 };
 
-
-
 //Search function
 export const searchSalesReturn = async (req, res) => {
   try {
     const { query } = req.params;
 
-    const normalizedQuery = query.trim().replace(/\s+/g, ' ');
+    const normalizedQuery = query.trim().replace(/\s+/g, " ");
     const product = await Product.findOne({
       $or: [
-        { "product_code": { $regex: new RegExp(`^${normalizedQuery}$`, "i") } }, 
-        { "pname": { $regex: new RegExp(`^${normalizedQuery}$`, "i") } }, 
+        { product_code: { $regex: new RegExp(`^${normalizedQuery}$`, "i") } },
+        { pname: { $regex: new RegExp(`^${normalizedQuery}$`, "i") } },
       ],
     });
 
@@ -77,8 +83,8 @@ export const searchSalesReturn = async (req, res) => {
 
     const salesReturns = await SalesReturn.find({
       $or: [
-        { "product.name": { $regex: normalizedQuery, $options: "i" } }, 
-        { "product.code": { $regex: normalizedQuery, $options: "i" } }, 
+        { "product.name": { $regex: normalizedQuery, $options: "i" } },
+        { "product.code": { $regex: normalizedQuery, $options: "i" } },
       ],
     }).populate("product.id", "pname product_code"); // Populate product details
 
@@ -87,13 +93,14 @@ export const searchSalesReturn = async (req, res) => {
     }
 
     const optimizedData = salesReturns.map((salesReturn) => {
-      const { billno, bill_date, customer_name, quantity, reason, product } = salesReturn.toObject();
+      const { billno, bill_date, customer_name, quantity, reason, product } =
+        salesReturn.toObject();
       return {
         billno,
         bill_date,
         customer_name,
         product_name: product.id.pname, // Product name from populated data
-        product_code: product.id.product_code, 
+        product_code: product.id.product_code,
         quantity,
         reason,
       };
@@ -109,29 +116,34 @@ export const searchSalesReturn = async (req, res) => {
   }
 };
 
-
-
 //getproduct
 export const getSalesReturnByProductId = async (req, res) => {
   try {
-    const { productId } = req.params; 
+    const { productId } = req.params;
 
     if (!mongoose.Types.ObjectId.isValid(productId)) {
-      return res.status(200).json({ success: false,message: "Invalid Product ID format!" });
+      return res
+        .status(200)
+        .json({ success: false, message: "Invalid Product ID format!" });
     }
 
-    const salesReturns = await SalesReturn.find({ "product.id": productId }).populate(
-      "product.id",
-      "pname product_code" 
-    );
+    const salesReturns = await SalesReturn.find({
+      "product.id": productId,
+    }).populate("product.id", "pname product_code");
 
     if (!salesReturns || salesReturns.length === 0) {
-      return res.status(200).json({ success: false,message: "No sales returns found for the given product!" });
+      return res
+        .status(200)
+        .json({
+          success: false,
+          message: "No sales returns found for the given product!",
+        });
     }
 
     // Transform the response to include only the required fields
     const optimizedData = salesReturns.map((salesReturn) => {
-      const { billno, bill_date, customer_name, quantity, reason, product } = salesReturn.toObject();
+      const { billno, bill_date, customer_name, quantity, reason, product } =
+        salesReturn.toObject();
       return {
         billno,
         bill_date,
@@ -154,24 +166,24 @@ export const getSalesReturnByProductId = async (req, res) => {
   }
 };
 
-
-
 //getall product
 export const getAllSalesReturns = async (req, res) => {
   try {
-    
     const salesReturns = await SalesReturn.find().populate(
       "product.id",
       "pname product_code" // Only include pname and product_code
     );
 
     if (!salesReturns || salesReturns.length === 0) {
-      return res.status(200).json({ success: false,message: "No sales returns found!" });
+      return res
+        .status(200)
+        .json({ success: false, message: "No sales returns found!" });
     }
 
     // Transform the response to include only the required fields
     const optimizedData = salesReturns.map((salesReturn) => {
-      const { billno, bill_date, customer_name, quantity, reason, product } = salesReturn.toObject();
+      const { billno, bill_date, customer_name, quantity, reason, product } =
+        salesReturn.toObject();
       return {
         billno,
         bill_date,
@@ -193,4 +205,3 @@ export const getAllSalesReturns = async (req, res) => {
     res.status(500).json({ message: "An error occurred!", error });
   }
 };
-
