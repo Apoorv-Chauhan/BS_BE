@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 const customerSchema = new mongoose.Schema(
   {
+    //customerId: {type: mongoose.Schema.Types.ObjectId, required: true},
     name: { type: String, required: true, trim: true },
     phoneNumber: { type: String, required: true, unique: true, trim: true },
     email: { type: String, trim: true, lowercase: true },
