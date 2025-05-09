@@ -1,6 +1,5 @@
 import Customer from '../../models/Customer.js';
 
-// Get all customers
 const getCustomers = async (req, res) => {
     try {
         const user = req.user;

@@ -1,37 +1,32 @@
 import mongoose from 'mongoose';
 
 const customerDueHistorySchema = new mongoose.Schema({
+  billNo: {
+    type:mongoose.Schema.Types.ObjectId,
+    ref: 'bills'
+  },
   customerId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'Customer', 
-    required: true
-  },
-  totalDue: {
-    type: Number,
-    required: true
+    ref: 'Customer',
   },
   paidDue: {
     type: Number,
-    required: true
-  },
-  pendingDue: {
-    type: Number,
-    required: true
-  },
-  paymentMethod: {
-    type: String,
-    enum: ['cash', 'credit_card', 'bank_transfer', 'mobile_payment'],
     required: true
   },
   lastPaymentDate: {
     type: Date,
     default: Date.now
   },
-  status: {
+  paymentMethod: {
     type: String,
-    enum: ['paid', 'unpaid', 'partial'],
-    default: 'unpaid'
-  }
+    enum: ['cash', 'online'],
+    required: true
+  },
+  pendingDue: {
+    type: Number,
+    required: true
+  },
+  
 }, {
   timestamps: true 
 });

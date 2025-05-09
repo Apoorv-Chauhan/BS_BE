@@ -20,4 +20,5 @@ router.post("/getsaleslist",protect,getsaleslist);
 router.post('/customerDuePayment',protect, customerDuePayment);
 
 
+
 export default router;
