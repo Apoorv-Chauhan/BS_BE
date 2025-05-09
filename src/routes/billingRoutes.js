@@ -10,6 +10,7 @@ router.post("/create-bill", protect, conformBill);
 router.post("/SalesReturn", protect, SalesReturnbill);
 router.post("/getsalesreturns", protect, getsalesreturns);
 
+
 // router.get('/download-invoice/:billId', downloadInvoice);
 router.get('/generateinvoicepdf/:billid',protect, downloadInvoice);
 
