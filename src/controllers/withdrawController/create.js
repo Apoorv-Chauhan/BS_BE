@@ -1,25 +1,31 @@
 import Withdraw from "../../models/WithdrawModel.js";
-const createwithdraw = async(req, res)=>{
-    try{
-     const user = req.user;
-             //Data from
-      const {name, upiID, wallet} = req.body;
 
-        if (!user) {
+const createwithdraw = async(req, res)=>{
+   
+  
+  try{
+     const user = req.user;
+       //Data from
+       const { name,upiID,wallet } = req.body;
+
+       if (!user) {
             return res.status(401).json({ success: false, error: "Unauthorized: User not found" });
         }
 
         //Upiid Validation
         const upiRegex = /^[\w.-]+@[\w]+$/;
         if (!upiRegex.test(upiID)) {
-          return res.status(400).json({ msg: "Invalid UPI ID format" });
+          return res.status(400).json({ msg: "Invalid UPIID format" });
         }
        
-               // if new user
+        if(!upiID) {
+          return res.status(400).json({msg:"Upid required"})
+        }
+        // if new user
         const newWithdrawal = new Withdraw({ 
-          name:user.name,
-          upiID:user.upiID,
-          wallet:user.wallet,
+          name:name,
+          upid:upiID,
+          wallet,
           userID:req.user._id,
           createdBy:req.user._id 
           });
@@ -28,7 +34,7 @@ const createwithdraw = async(req, res)=>{
 
         
     }catch(err){
-        console.error("Error creating user:" ,err);
+        console.error("Error creating user:" ,err.message);
         res.status(500).json({msg:"Server error", error:err.message})
     }
 };

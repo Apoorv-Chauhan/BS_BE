@@ -21,7 +21,8 @@ import vendorRoute from "./src/routes/VendorRoutes.js";
 import B2bRouter from "./src/routes/B2BRouter.js";
 import salesRoutes from "./src/routes/salesRoutes.js";
 import employeeRoutes from "./src/routes/employeeRoutes.js";
-import widthdrawRoutes from "./src/routes/withdrawalRoutes.js"
+import withdrawRoutes from "./src/routes/withdrawalRoutes.js"
+
 
 const port = process.env.PORT || 5000;
 
@@ -61,9 +62,10 @@ app.use("/api/vendor/v1", vendorRoute);
 app.use("/api/B2B/v1", B2bRouter);
 app.use("/api/sales/v1", salesRoutes);
 app.use("/api/employees/v1", employeeRoutes);
-app.use("/api/createwithdraw/v1", widthdrawRoutes);
-app.use("/api/getallwithdrawals/v1", widthdrawRoutes);
-app.use("/api/getWithdrawById/v1", widthdrawRoutes)
+app.use("/api/createwithdraw/v1", withdrawRoutes);
+app.use("/api/getAllWithdrawals/v1", withdrawRoutes);
+app.use("/api/getWithdrawById/v1", withdrawRoutes);
+app.use("api/updateWithdrawal/v1", withdrawRoutes);
 
 // Start server
 async function startServer() {
