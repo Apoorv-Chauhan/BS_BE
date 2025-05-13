@@ -96,7 +96,11 @@ const signup = async (req, res) => {
 
     if (referralCodeToUse) {
       referrer = await validateReferralCode(referralCodeToUse);
+      referrer.walletBalance +=50;
+      await referrer.save();
+      newUser.referrerBy =referrer._id;
     }
+
 
     const newUser = new User({
       username,

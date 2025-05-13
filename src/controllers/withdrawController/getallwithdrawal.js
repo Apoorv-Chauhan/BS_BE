@@ -1,6 +1,6 @@
 import withdraw from "../../models/WithdrawModel.js";
 
-const getallwithdrawals = async (req, res)=>{
+const getAllWithdrawals = async (req, res)=>{
         //const userID = req.user?.userID;
 
   try {
@@ -16,4 +16,4 @@ const getallwithdrawals = async (req, res)=>{
   }
 };
 
-export default getallwithdrawals;
+export default getAllWithdrawals;
