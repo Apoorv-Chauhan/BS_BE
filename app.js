@@ -65,7 +65,7 @@ app.use("/api/employees/v1", employeeRoutes);
 app.use("/api/createwithdraw/v1", withdrawRoutes);
 app.use("/api/getAllWithdrawals/v1", withdrawRoutes);
 app.use("/api/getWithdrawById/v1", withdrawRoutes);
-app.use("api/updateWithdrawal/v1", withdrawRoutes);
+app.use("/api/updateWithdrawal/v1", withdrawRoutes);
 
 // Start server
 async function startServer() {

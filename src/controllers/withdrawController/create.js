@@ -1,4 +1,4 @@
-import Withdraw from "../../models/WithdrawModel.js";
+import withdrawal from "../../models/WithdrawModel.js";
 
 const createwithdraw = async(req, res)=>{
    
@@ -22,7 +22,7 @@ const createwithdraw = async(req, res)=>{
           return res.status(400).json({msg:"Upid required"})
         }
         // if new user
-        const newWithdrawal = new Withdraw({ 
+        const newWithdrawal = new withdrawal({ 
           name:name,
           upid:upiID,
           wallet,

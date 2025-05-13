@@ -2,17 +2,19 @@ import mongoose from "mongoose";
 const { Schema } = mongoose;
 
 const withdrawSchema =new mongoose.Schema({
-    
-    name: { type: String, required: true },
-    upid: { type: String, required: true },
-    userID: {
+      userID: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true
     },
-    wallet:{ type:Number, default:0},
+
+    name: { type: String, required: true },
+    upid: { type: String, required: true },
     role:{type:String, enum:["User","superadmin","admin"],default:"User"},
-    status:{ type:String, enum:["pending", "approved", "Rejected", "Fullfill"], default:"pending"},
+    wallet: {type:Number, default:1000},
+    beforewallet :{type:Number},
+    afterwallet:{type:Number},
+    status:{ type:String, enum:["pending", "approved", "Rejected", "fulfill"], default:"pending"},
     createdBy: {
                type: mongoose.Schema.Types.ObjectId,
                ref: "User",
@@ -20,7 +22,7 @@ const withdrawSchema =new mongoose.Schema({
              },
     }, {timestamps: true});
 
-const Withdraw = mongoose.model("withdraw", withdrawSchema);
+const withdrawal = mongoose.model("withdraw", withdrawSchema);
 
 
-export default Withdraw
+export default withdrawal;
