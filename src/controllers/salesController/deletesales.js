@@ -1,29 +1,45 @@
 
 import Bill from "../../models/Bill.js";
- const deleteSales = async (req, res) => {
-  console.log("In deleteSales");
-  const user=req.user;
-  if (!user) {
-    return res.status(401).json({ success: false, error: "Unauthorized: User not found" });
-}
+import {Product} from "../../models/Product.js";
+const deleteSales= async (req, res) => {
+  const id  = req.params.id;
+  console.log(typeof(id) );
+
   try {
-    const { id } = req.params;
     
-    if (!id) {
-      return res.status(200).json({ success: false,message: "Bill ID is required" });
+    const bill = await Bill.findById(id );
+    if (!bill) {
+      return res.status(404).json({ message: 'Bill not found' });
     }
 
-    const deleted = await Bill.findByIdAndDelete(id);
+    const {p_name, qty } = bill;
     
 
-    if (!deleted) {
-      return res.status(200).json({ success: false,message: "bill not found" });
+    
+    const product = await Product.findOneAndUpdate(
+      {p_name },
+      { $inc: { qty:+ qty } },
+      { new: true }
+    );
+    console.log(p_name);
+    console.log(qty);
+
+    if (!product) {
+      return res.status(404).json({ message: 'Product not found in inventory' });
     }
 
-    res.status(200).json({ success: true,message: "bill deleted successfully" });
-  } catch (err) {
-    console.error("Delete  bill Error:", err);
-    res.status(500).json({ error: "Server error" });
+   
+    await Bill.findByIdAndDelete(id );
+
+    res.json({
+      message: 'Bill deleted and product qty restored',
+      restoredProduct: product
+    });
+
+  } catch (error) {
+    res.status(500).json({ message: 'Server Error', error });
   }
 };
+
 export default deleteSales;
+
