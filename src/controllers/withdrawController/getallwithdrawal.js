@@ -1,10 +1,10 @@
-import withdraw from "../../models/WithdrawModel.js";
+import withdrawal from "../../models/WithdrawModel.js";
 
 const getAllWithdrawals = async (req, res)=>{
         //const userID = req.user?.userID;
 
   try {
-    const withdrawals = await withdraw.find({ createdBy: req.user._id })
+    const withdrawals = await withdrawal.find({ createdBy: req.user._id })
       .populate("createdBy", "userID name")
       
 
