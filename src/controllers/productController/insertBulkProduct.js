@@ -1,9 +1,10 @@
 import { Product } from "../../models/Product.js";
 import User from "../../models/User.js";
+import QuantityManagement from "../../models/Quantity.js";
 
 export const insertBulkProduct = async (req, res) => {
   try {
-    const { bulkProducts } = req.body;
+    const { bulkProducts,refname } = req.body;
     const user = req.user;
 
     if (!user) {
@@ -49,6 +50,8 @@ export const insertBulkProduct = async (req, res) => {
     const errors = [];
 
     // ✅ Loop through bulk products and validate
+    let pqty=0;
+    let pitem=bulkProducts.length;
     for (let i = 0; i < bulkProducts.length; i++) {
       const product = bulkProducts[i];
 
@@ -63,17 +66,15 @@ export const insertBulkProduct = async (req, res) => {
       // Check if the product already exists
       if (existingpnames.includes(product.pname)) {
         try {
-          // Find the existing product by pname
           const existingProduct = await Product.findOne({ pname: product.pname });
 
           if (existingProduct) {
-            // If the product exists, update the quantity
             const updatedProduct = await Product.findOneAndUpdate(
-              { _id: existingProduct._id }, // Match by _id to ensure the correct product is updated
-              { $inc: { stock: product.stock } }, // Increment the quantity by the value in product.quantity
-              { new: true } // Return the updated document
+              { _id: existingProduct._id },
+              { $inc: { stock: product.stock } },
+              { new: true }
             );
-
+            pqty=pqty+product.stock;
             console.log(`✅ Product updated: ${updatedProduct.pname} with new quantity: ${updatedProduct.stock}`);
             validProducts.push(updatedProduct); // Add the updated product to validProducts
           }
@@ -82,25 +83,37 @@ export const insertBulkProduct = async (req, res) => {
           errors.push({ index: i, pname: product.pname, error: err.message });
           invalidProducts.push(product);
         }
-        continue; // Skip further logic for the existing product
+        continue;
       }
 
-      // ✅ Insert new products that don't exist
       try {
-        // Ensure that the product doesn't already have an _id, which could conflict with the database
         const productToInsert = { ...product };
-        delete productToInsert._id; // Prevent any conflict with _id
+        delete productToInsert._id;
 
-        const newProduct = await Product.create(productToInsert); // Direct insert for new products
+        const newProduct = await Product.create(productToInsert); 
+         
+        const Quantitytb = new QuantityManagement({
+          name:refname,
+          items: JSON.stringify(productToInsert), 
+          totalqty: pitem, 
+          totalitem: 1, 
+          type: 'bulk',
+          createdBy: user._id,
+        });
+    
+        await Quantitytb.save();
 
         console.log(`✅ New product inserted: ${product.pname}`);
-        validProducts.push(newProduct); // Add the new product if it was inserted
+        validProducts.push(newProduct);
       } catch (err) {
         console.error('❌ Error inserting product:', product.pname, err.message);
         errors.push({ index: i, pname: product.pname, error: err.message });
         invalidProducts.push(product);
       }
     }
+
+       
+    
 
     // ✅ Return a response
     if (validProducts.length > 0) {
