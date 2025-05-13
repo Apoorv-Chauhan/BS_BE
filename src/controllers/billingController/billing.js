@@ -132,7 +132,9 @@ export const conformBill = async (req, res) => {
         let totalSpend=customerupdate.totalSpend;
         customerupdate.totalSpend = Number(totalSpend)+Number(totalAmount);
           await customerupdate.save();
-
+          if (!Array.isArray(items)) {
+            return res.status(400).json({ success: false, error: "Invalid items format" });
+          }
   // Create the bill document    
   const record = await new Bill({
     bill_no:uuidv4(), 
@@ -158,19 +160,25 @@ export const conformBill = async (req, res) => {
         pass: 'ukrlsxlprqwonqpw', 
       },
     });
-  
+  console.log(pdf);
       const mailOptions = {
         from: 'janethmario07@gmail.com', 
         to: customerdatavalue.email, 
         subject: 'Here is your generated PDF1',
         text: 'Please find attached the generated PDF.',
-        attachments: [
-          {
-            filename: 'Techjose Invoice.pdf', 
-            content: pdf, 
+        // attachments: [
+        //   {
+        //     filename: 'Techjose Invoice.pdf', 
+        //     content: pdf, 
+        //     encoding: 'base64',
+        //   },
+          attachments: [{
+            filename: 'Techjose Invoice.pdf',
+            content: pdf, // base64 string
             encoding: 'base64',
-          },
-        ],
+            contentType: 'application/pdf'
+          }]
+        //],
       };
       try {
         const info = await transporter.sendMail(mailOptions);

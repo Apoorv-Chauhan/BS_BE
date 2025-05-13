@@ -17,7 +17,7 @@ const BillSchema = new Schema(
         qty: { type: Number },
         unitPrice: { type: Number },
         net: { type: Number },
-        gst: { type: String },
+        gst: { type: Number },
         discountAmount: { type: Number },
         total: { type: Number },
         profit: { type: Number },

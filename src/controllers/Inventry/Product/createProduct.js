@@ -1,4 +1,6 @@
 import { Product, Category, Brand, Unit } from "../../../models/Product.js";
+import QuantityManagement from "../../../models/Quantity.js";
+
 import cloudinary from "../../../config/cloudinaryConfig.js";
 
 const createProduct = async (req, res) => { 
@@ -22,6 +24,7 @@ const createProduct = async (req, res) => {
       stock,
       category_id,
       units_id,
+      unit_price,
     } = req.body;
 
     // Check required fields (excluding brand_id and category_id)
@@ -114,10 +117,21 @@ const createProduct = async (req, res) => {
             short_name: unit.short_name, 
           }
         : null,
+      unit_price,
       createdBy: user._id,
     });
 
     await product.save();
+    const Quantitytb = new QuantityManagement({
+      name:pname,
+      items: product_code, // Save the Cloudinary image URL
+      totalqty: stock, // Save the Cloudinary image URL
+      totalitem: 1, // Save the Cloudinary image URL
+      type: 'single',
+      createdBy: user._id,
+    });
+
+    await Quantitytb.save();
 
     res.status(201).json({
       success: true,
