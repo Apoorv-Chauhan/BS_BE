@@ -1,13 +1,13 @@
 import withdrawal from "../../models/WithdrawModel.js";
+import User from "../../models/User.js";
 
 const createwithdraw = async(req, res)=>{
    
-  
-  try{
+     try{
      const user = req.user;
        //Data from
-       const { name,upiID,wallet } = req.body;
-
+       const { name, upiID, amount } = req.body;
+         
        if (!user) {
             return res.status(401).json({ success: false, error: "Unauthorized: User not found" });
         }
@@ -25,7 +25,7 @@ const createwithdraw = async(req, res)=>{
         const newWithdrawal = new withdrawal({ 
           name:name,
           upid:upiID,
-          wallet,
+          amount:amount,
           userID:req.user._id,
           createdBy:req.user._id 
           });
