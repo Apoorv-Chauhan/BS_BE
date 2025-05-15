@@ -12,6 +12,7 @@ const withdrawSchema =new mongoose.Schema({
     upid: { type: String, required: true },
     role:{type:String, enum:["User","superadmin","admin"],default:"User"},
     amount: {type: Number, required:true},
+    BalanceAmount:{type:Number, require:true},
     status:{ type:String, enum:["pending", "approved", "Rejected", "fulfill"], default:"pending"},
     createdBy: {
                type: mongoose.Schema.Types.ObjectId,
