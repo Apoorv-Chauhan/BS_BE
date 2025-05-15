@@ -1,7 +1,7 @@
 import withdrawal from "../../models/WithdrawModel.js";
 
 const getAllWithdrawals = async (req, res)=>{
-        //const userID = req.user?.userID;
+     
 
   try {
     const withdrawals = await withdrawal.find({ createdBy: req.user._id })
