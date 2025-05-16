@@ -1,13 +1,18 @@
+import User from '../../models/User.js';
 import Vendor from '../../models/Vendor.js';
 
 const createVendor = async (req, res) => {
     try {
-        const user = req.user;
-        if (!user) {
-            return res.status(401).json({ success: false, error: "Unauthorized: User not found" });
+        const { name, phone, gstno, email, city, address } = req.body;
+        if (!phone) {
+            return res.send(400).json({ sucess: false, msg: "Phone number is required" })
         }
 
-        const { name, phone, gstno, email, city, address } = req.body;
+        const user = await User.findOne({ phone })
+        if (!user) {
+            return res.status(401).json({ success: false, error: "Unauthorized: User with this phone number not found" });
+        }
+
 
         // Check if a vendor with the same phone number already exists
         const existingVendor = await Vendor.findOne({ phone });
@@ -23,6 +28,12 @@ const createVendor = async (req, res) => {
             email,
             city,
             address,
+            userDetails: {
+                _id: user._id,
+                name: user.name,
+                phone: user.phone,
+                email: user.email
+            },
             createdBy: user._id, // Ensure vendor is linked to the user
         });
 
