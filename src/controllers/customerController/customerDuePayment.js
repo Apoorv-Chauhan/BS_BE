@@ -17,7 +17,7 @@ const customerDuePayment = async (req, res) => {
    // let bill = null;
 
     if (billNo) {
-    const  bill = await Bill.findOne({ _id: billNo });
+    const  bill = await Bill.findOne({bill_no: billNo });
       if (!bill || bill.todayPaymentDue <= 0) {
         return res.status(404).json({
           success: false,
@@ -80,6 +80,7 @@ const customerDuePayment = async (req, res) => {
 
       let remaining = paidDue;
       const unpaidBills = await Bill.find({customer_id: customerId,todayPaymentDue: { $gt: 0 },}).sort({ createdAt: 1 });
+      console.log("that bill", unpaidBills);
 
       for (const billItem of unpaidBills) {
         if (remaining <= 0) break;
