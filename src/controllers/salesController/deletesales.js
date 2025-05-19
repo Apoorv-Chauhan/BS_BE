@@ -1,45 +1,37 @@
-
 import Bill from "../../models/Bill.js";
-import {Product} from "../../models/Product.js";
-const deleteSales= async (req, res) => {
-  const id  = req.params.id;
-  console.log(typeof(id) );
+import { Product } from "../../models/Product.js";
 
+const deleteSales = async (req, res) => {
+  const billId = req.params.id;
+  console.log(billId);
   try {
-    
-    const bill = await Bill.findById(id );
+    const bill = await Bill.findById(billId);
+
     if (!bill) {
-      return res.status(404).json({ message: 'Bill not found' });
+      return res.status(404).json({ message: "Bill not found" });
     }
 
-    const {p_name, qty } = bill;
-    
+    for (const item of bill.items) {
+      const product = await Product.findOne({
+        product_code: item.product_code,
+      });
+      console.log(item.product_code);
 
-    
-    const product = await Product.findOneAndUpdate(
-      {p_name },
-      { $inc: { qty:+ qty } },
-      { new: true }
-    );
-    console.log(p_name);
-    console.log(qty);
-
-    if (!product) {
-      return res.status(404).json({ message: 'Product not found in inventory' });
+      if (product) {
+        product.stock += item.qty;
+        await product.save();
+      }
     }
 
-   
-    await Bill.findByIdAndDelete(id );
+    await Bill.findByIdAndDelete(billId);
 
-    res.json({
-      message: 'Bill deleted and product qty restored',
-      restoredProduct: product
-    });
-
+    res
+      .status(200)
+      .json({ message: "Bill deleted and products returned to stock" });
   } catch (error) {
-    res.status(500).json({ message: 'Server Error', error });
+    console.error("Error deleting bill:", error);
+    res.status(500).json({ message: "Server error" });
   }
 };
 
 export default deleteSales;
-
