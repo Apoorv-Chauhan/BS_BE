@@ -3,23 +3,22 @@ import Vendor from '../../models/Vendor.js';
 
 const createVendor = async (req, res) => {
     try {
+        const user = req.user;
+        if (!user) {
+            return res.status(401).json({ success: false, error: "Unauthorized: User not found" });
+        }
+
         const { name, phone, gstno, email, city, address } = req.body;
         if (!phone) {
             return res.send(400).json({ sucess: false, msg: "Phone number is required" })
         }
 
-        const user = await User.findOne({ phone })
-        if (!user) {
-            return res.status(401).json({ success: false, error: "Unauthorized: User with this phone number not found" });
+        const vendorCheck = await User.findOne({ phoneNumber: phone });
+        //If user is avaliable in db only the userId will present in Vendor Id
+        let vendoruserId ="-";
+        if(vendorCheck) {
+            vendoruserId =vendorCheck._id;
         }
-
-
-        // Check if a vendor with the same phone number already exists
-        const existingVendor = await Vendor.findOne({ phone });
-        if (existingVendor) {
-            return res.status(200).json({ success: false, message: "Vendor with this phone number already exists" });
-        }
-
         // Create a new vendor
         const vendor = new Vendor({
             name,
@@ -34,7 +33,8 @@ const createVendor = async (req, res) => {
                 phone: user.phone,
                 email: user.email
             },
-            createdBy: user._id, // Ensure vendor is linked to the user
+          vendorUserID: vendoruserId,
+            createdBy: user._id, 
         });
 
         await vendor.save();
