@@ -11,6 +11,7 @@ const vendorSchema = new mongoose.Schema({
     city: {type:String, required: false},
     Outstanding_Payable: {type:Number, required:false, default: 0},
     Outstanding_Receivable: {type:Number, required: false, default: 0},
+    vendoruserid:{type: String, required: true},
     address: {type: String, required: false},
     userDetails:{
       _id:mongoose.Schema.Types.ObjectId,
