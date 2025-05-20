@@ -1,3 +1,4 @@
+import User from '../../models/User.js';
 import Vendor from '../../models/Vendor.js';
 
 const createVendor = async (req, res) => {
@@ -8,13 +9,16 @@ const createVendor = async (req, res) => {
         }
 
         const { name, phone, gstno, email, city, address } = req.body;
-
-        // Check if a vendor with the same phone number already exists
-        const existingVendor = await Vendor.findOne({ phone });
-        if (existingVendor) {
-            return res.status(200).json({ success: false, message: "Vendor with this phone number already exists" });
+        if (!phone) {
+            return res.send(400).json({ sucess: false, msg: "Phone number is required" })
         }
 
+        const vendorCheck = await User.findOne({ phoneNumber: phone });
+        //If user is avaliable in db only the userId will present in Vendor Id
+        let vendoruserId ="-";
+        if(vendorCheck) {
+            vendoruserId =vendorCheck._id;
+        }
         // Create a new vendor
         const vendor = new Vendor({
             name,
@@ -23,7 +27,14 @@ const createVendor = async (req, res) => {
             email,
             city,
             address,
-            createdBy: user._id, // Ensure vendor is linked to the user
+            userDetails: {
+                _id: user._id,
+                name: user.name,
+                phone: user.phone,
+                email: user.email
+            },
+          vendorUserID: vendoruserId,
+            createdBy: user._id, 
         });
 
         await vendor.save();

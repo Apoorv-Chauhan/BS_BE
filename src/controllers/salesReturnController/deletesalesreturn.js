@@ -1,27 +1,39 @@
-import {SalesReturn}from "../../models/SalesReturn.js";
- const deletesalesreturn = async (req, res) => {
-  console.log("In deleteSales");
-  const user=req.user;
-  if (!user) {
-    return res.status(401).json({ success: false, error: "Unauthorized: User not found" });
-}
+
+
+import { SalesReturn } from "../../models/SalesReturn.js";
+import { Product } from "../../models/Product.js";
+const deleteSalesreturn= async (req, res) => {
+  const billId = req.params.id;
+console.log(billId);
   try {
-    const { id } = req.params;
-    console.log(id);
-    if (!id) {
-      return res.status(200).json({ success: false,message: "sales return ID is required" });
+    const bill = await SalesReturn.findById(billId);
+    
+
+    if (!bill) {
+      return res.status(404).json({ message: 'SalesReturn  not found' });
     }
 
-    const deleted = await SalesReturn.findByIdAndDelete(id);
+    
+    for (const item of bill.items) {
+      
+      const product = await Product.findOne({product_code:item.product_code});
+      console.log(item.product_code);
 
-    if (!deleted) {
-      return res.status(200).json({ success: false,message: "sales return not found" });
+      if (product) {
+        product.stock -= item.qty;
+        await product.save();
+      }
     }
 
-    res.status(200).json({ success: true,message: "sales return deleted successfully" });
-  } catch (err) {
-    console.error("Delete  sales return Error:", err);
-    res.status(500).json({ error: "Server error" });
+    
+    await SalesReturn.findByIdAndDelete(billId);
+
+    res.status(200).json({ message: 'SalesReturn deleted' });
+  } catch (error) {
+    console.error('Error deleting bill:', error);
+    res.status(500).json({ message: 'Server error' });
   }
 };
-export default deletesalesreturn;
+
+
+ export default deleteSalesreturn;

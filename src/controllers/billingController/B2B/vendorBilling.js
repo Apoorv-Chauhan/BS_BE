@@ -9,7 +9,7 @@ import nodemailer from 'nodemailer';
 let vendorid=0;
 let Vendorrecordvalue;let userinfo='';
 let company_id =0;let user_id=0;let company_logo='';let company_name='';let company_address='';let company_gst='';let customerdatavalue;
-let currentdue=0;let vendorphone;
+let currentdue=0;let vendorphone;let vendoruserid;
 export const getVendorByPhone = async (req, res) => {
     try {
       const user1 = req.user;
@@ -23,6 +23,7 @@ export const getVendorByPhone = async (req, res) => {
       }else{
         vendorid=Vendorrec._id;     
         vendorphone=Vendorrec.phone;  
+        vendoruserid=Vendorrec.vendoruserid;
         Vendorrecordvalue=Vendorrec;
         const user = await User.findById(user_id);  
         userinfo=user;
@@ -54,6 +55,7 @@ export const getVendorByPhone = async (req, res) => {
     // let { items } = req.body;
     const pdf = req.file;
     const items = JSON.parse(req.body.items); 
+
   
        for (const item of items) {
        const product = await Product.findOne({
@@ -79,7 +81,7 @@ export const getVendorByPhone = async (req, res) => {
 
   //update product stock count 
       if(status==1){
-          let availablestock=(product.stock)+(item.qty);   
+          let availablestock=(product.stock)-(item.qty);   
           product.stock = availablestock;
           await product.save();
       }
@@ -105,16 +107,19 @@ export const getVendorByPhone = async (req, res) => {
       
       let Outstanding_Payable=Vendorrec.Outstanding_Payable;
       let Outstanding_Receivable=Vendorrec.Outstanding_Receivable;
+       vendoruserid=Vendorrec.vendoruserid;
           Vendorrec.Outstanding_Payable = Number(todayPaymentDue)+Number(Outstanding_Payable);
           Vendorrec.Outstanding_Receivable = Number(Outstanding_Receivable)+Number(amountGiven);
           let totalSpend=Vendorrec.totalSpend;
           Vendorrec.totalSpend = Number(totalSpend)+Number(totalAmount);
       await Vendorrec.save();
     }
+    console.log(vendoruserid);
     // Create the bill document    
     const record = await new Purchase({
       bill_no:uuidv4(), 
       vendor_id: vendorid,
+      vendoruserid:vendoruserid,
       items: items,
       totalItems:totalItems,
       totalAmount:totalAmount,
@@ -122,7 +127,8 @@ export const getVendorByPhone = async (req, res) => {
       totalPaymentDue:totalPaymentDue,
       todayPaymentDue:todayPaymentDue,
       company_id: company_id,
-      status:status
+      status:status,
+      paytype:paytype
       }).save();    
       vendorid=0;
          const transporter = nodemailer.createTransport({
@@ -172,9 +178,47 @@ export const getVendorByPhone = async (req, res) => {
           
           const end = new Date(date);
           end.setHours(23, 59, 59, 999);
-          const records = await purchasesReturn.find({
+          const records = await Purchase.find({
             createdAt: { $gte: start, $lte: end },
-            status:0,
+            paytype:'automatic',
+            company_id: company_id
+          });
+          if (!records.length) {
+              return res.status(404).json({ success: false, message: "No purchases found for this user"});
+          }else{
+              res.status(200).json({
+                  success: true,
+                  message: "purchases retrieved successfully",
+                  records,
+              });
+          }
+      } catch (error) {
+          console.error("Error retrieving Bill:", error);
+          res.status(500).json({ success: false, error: "Internal Server Error" });
+      }
+
+  };
+
+
+    export const getmanualrecordsPurchase = async (req, res) => {
+      try {
+          const user = req.user;
+          if (!user) {
+              return res.status(401).json({ success: false, message: "Unauthorized: User not found" });
+          }
+  
+          let company_id = user._id;console.log(company_id);
+
+          const { date } = req.body; 
+         
+          const start = new Date(date); // e.g. "2025-04-16"
+          start.setHours(0, 0, 0, 0);
+          
+          const end = new Date(date);
+          end.setHours(23, 59, 59, 999);
+          const records = await Purchase.find({
+            createdAt: { $gte: start, $lte: end },
+            paytype:'manual',
             company_id: company_id
           });
           if (!records.length) {
@@ -233,6 +277,7 @@ export const getVendorByPhone = async (req, res) => {
         let items = req.body.items 
         // items = JSON.parse(req.body.items); 
         const user_id=req.user._id
+
            for (const item of items) {
            const product = await Product.findOne({
              $and: [
@@ -253,11 +298,11 @@ export const getVendorByPhone = async (req, res) => {
              });
              continue;
            }
-          if(status==1){
-              let availablestock=(product.stock)-(item.qty);   
+          //if(status==4){
+              let availablestock=(product.stock)+(item.qty);   
               product.stock = availablestock;
               await product.save();
-          }
+         // }
           }
           items.forEach(item => {
             if (item.gst === 0 || item.gst === null) {
@@ -270,6 +315,7 @@ export const getVendorByPhone = async (req, res) => {
               delete item.discountAmount; 
             }
           });
+
           
             //update product stock count 
             const Vendorrec = await Vendor.findOne({
@@ -283,6 +329,7 @@ export const getVendorByPhone = async (req, res) => {
             let vendorid = Vendorrec._id;
             let company_id = user_id;  
           if(status==1){        
+
           let Outstanding_Payable=Vendorrec.Outstanding_Payable;
           let Outstanding_Receivable=Vendorrec.Outstanding_Receivable;
               Vendorrec.Outstanding_Payable = Number(todayPaymentDue)-Number(Outstanding_Payable);
@@ -290,7 +337,7 @@ export const getVendorByPhone = async (req, res) => {
           let totalSpend=Vendorrec.totalSpend;
               Vendorrec.totalSpend = Number(totalSpend)-Number(totalAmount);
           await Vendorrec.save();
-        } 
+       // } 
         // Create the bill document    
         const record = await new purchasesReturn({
           bill_no:billno, 
@@ -302,7 +349,8 @@ export const getVendorByPhone = async (req, res) => {
           totalPaymentDue:totalPaymentDue,
           todayPaymentDue:todayPaymentDue,
           company_id: company_id,
-          status:status
+          status:4,
+          reason:reason
           }).save();    
           vendorid=0;          
           res.status(200).send({success: true,message:record});

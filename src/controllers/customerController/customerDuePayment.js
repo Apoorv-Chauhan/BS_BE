@@ -4,75 +4,124 @@ import Bill from '../../models/Bill.js';
 
 const customerDuePayment = async (req, res) => {
   try {
-    const { customerId, paidDue, pendingDue, paymentMethod, billNo } = req.body;
+    const { billNo, customerId, paidDue, paymentMethod, pendingDue = 0 } = req.body;
 
-    if (paidDue < 0 || !paymentMethod) {
-      return res.status(400).json({ message: 'Paid amount and payment method are required' });
+    if (!paidDue || paidDue <= 0 || !paymentMethod) {
+      return res.status(400).json({
+        success: false,
+        message: 'Paid amount and payment method are required',
+      });
     }
 
     let customer = null;
-    let bill = null;
+   // let bill = null;
 
     if (billNo) {
-      bill = await Bill.find({ billNo, todayPaymentDue: { $gt: 0 } }).sort({ createdAt: 1 });
-      if (!bill) {
-        return res.status(404).json({ success: false, message: 'Bill not found or has no due' });
+    const  bill = await Bill.findOne({bill_no: billNo });
+      if (!bill || bill.todayPaymentDue <= 0) {
+        return res.status(404).json({
+          success: false,
+          message: 'Bill not found or has no due amount',
+        });
       }
-    }
+     
+      const customer = await Customer.findOne({_id:bill.customer_id});
+      console.log(customer);
+      if (!customer) {
+        return res.status(404).json({ success: false, message: 'Customer not found' });
+      }
+      if (paidDue > bill.todayPaymentDue || paidDue > customer.Outstanding_Payable) {
+        return res.status(400).json({
+          success: false,
+          message: 'Paid amount exceeds bill or customer due',
+        });
+      }
 
-    // Fetch customer (from param or via bill)
-    if (customerId) {
-      customer = await Customer.findById(customerId);
-    } else if (bill && bill.customerId) {
-      customer = await Customer.findById(bill.customerId);
-    }
-
-    if (!customer) {
-      return res.status(404).json({ success: false, message: 'Customer not found' });
-    }
-
-    // --- VALIDATE TOTAL DUE ---
-    const billDue = bill ? bill.todayPaymentDue : 0;
-    const customerDue = customer.Outstanding_Payable;
-
-    if (paidDue > billDue && bill) {
-      return res.status(400).json({ success: false, message: 'Paid amount exceeds bill due' });
-    }
-
-    if (paidDue > customerDue) {
-      return res.status(400).json({ success: false, message: 'Paid amount exceeds customer due' });
-    }
-
-    // --- DEDUCT AMOUNTS ---
       bill.todayPaymentDue -= paidDue;
       bill.paidAmount += paidDue;
       await bill.save();
+      console.log('bill');
+      // console.log('Bill updated:', bill.todayPaymentDue);
+      // console.log('Paid amount:', bill.paidAmount);
 
-    customer.Outstanding_Payable -= paidDue;
-    customer.Outstanding_Receivable += paidDue;
-    await customer.save();
+      customer.Outstanding_Payable -= paidDue;
+      customer.Outstanding_Receivable += paidDue;
+      await customer.save();
 
-    // --- RECORD PAYMENT ---
-    const newPayment = new DuePayment({
-      customerId: customer._id,
-      billNo,
-      paidDue,
-      paymentMethod,
-      pendingDue
-    });
+      const newPayment = new DuePayment({
+        customerId: customer._id,
+        billNo,
+        paidDue,
+        paymentMethod,
+        pendingDue,
+      });
+      await newPayment.save();
 
-    await newPayment.save();
+      return res.status(200).json({
+        success: true,
+        message: 'Payment recorded for specific bill',
+        updatedCustomer: customer,
+        updatedBill: bill,
+      });
+    }
 
-    return res.status(200).json({
-      success: true,
-      message: 'Payment recorded and both records updated',
-      updatedCustomer: customer,
-      updatedBill: bill || null
+    if (customerId) {
+      customer = await Customer.findById(customerId);
+      if (!customer) {
+        return res.status(404).json({ success: false, message: 'Customer not found' });
+      }
+
+      if (paidDue > customer.Outstanding_Payable) {
+        return res.status(400).json({
+          success: false,
+          message: 'Paid amount exceeds customer due',
+        });
+      }
+
+      let remaining = paidDue;
+      const unpaidBills = await Bill.find({customer_id: customerId,todayPaymentDue: { $gt: 0 },}).sort({ createdAt: 1 });
+      console.log("that bill", unpaidBills);
+
+      for (const billItem of unpaidBills) {
+        if (remaining <= 0) break;
+
+        const deductAmount = Math.min(remaining, billItem.todayPaymentDue);
+        billItem.todayPaymentDue -= deductAmount;
+        billItem.paidAmount += deductAmount;
+        remaining -= deductAmount;
+        await billItem.save();
+      }
+
+      customer.Outstanding_Payable -= paidDue;
+      customer.Outstanding_Receivable += paidDue;
+      await customer.save();
+
+      const newPayment = new DuePayment({
+        customerId,
+        paidDue,
+        paymentMethod,
+        pendingDue,
+      });
+      await newPayment.save();
+
+      return res.status(200).json({
+        success: true,
+        message: 'Payment recorded and applied to oldest bills',
+        updatedCustomer: customer,
+      });
+    }
+
+    return res.status(400).json({
+      success: false,
+      message: 'Either billNo or customerId is required',
     });
 
   } catch (error) {
-    console.error('Error recording payment:', error);
-    res.status(500).json({ success: false, message: 'Internal Server Error' });
+    console.error('Error processing payment:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Internal Server Error',
+    });
   }
 };
 
