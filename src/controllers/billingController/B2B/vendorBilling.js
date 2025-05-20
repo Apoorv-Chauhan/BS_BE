@@ -51,9 +51,11 @@ export const getVendorByPhone = async (req, res) => {
   const productNotFoundItems = [];
   
   export const conformBill = async (req, res) => {
+
     const {status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,paytype} = req.body;
     let { items } = req.body;
     const pdf = req.file; 
+
        for (const item of items) {
        const product = await Product.findOne({
          $and: [
@@ -270,9 +272,11 @@ export const getVendorByPhone = async (req, res) => {
 
     
       export const PurchaseReturn = async (req, res) => { 
+
         const {billno,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue ,reason} = req.body;
         let { items } = req.body;
       
+
            for (const item of items) {
            const product = await Product.findOne({
              $and: [
@@ -310,11 +314,13 @@ export const getVendorByPhone = async (req, res) => {
               delete item.discountAmount; 
             }
           });
+
               //update product stock count 
        //   if(status==1){
           const Vendorrec = await Vendor.findOne({
             $and:[{ phone: vendorphone },{ createdBy: user_id }]
           });
+
           let Outstanding_Payable=Vendorrec.Outstanding_Payable;
           let Outstanding_Receivable=Vendorrec.Outstanding_Receivable;
               Vendorrec.Outstanding_Payable = Number(todayPaymentDue)-Number(Outstanding_Payable);
