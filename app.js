@@ -60,6 +60,7 @@ app.use("/api/bills/v1", billingRoutes);
 app.use("/api/customer/v1", customerRoutes);
 app.use("/api/vendor/v1", vendorRoute);
 app.use("/api/B2B/v1", B2bRouter);
+app.use("/api/deletePurchase/v1", B2bRouter);
 app.use("/api/sales/v1", salesRoutes);
 app.use("/api/employees/v1", employeeRoutes);
 app.use("/api/createwithdraw/v1", withdrawRoutes);
