@@ -51,12 +51,11 @@ export const getVendorByPhone = async (req, res) => {
   const productNotFoundItems = [];
   
   export const conformBill = async (req, res) => {
-    const {status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue} = req.body;    
-    // let { items } = req.body;
-    const pdf = req.file;
-    const items = JSON.parse(req.body.items); 
 
-  
+    const {status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,paytype} = req.body;
+    let { items } = req.body;
+    const pdf = req.file; 
+
        for (const item of items) {
        const product = await Product.findOne({
          $and: [
@@ -273,10 +272,10 @@ export const getVendorByPhone = async (req, res) => {
 
     
       export const PurchaseReturn = async (req, res) => { 
-        const {billno,status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue} = req.body;
-        let items = req.body.items 
-        // items = JSON.parse(req.body.items); 
-        const user_id=req.user._id
+
+        const {billno,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue ,reason} = req.body;
+        let { items } = req.body;
+      
 
            for (const item of items) {
            const product = await Product.findOne({
@@ -316,19 +315,11 @@ export const getVendorByPhone = async (req, res) => {
             }
           });
 
-          
-            //update product stock count 
-            const Vendorrec = await Vendor.findOne({
-              $and: [
-                {
-                  // phone: vendorphone ,
-                  createdBy: user_id,
-                },
-              ],
-            });
-            let vendorid = Vendorrec._id;
-            let company_id = user_id;  
-          if(status==1){        
+              //update product stock count 
+       //   if(status==1){
+          const Vendorrec = await Vendor.findOne({
+            $and:[{ phone: vendorphone },{ createdBy: user_id }]
+          });
 
           let Outstanding_Payable=Vendorrec.Outstanding_Payable;
           let Outstanding_Receivable=Vendorrec.Outstanding_Receivable;

@@ -1,7 +1,8 @@
 import express from 'express'
 import { getB2bUser } from '../controllers/billingController/B2B/getUser.js'
 import { insetProduct } from '../controllers/billingController/B2B/inserProduct.js'
-import { getVendorByPhone,conformBill,PurchseReturn,getautomaticrecordsPurchase,getautomaticrecordsPurchaseReturns,updatePurchaseStatus,getmanualrecordsPurchase } from "../controllers/billingController/B2B/vendorBilling.js";
+import { getVendorByPhone,conformBill,PurchaseReturn,getautomaticrecordsPurchase,getautomaticrecordsPurchaseReturns,updatePurchaseStatus,getmanualrecordsPurchase } from "../controllers/billingController/B2B/vendorBilling.js";
+
 import { getPurchaseList } from "../controllers/billingController/B2B/getPurchaseList.js";
 import { getVendorUserId } from '../controllers/billingController/B2B/vendorBilling.js';
 import protect from "../utils/authMiddleware.js";
