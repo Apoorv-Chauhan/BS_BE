@@ -1,87 +1,99 @@
-import Withdraw from "../../models/WithdrawModel.js";
+import withdrawal from "../../models/WithdrawModel.js";
+import User from "../../models/User.js";
 
+//Updating withdrawal process
+const updateWithdrawal = async (req, res) => {
+    try {
 
-export const updateWithdrawal =async (req, res) =>{
-  
-        try{
-            //Data coming from 
-            const { id } = req.params;
-            const { status }= req.body;
-        
-            //Finding withdrawal data
-            const withdrawal1 = await Withdraw.findByID(id).populate("userID");   
-           
-            if(!withdrawal1) {
-                return res.status(400).json({msg:"Withdrawal not Found"});
-            }
-            const user = withdrawal1.userID;
-
-            //allow only superadmin can access the status
-           if(status ==="approved") {
-            if(req.user.role !=="admin") {
-                return res.status(403).json({msg:"admin can give the approval"});
-            }
-            if(withdrawal1.status =="Reject") {
-                return res.status(200).json({msg:"Rejected"});
-            }
-            if(withdrawal1.status !=="pending") {
-                return res.status(400).json({msg:"only pending withdrawals can be approved"});
-            }
-            withdrawal1.status ="approved";
-            await withdrawal1.save();
-            return res.status(200).json({msg:"Approved successfully"});
-           }
-           if(status ==="Fullfill") {
-            if(withdrawal1.status !=="approved") {
-            return res.status(401).json({msg:"request should be approved"});
-            }
-
-            if(user.walletBalance < withdrawal1.amount){
-                return res.status(401).json({msg:"Insufficient Balance"});
- 
-            }
-            withdrawal1.beforewallet =user.walletBalance;
-            user.walletBalance -=withdrawal1.amount;
-            withdrawal1.afterwallet = user.walletBalance;
-            withdrawal1.status ="Fullfill";
-            
-            await withdrawal1.save();
-            
-            return res.status(201).json({
-            msg:"Withdrawal Fullfilled",
-            beforewallet: withdrawal1.beforewallet,
-            afterwallet : withdrawal1.afterwallet
-           });
+        const user = req.user;
+        if (!user) {
+            return res.status(401).json({ success: false, error: "Unauthorized" });
         }
-    }catch(err){
-        res.status(500).json({msg:"Something went Wrong"})    
+
+        const { id } = req.params;
+        const { status } = req.body;
+
+        if (!id || id.length !== 24) {
+            return res.status(400).json({ msg: "Invalid or Missing withdrawal ID" });
+        }
+
+        const withdrawal1 = await withdrawal.findById(id);
+        if (!withdrawal1) {
+            return res.status(404).json({ msg: "Withdrawal not Found" });
+        }
+        const amountNum = withdrawal1.amount;
+
+        // Before status apporve need to check this things
+        if (status === "approved") {
+            if (req.user.role !== "admin") {
+                return res.status(403).json({ msg: "Only admin can approve withdrawals" });
+            }
+
+            if (withdrawal1.status !== "pending") {
+                return res.status(400).json({ msg: "Only pending withdrawals can be approved" });
+            }
+
+            withdrawal1.status = "approved";
+            await withdrawal1.save();
+
+            return res.status(200).json({ msg: "Approved successfully" });
+        }
+
+       // To do fullfill need approval from admin first and check balance 
+        if (status === "fulfill") {
+            if (withdrawal1.status !== "approved") {
+                return res.status(401).json({ msg: "Request should be approved first" });
+            }
+             if (user.wallet < amountNum) {
+                return res.status(400).json({ msg: "Insufficient Balance" });
+            }
+
+             const updatedBalance = user.wallet - amountNum;
+                const updatedUser = await User.findByIdAndUpdate(
+                user._id,
+                { wallet: updatedBalance },
+                { new: true }
+            );
+
+            withdrawal1.BalanceAmount = updatedBalance;
+            withdrawal1.status = "fulfill";
+            await withdrawal1.save();
+
+            return res.status(200).json({
+                message: "Withdrawal successful",
+                name: withdrawal1.name,
+                upi_id: withdrawal1.upi_id,
+                withdrawnAmount: amountNum,
+                updatedWallet: updatedUser.wallet
+            });
+        }
+        //For Rejected  Process
+        if (status === "Rejected") {
+            withdrawal1.status = "Rejected";
+            await withdrawal1.save();
+            return res.status(200).json({ msg: "Withdrawal Rejected" });
+        }
+
+        return res.status(400).json({ msg: "Invalid status provided" });
+
+    } catch (error) {
+        console.error("Withdrawal Update Error:", error);
+        return res.status(500).json({ msg: "Server error" });
     }
-           
-}        
-       
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
-           
+};
+
+
+
+export default updateWithdrawal;
+
+
+
+
+
+
+
+
+
+
+
+

@@ -7,7 +7,7 @@ import protect from "../utils/authMiddleware.js";
 
 const router = express.Router();
 router.post("/createEmployee", protect, createEmployee);
-router.post("/deleteEmployee",protect,deleteEmployee);
+router.delete("/deleteEmployee",protect,deleteEmployee);
 router.get("/getEmployee",protect,getEmployee);
 router.put("/updateEmployee/:id",protect,updateEmployee);
 export default router;

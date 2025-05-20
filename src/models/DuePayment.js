@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 const customerDueHistorySchema = new mongoose.Schema({
   billNo: {
-    type:mongoose.Schema.Types.ObjectId,
+    type: String,
     ref: 'bills'
   },
   customerId: {

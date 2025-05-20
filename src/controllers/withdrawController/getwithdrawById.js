@@ -1,4 +1,4 @@
-import withdraw from "../../models/WithdrawModel.js";
+import withdrawal from "../../models/WithdrawModel.js";
 
 const getWithdrawById = async (req, res) => {
     try {
@@ -7,9 +7,9 @@ const getWithdrawById = async (req, res) => {
             return res.status(401).json({ success: false, error: "Unauthorized: User not found" });
         }
 
-        const withdrawal = await withdraw.find({ createdBy: user._id} );
+        const getwithdrawal = await withdrawal.find({ createdBy: user._id} );
         
-        if (!withdraw) {
+        if (!getwithdrawal) {
             return res.status(200).json({ success: false, messagge: "withdrawal not found" });
         }
 
