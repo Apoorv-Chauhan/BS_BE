@@ -48,11 +48,14 @@ export const getVendorByPhone = async (req, res) => {
     }
   };
   
-  
   const productNotFoundItems = [];
+  
   export const conformBill = async (req, res) => {
-    const {pdf,status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,paytype} = req.body;
-    let { items } = req.body;
+    const {status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue} = req.body;    
+    // let { items } = req.body;
+    const pdf = req.file;
+    const items = JSON.parse(req.body.items); 
+
   
        for (const item of items) {
        const product = await Product.findOne({
@@ -100,6 +103,8 @@ export const getVendorByPhone = async (req, res) => {
       const Vendorrec = await Vendor.findOne({
         $and:[{ phone: vendorphone },{ createdBy: user_id }]
       });
+      console.log(vendorphone);
+      
       let Outstanding_Payable=Vendorrec.Outstanding_Payable;
       let Outstanding_Receivable=Vendorrec.Outstanding_Receivable;
        vendoruserid=Vendorrec.vendoruserid;
@@ -142,7 +147,7 @@ export const getVendorByPhone = async (req, res) => {
               attachments: [
                 {
                   filename: 'Techjose Invoice.pdf', 
-                  content: pdf, 
+                  content: pdf.buffer, 
                   encoding: 'base64',
                 },
               ],
@@ -267,10 +272,12 @@ export const getVendorByPhone = async (req, res) => {
     };
 
     
-      export const PurchseReturn = async (req, res) => { 
-        const {billno,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue ,reason} = req.body;
-        let { items } = req.body;
-      
+      export const PurchaseReturn = async (req, res) => { 
+        const {billno,status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue} = req.body;
+        let items = req.body.items 
+        // items = JSON.parse(req.body.items); 
+        const user_id=req.user._id
+
            for (const item of items) {
            const product = await Product.findOne({
              $and: [
@@ -308,16 +315,26 @@ export const getVendorByPhone = async (req, res) => {
               delete item.discountAmount; 
             }
           });
-              //update product stock count 
-       //   if(status==1){
-          const Vendorrec = await Vendor.findOne({
-            $and:[{ phone: vendorphone },{ createdBy: user_id }]
-          });
+
+          
+            //update product stock count 
+            const Vendorrec = await Vendor.findOne({
+              $and: [
+                {
+                  // phone: vendorphone ,
+                  createdBy: user_id,
+                },
+              ],
+            });
+            let vendorid = Vendorrec._id;
+            let company_id = user_id;  
+          if(status==1){        
+
           let Outstanding_Payable=Vendorrec.Outstanding_Payable;
           let Outstanding_Receivable=Vendorrec.Outstanding_Receivable;
               Vendorrec.Outstanding_Payable = Number(todayPaymentDue)-Number(Outstanding_Payable);
               Vendorrec.Outstanding_Receivable = Number(Outstanding_Receivable)-Number(amountGiven);
-              let totalSpend=Vendorrec.totalSpend;
+          let totalSpend=Vendorrec.totalSpend;
               Vendorrec.totalSpend = Number(totalSpend)-Number(totalAmount);
           await Vendorrec.save();
        // } 
@@ -376,4 +393,56 @@ export const updatePurchaseStatus = async (req, res) => {
     });
   }
 };
+
+export const getVendorUserId=async (req,res)=>{
+  try {
+    const user=req.user;
+    if (!user) {
+      return res.status(401).json({ success: false, message: "Unauthorized: User not found" });
+    }    
+    const { startDate,endDate } = req.body;
+    const start = new Date(startDate);
+    start.setHours(0, 0, 0, 0);
+    const end = new Date(endDate);
+    end.setHours(23, 59, 59, 999);
+    const records = await Purchase.find({
+      createdAt: { $gte: start, $lte: end },
+      vendoruserid: user._id.toString(),
+      paytype: "automatic",
+    });
+    if (!records.length) {
+      return res
+        .status(404)
+        .json({
+          success: false,
+          message: "No Purchases found for this user during this period"
+        });
+    } 
+  const statusNames={
+    0:"Pending",
+    1:"Received",
+    2:"Approved",
+    3:"Rejected"
+  } 
+  const updatedRecords=records.map((record)=>{
+    const recordObject=record.toObject();
+    recordObject.recordStatus = statusNames[record.status];
+    return recordObject
+  })
+
+    if(records){
+      return res
+        .status(200)
+        .json({
+          success: true,
+          message: "vendorUserId retrieved successfully",
+          updatedRecords
+        });
+    }
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({message:"Internal Server Error",success:false})
+    
+  }
+}
 
