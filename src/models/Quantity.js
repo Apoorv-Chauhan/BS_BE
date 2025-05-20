@@ -1,4 +1,6 @@
 import mongoose from "mongoose";
+const { Schema } = mongoose;
+
 
 const Quantity = new mongoose.Schema({
     name: {type: String, required: true },
@@ -10,4 +12,6 @@ const Quantity = new mongoose.Schema({
 }, { timestamps: true });
 
 const QuantityManagement = mongoose.model("QuantityManagement", Quantity);
+
+
 export default QuantityManagement;
