@@ -7,6 +7,7 @@ import { getPurchaseList } from "../controllers/billingController/B2B/getPurchas
 import { getVendorUserId } from '../controllers/billingController/B2B/vendorBilling.js';
 import protect from "../utils/authMiddleware.js";
 import multer from "multer";
+import deletePurchaseReturn from '../controllers/billingController/B2B/deletePurchaseReturn.js';
 
 const storage = multer.memoryStorage();
 const upload = multer({ storage });
@@ -26,6 +27,7 @@ B2bRouter.post('/updatePurchaseStatus', protect, updatePurchaseStatus);
 
 B2bRouter.delete("/deletePurchase", protect, deletePurchase)
 B2bRouter.get("/vendor/getVendorUserId", protect, getVendorUserId);
+B2bRouter.delete('/deletePurchaseReturn/:id', protect, deletePurchaseReturn);
 
 
 export default B2bRouter
