@@ -271,11 +271,12 @@ export const getVendorByPhone = async (req, res) => {
     };
 
     
-      export const PurchaseReturn = async (req, res) => { 
 
-        const {billno,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue ,reason} = req.body;
-        let { items } = req.body;
-      
+      export const PurchaseReturnBill = async (req, res) => { 
+        const {billno,status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,reason} = req.body;
+        let items = req.body.items 
+        // items = JSON.parse(req.body.items); 
+        const user_id=req.user._id
 
            for (const item of items) {
            const product = await Product.findOne({
@@ -315,11 +316,20 @@ export const getVendorByPhone = async (req, res) => {
             }
           });
 
-              //update product stock count 
-       //   if(status==1){
-          const Vendorrec = await Vendor.findOne({
-            $and:[{ phone: vendorphone },{ createdBy: user_id }]
-          });
+
+          
+            //update product stock count 
+            const Vendorrec = await Vendor.findOne({
+              $and: [
+                {
+                  // phone: vendorphone ,
+                  createdBy: user_id,
+                },
+              ],
+            });
+            let vendorid = Vendorrec._id;
+            let company_id = user_id;  
+              
 
           let Outstanding_Payable=Vendorrec.Outstanding_Payable;
           let Outstanding_Receivable=Vendorrec.Outstanding_Receivable;
@@ -345,8 +355,8 @@ export const getVendorByPhone = async (req, res) => {
           }).save();    
           vendorid=0;          
           res.status(200).send({success: true,message:record});
-      }
       
+      }  
 export const updatePurchaseStatus = async (req, res) => {
   const { status, id } = req.body;
 
@@ -365,15 +375,23 @@ export const updatePurchaseStatus = async (req, res) => {
     );
   
     if (!updatedVendor) {
+    
       return res.status(404).json({ 
         success: false, 
         message: "Purchase record not found." 
       });
     }
   
+         const statusNames={
+    0:"Pending",
+    1:"Approved",
+    2:"sent",
+    3:"Received",
+    4:"Rejected"
+  }
     return res.status(200).json({
       success: true,
-      message: "Purchase Approved successfully.",
+      message: "Purchase status Changed as "+statusNames[status]+" successfully.",
       data: updatedVendor
     });
   } catch (error) {
@@ -411,9 +429,10 @@ export const getVendorUserId=async (req,res)=>{
     } 
   const statusNames={
     0:"Pending",
-    1:"Received",
-    2:"Approved",
-    3:"Rejected"
+    1:"Approved",
+    2:"sent",
+    3:"Received",
+    4:"Rejected"
   } 
   const updatedRecords=records.map((record)=>{
     const recordObject=record.toObject();

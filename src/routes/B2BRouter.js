@@ -1,8 +1,8 @@
 import express from 'express'
 import { getB2bUser } from '../controllers/billingController/B2B/getUser.js'
 import { insetProduct } from '../controllers/billingController/B2B/inserProduct.js'
+import { getVendorByPhone,conformBill,PurchaseReturnBill,getautomaticrecordsPurchase,getautomaticrecordsPurchaseReturns,updatePurchaseStatus,getmanualrecordsPurchase } from "../controllers/billingController/B2B/vendorBilling.js";
 import deletePurchase from "../controllers/billingController/B2B/deletePurchase.js";
-import { getVendorByPhone,conformBill,PurchaseReturn,getautomaticrecordsPurchase,getautomaticrecordsPurchaseReturns,updatePurchaseStatus,getmanualrecordsPurchase } from "../controllers/billingController/B2B/vendorBilling.js";
 import { getPurchaseList } from "../controllers/billingController/B2B/getPurchaseList.js";
 import { getVendorUserId } from '../controllers/billingController/B2B/vendorBilling.js';
 import protect from "../utils/authMiddleware.js";
@@ -17,7 +17,7 @@ B2bRouter.post("/insetProduct/:id", insetProduct)
 
 B2bRouter.get('/vendor/phone/:phone',protect, getVendorByPhone);
 B2bRouter.post("/vendor/conformBill",protect,upload.single("pdf"),conformBill);
-B2bRouter.post('/vendor/PurchaseReturn',protect, PurchaseReturn);
+B2bRouter.post('/vendor/PurchaseReturn',protect, PurchaseReturnBill);
 B2bRouter.get('/vendor/getautomaticrecordsPurchase',protect, getautomaticrecordsPurchase);
 B2bRouter.get('/vendor/getmanualrecordsPurchase',protect, getmanualrecordsPurchase);
 B2bRouter.get('/vendor/getautomaticrecordsPurchaseReturns',protect, getautomaticrecordsPurchaseReturns);
