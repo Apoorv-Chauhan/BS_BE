@@ -5,6 +5,7 @@ import purchasesReturn  from "../../../models/PurchasesReturns.js";
 import { Product } from "../../../models/Product.js";
 import { v4 as uuidv4 } from 'uuid';
 import nodemailer from 'nodemailer';
+import PurchasesReturn from "../../../models/PurchasesReturns.js";
 
 let vendorid=0;
 let Vendorrecordvalue;let userinfo='';
@@ -403,7 +404,7 @@ export const updatePurchaseStatus = async (req, res) => {
   }
 };
 
-export const getVendorUserId=async (req,res)=>{
+export const getB2BPurchase=async (req,res)=>{
   try {
     const user=req.user;
     if (!user) {
@@ -455,4 +456,45 @@ export const getVendorUserId=async (req,res)=>{
     
   }
 }
+
+export const getmanualrecordsPurchaseReturns = async (req, res) => {
+  try {
+    const user=req.user;
+    let company_id=user._id
+    if (!user) {
+      return res.status(401).json({ success: false, message: "Unauthorized: User not found" });
+    }    
+    const { startDate,endDate } = req.body;
+    const start = new Date(startDate);
+    start.setHours(0, 0, 0, 0);
+    const end = new Date(endDate);
+    end.setHours(23, 59, 59, 999);
+    const records = await PurchasesReturn.find({
+      createdAt: { $gte: start, $lte: end },
+      status: 1,
+      company_id: company_id,
+    });
+    if (!records.length) {
+      return res
+        .status(404)
+        .json({
+          success: false,
+          message: "No Purchases Returned  for this user during this period"
+        });
+    } 
+    if(records){
+      return res
+        .status(200)
+        .json({
+          success: true,
+          message: "Purchases Return retrieved successfully",
+          records
+        });
+    }
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({message:"Internal Server Error",success:false})
+    
+  }
+};
 
