@@ -51,12 +51,11 @@ export const getVendorByPhone = async (req, res) => {
   const productNotFoundItems = [];
   
   export const conformBill = async (req, res) => {
-    const {status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue} = req.body;    
-    // let { items } = req.body;
-    const pdf = req.file;
-    const items = JSON.parse(req.body.items); 
 
-  
+    const {status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,paytype} = req.body;
+    let { items } = req.body;
+    const pdf = req.file; 
+
        for (const item of items) {
        const product = await Product.findOne({
          $and: [
@@ -272,6 +271,7 @@ export const getVendorByPhone = async (req, res) => {
     };
 
     
+
       export const PurchaseReturnBill = async (req, res) => { 
         const {billno,status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,reason} = req.body;
         let items = req.body.items 
@@ -315,6 +315,7 @@ export const getVendorByPhone = async (req, res) => {
               delete item.discountAmount; 
             }
           });
+
 
           
             //update product stock count 
