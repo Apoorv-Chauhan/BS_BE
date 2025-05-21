@@ -9,7 +9,7 @@ import nodemailer from 'nodemailer';
 let vendorid=0;
 let Vendorrecordvalue;let userinfo='';
 let company_id =0;let user_id=0;let company_logo='';let company_name='';let company_address='';let company_gst='';let customerdatavalue;
-let currentdue=0;let vendorphone;
+let currentdue=0;let vendorphone;let vendoruserid;
 export const getVendorByPhone = async (req, res) => {
     try {
       const user1 = req.user;
@@ -23,6 +23,7 @@ export const getVendorByPhone = async (req, res) => {
       }else{
         vendorid=Vendorrec._id;     
         vendorphone=Vendorrec.phone;  
+        vendoruserid=Vendorrec.vendoruserid;
         Vendorrecordvalue=Vendorrec;
         const user = await User.findById(user_id);  
         userinfo=user;
@@ -47,12 +48,14 @@ export const getVendorByPhone = async (req, res) => {
     }
   };
   
-  
   const productNotFoundItems = [];
-  export const conformBill = async (req, res) => {
-    const {pdf,status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue} = req.body;
-    let { items } = req.body;
   
+  export const conformBill = async (req, res) => {
+
+    const {status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,paytype} = req.body;
+    let { items } = req.body;
+    const pdf = req.file; 
+
        for (const item of items) {
        const product = await Product.findOne({
          $and: [
@@ -77,7 +80,7 @@ export const getVendorByPhone = async (req, res) => {
 
   //update product stock count 
       if(status==1){
-          let availablestock=(product.stock)+(item.qty);   
+          let availablestock=(product.stock)-(item.qty);   
           product.stock = availablestock;
           await product.save();
       }
@@ -99,18 +102,23 @@ export const getVendorByPhone = async (req, res) => {
       const Vendorrec = await Vendor.findOne({
         $and:[{ phone: vendorphone },{ createdBy: user_id }]
       });
+      console.log(vendorphone);
+      
       let Outstanding_Payable=Vendorrec.Outstanding_Payable;
       let Outstanding_Receivable=Vendorrec.Outstanding_Receivable;
+       vendoruserid=Vendorrec.vendoruserid;
           Vendorrec.Outstanding_Payable = Number(todayPaymentDue)+Number(Outstanding_Payable);
           Vendorrec.Outstanding_Receivable = Number(Outstanding_Receivable)+Number(amountGiven);
           let totalSpend=Vendorrec.totalSpend;
           Vendorrec.totalSpend = Number(totalSpend)+Number(totalAmount);
       await Vendorrec.save();
     }
+    console.log(vendoruserid);
     // Create the bill document    
     const record = await new Purchase({
       bill_no:uuidv4(), 
       vendor_id: vendorid,
+      vendoruserid:vendoruserid,
       items: items,
       totalItems:totalItems,
       totalAmount:totalAmount,
@@ -118,7 +126,8 @@ export const getVendorByPhone = async (req, res) => {
       totalPaymentDue:totalPaymentDue,
       todayPaymentDue:todayPaymentDue,
       company_id: company_id,
-      status:status
+      status:status,
+      paytype:paytype
       }).save();    
       vendorid=0;
          const transporter = nodemailer.createTransport({
@@ -137,7 +146,7 @@ export const getVendorByPhone = async (req, res) => {
               attachments: [
                 {
                   filename: 'Techjose Invoice.pdf', 
-                  content: pdf, 
+                  content: pdf.buffer, 
                   encoding: 'base64',
                 },
               ],
@@ -168,9 +177,47 @@ export const getVendorByPhone = async (req, res) => {
           
           const end = new Date(date);
           end.setHours(23, 59, 59, 999);
-          const records = await purchasesReturn.find({
+          const records = await Purchase.find({
             createdAt: { $gte: start, $lte: end },
-            status:0,
+            paytype:'automatic',
+            company_id: company_id
+          });
+          if (!records.length) {
+              return res.status(404).json({ success: false, message: "No purchases found for this user"});
+          }else{
+              res.status(200).json({
+                  success: true,
+                  message: "purchases retrieved successfully",
+                  records,
+              });
+          }
+      } catch (error) {
+          console.error("Error retrieving Bill:", error);
+          res.status(500).json({ success: false, error: "Internal Server Error" });
+      }
+
+  };
+
+
+    export const getmanualrecordsPurchase = async (req, res) => {
+      try {
+          const user = req.user;
+          if (!user) {
+              return res.status(401).json({ success: false, message: "Unauthorized: User not found" });
+          }
+  
+          let company_id = user._id;console.log(company_id);
+
+          const { date } = req.body; 
+         
+          const start = new Date(date); // e.g. "2025-04-16"
+          start.setHours(0, 0, 0, 0);
+          
+          const end = new Date(date);
+          end.setHours(23, 59, 59, 999);
+          const records = await Purchase.find({
+            createdAt: { $gte: start, $lte: end },
+            paytype:'manual',
             company_id: company_id
           });
           if (!records.length) {
@@ -224,10 +271,12 @@ export const getVendorByPhone = async (req, res) => {
     };
 
     
-      export const PurchseReturn = async (req, res) => { 
-        const {billno,status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue} = req.body;
+      export const PurchaseReturn = async (req, res) => { 
+
+        const {billno,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue ,reason} = req.body;
         let { items } = req.body;
       
+
            for (const item of items) {
            const product = await Product.findOne({
              $and: [
@@ -248,11 +297,11 @@ export const getVendorByPhone = async (req, res) => {
              });
              continue;
            }
-          if(status==1){
-              let availablestock=(product.stock)-(item.qty);   
+          //if(status==4){
+              let availablestock=(product.stock)+(item.qty);   
               product.stock = availablestock;
               await product.save();
-          }
+         // }
           }
           items.forEach(item => {
             if (item.gst === 0 || item.gst === null) {
@@ -265,19 +314,21 @@ export const getVendorByPhone = async (req, res) => {
               delete item.discountAmount; 
             }
           });
+
               //update product stock count 
-          if(status==1){
+       //   if(status==1){
           const Vendorrec = await Vendor.findOne({
             $and:[{ phone: vendorphone },{ createdBy: user_id }]
           });
+
           let Outstanding_Payable=Vendorrec.Outstanding_Payable;
           let Outstanding_Receivable=Vendorrec.Outstanding_Receivable;
               Vendorrec.Outstanding_Payable = Number(todayPaymentDue)-Number(Outstanding_Payable);
               Vendorrec.Outstanding_Receivable = Number(Outstanding_Receivable)-Number(amountGiven);
-              let totalSpend=Vendorrec.totalSpend;
+          let totalSpend=Vendorrec.totalSpend;
               Vendorrec.totalSpend = Number(totalSpend)-Number(totalAmount);
           await Vendorrec.save();
-        } 
+       // } 
         // Create the bill document    
         const record = await new purchasesReturn({
           bill_no:billno, 
@@ -289,7 +340,8 @@ export const getVendorByPhone = async (req, res) => {
           totalPaymentDue:totalPaymentDue,
           todayPaymentDue:todayPaymentDue,
           company_id: company_id,
-          status:status
+          status:4,
+          reason:reason
           }).save();    
           vendorid=0;          
           res.status(200).send({success: true,message:record});
@@ -332,4 +384,56 @@ export const updatePurchaseStatus = async (req, res) => {
     });
   }
 };
+
+export const getVendorUserId=async (req,res)=>{
+  try {
+    const user=req.user;
+    if (!user) {
+      return res.status(401).json({ success: false, message: "Unauthorized: User not found" });
+    }    
+    const { startDate,endDate } = req.body;
+    const start = new Date(startDate);
+    start.setHours(0, 0, 0, 0);
+    const end = new Date(endDate);
+    end.setHours(23, 59, 59, 999);
+    const records = await Purchase.find({
+      createdAt: { $gte: start, $lte: end },
+      vendoruserid: user._id.toString(),
+      paytype: "automatic",
+    });
+    if (!records.length) {
+      return res
+        .status(404)
+        .json({
+          success: false,
+          message: "No Purchases found for this user during this period"
+        });
+    } 
+  const statusNames={
+    0:"Pending",
+    1:"Received",
+    2:"Approved",
+    3:"Rejected"
+  } 
+  const updatedRecords=records.map((record)=>{
+    const recordObject=record.toObject();
+    recordObject.recordStatus = statusNames[record.status];
+    return recordObject
+  })
+
+    if(records){
+      return res
+        .status(200)
+        .json({
+          success: true,
+          message: "vendorUserId retrieved successfully",
+          updatedRecords
+        });
+    }
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({message:"Internal Server Error",success:false})
+    
+  }
+}
 

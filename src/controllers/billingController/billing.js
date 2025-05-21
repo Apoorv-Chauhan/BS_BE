@@ -14,7 +14,8 @@ let customerid=0;
 let company_id =0;let user_id=0;let customerdatavalue='';let userinfo='';let customer_phone='';let company_logo='';let company_name='';let company_address='';let company_gst='';let Outstanding_Payable='';let Outstanding_Receivable='';
 export const getCustomerByPhone = async (req, res) => {  
   try { 
-    const user1 = req.user;console.log(user1);
+    const user1 = req.user;
+    // console.log(user1);
     user_id=user1._id;
     const { phoneNumber } = req.params; 
       const customercheck = await Customer.findOne({ phoneNumber:phoneNumber,createdBy: user1._id });
@@ -59,7 +60,9 @@ const outOfStockItems = [];
 const productNotFoundItems = [];
 let totaldiscount=0;
 export const conformBill = async (req, res) => {
-  const { pdf,discountAmount,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,customer_number, items, customer_name, customer_email,customer_city} = req.body;
+  const {discountAmount,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,customer_number,customer_name, customer_email,customer_city} = req.body;
+  const pdf = req.file; 
+  const items = JSON.parse(req.body.items); 
 
   if(customerid==0){
     const customer = await Customer.findOne({
@@ -329,7 +332,7 @@ export  const getsalesreturns = async (req, res) => {
         attachments: [
           {
             filename: 'Techjose Invoice.pdf', 
-            content: pdf, 
+            content: pdf.buffer, 
             encoding: 'base64',
           },
         ],
