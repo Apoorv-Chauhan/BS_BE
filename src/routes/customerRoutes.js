@@ -7,6 +7,7 @@ import getCustomerById from '../controllers/customerController/getCustomerById.j
 import getsaleslist from '../controllers/customerController/getSalesList.js';
 import getSalesReturnList from '../controllers/customerController/getSalesReturnList.js';
 import customerDuePayment from '../controllers/customerController/customerDuePayment.js';
+import getCustomerDue from '../controllers/customerController/getCustomerDue.js';
 
 const router = express.Router();
 import protect from "../utils/authMiddleware.js";
@@ -20,6 +21,7 @@ router.delete('/deleteCustomer/:id',protect, deleteCustomer);
 router.post("/getsaleslist",protect,getsaleslist);
 router.post("/getSalesReturnList",protect,getSalesReturnList);
 router.post('/customerDuePayment',protect, customerDuePayment);
+router.get('/getCustomerDue',protect, getCustomerDue);
 
 
 
