@@ -24,7 +24,7 @@ B2bRouter.get('/vendor/getautomaticrecordsPurchaseReturns',protect, getautomatic
 B2bRouter.post('/getPurchaseList', protect, getPurchaseList);
 B2bRouter.post('/updatePurchaseStatus', protect, updatePurchaseStatus);
 
-B2bRouter.delete("/deletePurchase", protect, deletePurchase)
+B2bRouter.delete("/purchase", protect, deletePurchase)
 B2bRouter.get("/vendor/getVendorUserId", protect, getVendorUserId);
 
 
