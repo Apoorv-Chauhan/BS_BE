@@ -36,7 +36,6 @@ const customerDuePayment = async (req, res) => {
           message: 'Paid amount exceeds bill or customer due',
         });
       }
-
       bill.todayPaymentDue -= paidDue;
       bill.paidAmount += paidDue;
       await bill.save();

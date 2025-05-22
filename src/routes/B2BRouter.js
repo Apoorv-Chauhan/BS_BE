@@ -1,12 +1,14 @@
 import express from 'express'
 import { getB2bUser } from '../controllers/billingController/B2B/getUser.js'
 import { insetProduct } from '../controllers/billingController/B2B/inserProduct.js'
-import { getVendorByPhone,conformBill,PurchaseReturnBill,getautomaticrecordsPurchase,getautomaticrecordsPurchaseReturns,updatePurchaseStatus,getmanualrecordsPurchase } from "../controllers/billingController/B2B/vendorBilling.js";
+import { getVendorByPhone,conformBill,PurchaseReturnBill,getautomaticrecordsPurchase,getautomaticrecordsPurchaseReturns,updatePurchaseStatus,getmanualrecordsPurchase, getmanualrecordsPurchaseReturns, getB2BPurchase } from "../controllers/billingController/B2B/vendorBilling.js";
 import deletePurchase from "../controllers/billingController/B2B/deletePurchase.js";
 import { getPurchaseList } from "../controllers/billingController/B2B/getPurchaseList.js";
-import { getVendorUserId } from '../controllers/billingController/B2B/vendorBilling.js';
 import protect from "../utils/authMiddleware.js";
 import multer from "multer";
+
+import deletePurchaseReturn from '../controllers/billingController/B2B/deletePurchaseReturn.js';
+import { getPurchaseReturnList } from '../controllers/billingController/B2B/getPurchaseReturnList.js';
 
 const storage = multer.memoryStorage();
 const upload = multer({ storage });
@@ -22,10 +24,16 @@ B2bRouter.get('/vendor/getautomaticrecordsPurchase',protect, getautomaticrecords
 B2bRouter.get('/vendor/getmanualrecordsPurchase',protect, getmanualrecordsPurchase);
 B2bRouter.get('/vendor/getautomaticrecordsPurchaseReturns',protect, getautomaticrecordsPurchaseReturns);
 B2bRouter.post('/getPurchaseList', protect, getPurchaseList);
+B2bRouter.post('/getPurchaseReturnList', protect, getPurchaseReturnList);
 B2bRouter.post('/updatePurchaseStatus', protect, updatePurchaseStatus);
 
-B2bRouter.delete("/purchase", protect, deletePurchase)
+B2bRouter.delete("/deletePurchase", protect, deletePurchase)
 B2bRouter.get("/vendor/getVendorUserId", protect, getVendorUserId);
+B2bRouter.delete('/deletePurchaseReturn/:id', protect, deletePurchaseReturn);
+
+
+B2bRouter.get("/vendor/getB2BPurchase", protect, getB2BPurchase);
+B2bRouter.get('/vendor/getmanualrecordsPurchaseReturns',protect, getmanualrecordsPurchaseReturns);
 
 
 export default B2bRouter
