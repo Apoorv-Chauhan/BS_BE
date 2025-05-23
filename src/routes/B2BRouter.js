@@ -9,6 +9,7 @@ import multer from "multer";
 
 import deletePurchaseReturn from '../controllers/billingController/B2B/deletePurchaseReturn.js';
 import { getPurchaseReturnList } from '../controllers/billingController/B2B/getPurchaseReturnList.js';
+import getPurchaseByBill from '../controllers/billingController/B2B/getPurchaseByBill.js';
 
 const storage = multer.memoryStorage();
 const upload = multer({ storage });
@@ -26,8 +27,9 @@ B2bRouter.get('/vendor/getautomaticrecordsPurchaseReturns',protect, getautomatic
 B2bRouter.post('/getPurchaseList', protect, getPurchaseList);
 B2bRouter.post('/getPurchaseReturnList', protect, getPurchaseReturnList);
 B2bRouter.post('/updatePurchaseStatus', protect, updatePurchaseStatus);
+B2bRouter.get('/getPurchase', protect, getPurchaseByBill);
 
-B2bRouter.delete("/deletePurchase", protect, deletePurchase)
+B2bRouter.delete("/deletePurchase", protect, deletePurchase);
 
 B2bRouter.delete('/deletePurchaseReturn/:id', protect, deletePurchaseReturn);
 
