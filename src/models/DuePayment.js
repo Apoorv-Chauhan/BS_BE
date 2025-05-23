@@ -13,10 +13,6 @@ const customerDueHistorySchema = new mongoose.Schema({
     type: Number,
     required: true
   },
-  lastPaymentDate: {
-    type: Date,
-    default: Date.now
-  },
   paymentMethod: {
     type: String,
     enum: ['cash', 'online'],
@@ -26,6 +22,10 @@ const customerDueHistorySchema = new mongoose.Schema({
     type: Number,
     required: true
   },
+  date:{
+    type: Date,
+    default: Date.now
+  }
   
 }, {
   timestamps: true 
