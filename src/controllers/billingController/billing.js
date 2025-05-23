@@ -63,10 +63,14 @@ export const conformBill = async (req, res) => {
   const {discountAmount,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,customer_number,customer_name, customer_email,customer_city} = req.body;
   const pdf = req.file; 
   const items = JSON.parse(req.body.items); 
+  const user1 = req.user;
+  // console.log(user1);
+  user_id = user1._id;
+  company_id=user_id
 
   if(customerid==0){
     const customer = await Customer.findOne({
-      $and:[{ phoneNumber: customer_phone },{ createdBy: user_id }]
+      $and: [{ phoneNumber: customer_number }, { createdBy: user_id }],
     });
     if (!customer) {
       const customerdata = new Customer({

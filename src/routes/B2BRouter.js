@@ -29,7 +29,6 @@ B2bRouter.post('/updatePurchaseStatus', protect, updatePurchaseStatus);
 
 B2bRouter.delete("/deletePurchase", protect, deletePurchase)
 
-B2bRouter.get("/vendor/getVendorUserId", protect, getVendorUserId);
 B2bRouter.delete('/deletePurchaseReturn/:id', protect, deletePurchaseReturn);
 
 

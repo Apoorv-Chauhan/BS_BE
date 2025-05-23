@@ -10,7 +10,7 @@ import PurchasesReturn from "../../../models/PurchasesReturns.js";
 let vendorid=0;
 let Vendorrecordvalue;let userinfo='';
 let company_id =0;let user_id=0;let company_logo='';let company_name='';let company_address='';let company_gst='';let customerdatavalue;
-let currentdue=0;let vendorphone;let vendoruserid;
+let currentdue=0;let vendorphone;let vendorUserID;
 export const getVendorByPhone = async (req, res) => {
     try {
       const user1 = req.user;
@@ -24,7 +24,7 @@ export const getVendorByPhone = async (req, res) => {
       }else{
         vendorid=Vendorrec._id;     
         vendorphone=Vendorrec.phone;  
-        vendoruserid=Vendorrec.vendoruserid;
+        vendorUserID = Vendorrec.vendorUserID;
         Vendorrecordvalue=Vendorrec;
         const user = await User.findById(user_id);  
         userinfo=user;
@@ -54,7 +54,13 @@ export const getVendorByPhone = async (req, res) => {
   export const conformBill = async (req, res) => {
 
     const {status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,paytype} = req.body;
-    let { items } = req.body;
+    const items = JSON.parse(req.body.items);
+    // let items = req.body.items;  
+    console.log(paytype);
+    console.log(items);
+    // const user1 = req.user;
+    // user_id = user1._id;
+    
     const pdf = req.file; 
 
        for (const item of items) {
@@ -69,6 +75,9 @@ export const getVendorByPhone = async (req, res) => {
            }
          ]
        });
+       
+      //  console.log(product);
+       
   
        if (!product) {
          productNotFoundItems.push({
@@ -76,15 +85,18 @@ export const getVendorByPhone = async (req, res) => {
            pCode: item.product_code,
          });
          continue;
+        // return res.status(404).json({message:"No such product in database"})
        }
 
 
   //update product stock count 
-      if(status==1){
+      // if(paytye == "Manual"){
           let availablestock=(product.stock)-(item.qty);   
           product.stock = availablestock;
           await product.save();
-      }
+      // }
+      // console.log(product);
+      
       }
       items.forEach(item => {
         if (item.gst === 0 || item.gst === null) {
@@ -97,9 +109,9 @@ export const getVendorByPhone = async (req, res) => {
           delete item.discountAmount;  // Removes the 'gst' field from that item
         }
       });
-
+      // vendorphone=8754922353;
       //update product stock count 
-      if(status==1){
+      // if(paytype == "Manual"){
       const Vendorrec = await Vendor.findOne({
         $and:[{ phone: vendorphone },{ createdBy: user_id }]
       });
@@ -107,29 +119,30 @@ export const getVendorByPhone = async (req, res) => {
       
       let Outstanding_Payable=Vendorrec.Outstanding_Payable;
       let Outstanding_Receivable=Vendorrec.Outstanding_Receivable;
-       vendoruserid=Vendorrec.vendoruserid;
+      vendorUserID = Vendorrec.vendorUserID;
           Vendorrec.Outstanding_Payable = Number(todayPaymentDue)+Number(Outstanding_Payable);
           Vendorrec.Outstanding_Receivable = Number(Outstanding_Receivable)+Number(amountGiven);
           let totalSpend=Vendorrec.totalSpend;
           Vendorrec.totalSpend = Number(totalSpend)+Number(totalAmount);
       await Vendorrec.save();
-    }
-    console.log(vendoruserid);
+    // }
+    // console.log(vendorUserID);
     // Create the bill document    
     const record = await new Purchase({
-      bill_no:uuidv4(), 
+      bill_no: uuidv4(),
       vendor_id: vendorid,
-      vendoruserid:vendoruserid,
+      vendorUserID: vendorUserID,
       items: items,
-      totalItems:totalItems,
-      totalAmount:totalAmount,
-      paidAmount:amountGiven,
-      totalPaymentDue:totalPaymentDue,
-      todayPaymentDue:todayPaymentDue,
+      totalItems: totalItems,
+      totalAmount: totalAmount,
+      paidAmount: amountGiven,
+      totalPaymentDue: totalPaymentDue,
+      todayPaymentDue: todayPaymentDue,
       company_id: company_id,
-      status:status,
-      paytype:paytype
-      }).save();    
+      status: status,
+      paytype: paytype,
+    }).save();    
+      // console.log(record);
       vendorid=0;
          const transporter = nodemailer.createTransport({
             service: 'gmail', 
@@ -275,7 +288,7 @@ export const getVendorByPhone = async (req, res) => {
 
       export const PurchaseReturnBill = async (req, res) => { 
         const {billno,status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,reason} = req.body;
-        let items = req.body.items 
+        let items = req.body.items; 
         // items = JSON.parse(req.body.items); 
         const user_id=req.user._id
 
@@ -330,7 +343,6 @@ export const getVendorByPhone = async (req, res) => {
             });
             let vendorid = Vendorrec._id;
             let company_id = user_id;  
-              
 
           let Outstanding_Payable=Vendorrec.Outstanding_Payable;
           let Outstanding_Receivable=Vendorrec.Outstanding_Receivable;
@@ -356,6 +368,8 @@ export const getVendorByPhone = async (req, res) => {
           }).save();    
           vendorid=0;          
           res.status(200).send({success: true,message:record});
+          console.log(record);
+          
       
       }  
 export const updatePurchaseStatus = async (req, res) => {
@@ -417,7 +431,7 @@ export const getB2BPurchase=async (req,res)=>{
     end.setHours(23, 59, 59, 999);
     const records = await Purchase.find({
       createdAt: { $gte: start, $lte: end },
-      vendoruserid: user._id.toString(),
+      vendorUserID: user._id.toString(),
       paytype: "automatic",
     });
     if (!records.length) {
@@ -446,7 +460,7 @@ export const getB2BPurchase=async (req,res)=>{
         .status(200)
         .json({
           success: true,
-          message: "vendorUserId retrieved successfully",
+          message: "B2BPurchase retrieved successfully",
           updatedRecords
         });
     }
