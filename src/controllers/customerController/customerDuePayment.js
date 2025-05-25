@@ -4,7 +4,7 @@ import Bill from '../../models/Bill.js';
 
 const customerDuePayment = async (req, res) => {
   try {
-    const { billNo, customerId, paidDue, paymentMethod, pendingDue = 0 } = req.body;
+    const { billNo, customerId, paidDue, paymentMethod, pendingDue = 0, date } = req.body;
 
     if (!paidDue || paidDue <= 0 || !paymentMethod) {
       return res.status(400).json({
@@ -15,6 +15,7 @@ const customerDuePayment = async (req, res) => {
 
     let customer = null;
    // let bill = null;
+   const paymentDate = date? new Date(date) : new Date();
 
     if (billNo) {
     const  bill = await Bill.findOne({bill_no: billNo });
@@ -53,6 +54,7 @@ const customerDuePayment = async (req, res) => {
         paidDue,
         paymentMethod,
         pendingDue,
+        date: paymentDate,
       });
       await newPayment.save();
 
@@ -79,7 +81,6 @@ const customerDuePayment = async (req, res) => {
 
       let remaining = paidDue;
       const unpaidBills = await Bill.find({customer_id: customerId,todayPaymentDue: { $gt: 0 },}).sort({ createdAt: 1 });
-      console.log("that bill", unpaidBills);
 
       for (const billItem of unpaidBills) {
         if (remaining <= 0) break;
@@ -100,6 +101,7 @@ const customerDuePayment = async (req, res) => {
         paidDue,
         paymentMethod,
         pendingDue,
+        date: paymentDate,
       });
       await newPayment.save();
 
