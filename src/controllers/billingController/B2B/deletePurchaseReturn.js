@@ -3,15 +3,16 @@ import {Product} from '../../../models/Product.js';
 const deletePurchaseReturn= async (req, res) => {
   const billId = req.params.id;
   try {
+    const user = req.user;
+        if (!user) {
+            return res.status(401).json({ success: false, message: "Unauthorized: User not found" });
+        }
     const bill = await PurchasesReturn.findById(billId);
     
 
     if (!bill) {
       return res.status(404).json({ message: 'Bill not found' });
     }
-
-    
-    for (const item of bill.items) {
       
       const product = await Product.findOne({product_code:item.product_code});
       //console.log(item.product_code);
@@ -20,7 +21,6 @@ const deletePurchaseReturn= async (req, res) => {
         product.stock -= item.qty;
         await product.save();
       }
-    }
 
     
     await PurchasesReturn.findByIdAndDelete(billId);
