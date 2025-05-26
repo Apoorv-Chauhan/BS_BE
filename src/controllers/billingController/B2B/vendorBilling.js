@@ -57,9 +57,10 @@ export const getVendorByPhone = async (req, res) => {
     const items = JSON.parse(req.body.items);
     // let items = req.body.items;  
     console.log(paytype);
-    console.log(items);
+    // console.log(items);
     // const user1 = req.user;
     // user_id = user1._id;
+    // company_id=user_id;
     
     const pdf = req.file; 
 
@@ -90,11 +91,11 @@ export const getVendorByPhone = async (req, res) => {
 
 
   //update product stock count 
-      // if(paytye == "Manual"){
+      if(paytype == "Manual"){
           let availablestock=(product.stock)-(item.qty);   
           product.stock = availablestock;
           await product.save();
-      // }
+      }
       // console.log(product);
       
       }
@@ -111,11 +112,13 @@ export const getVendorByPhone = async (req, res) => {
       });
       // vendorphone=8754922353;
       //update product stock count 
-      // if(paytype == "Manual"){
       const Vendorrec = await Vendor.findOne({
         $and:[{ phone: vendorphone },{ createdBy: user_id }]
       });
-      console.log(vendorphone);
+      // vendorid = Vendorrec._id;
+      // Vendorrecordvalue = Vendorrec;
+      // console.log(vendorphone);
+      if(paytype == "Manual"){
       
       let Outstanding_Payable=Vendorrec.Outstanding_Payable;
       let Outstanding_Receivable=Vendorrec.Outstanding_Receivable;
@@ -125,7 +128,7 @@ export const getVendorByPhone = async (req, res) => {
           let totalSpend=Vendorrec.totalSpend;
           Vendorrec.totalSpend = Number(totalSpend)+Number(totalAmount);
       await Vendorrec.save();
-    // }
+    }
     // console.log(vendorUserID);
     // Create the bill document    
     const record = await new Purchase({
@@ -287,10 +290,10 @@ export const getVendorByPhone = async (req, res) => {
     
 
       export const PurchaseReturnBill = async (req, res) => { 
-        const {billno,status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,reason} = req.body;
-        let items = req.body.items; 
-        // items = JSON.parse(req.body.items); 
-        const user_id=req.user._id
+        const {billno,status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,reason,paytype} = req.body;
+        // let items = req.body.items; 
+        let items = JSON.parse(req.body.items); 
+        // const user_id=req.user._id
 
            for (const item of items) {
            const product = await Product.findOne({
@@ -312,11 +315,11 @@ export const getVendorByPhone = async (req, res) => {
              });
              continue;
            }
-          //if(status==4){
+          if(paytype=="Manual"){
               let availablestock=(product.stock)+(item.qty);   
               product.stock = availablestock;
               await product.save();
-         // }
+         }
           }
           items.forEach(item => {
             if (item.gst === 0 || item.gst === null) {
@@ -331,26 +334,27 @@ export const getVendorByPhone = async (req, res) => {
           });
 
 
-          
+          // vendorphone = 8754922353;
             //update product stock count 
             const Vendorrec = await Vendor.findOne({
               $and: [
                 {
-                  // phone: vendorphone ,
+                  phone: vendorphone ,
                   createdBy: user_id,
                 },
               ],
             });
-            let vendorid = Vendorrec._id;
-            let company_id = user_id;  
-
-          let Outstanding_Payable=Vendorrec.Outstanding_Payable;
-          let Outstanding_Receivable=Vendorrec.Outstanding_Receivable;
-              Vendorrec.Outstanding_Payable = Number(todayPaymentDue)-Number(Outstanding_Payable);
-              Vendorrec.Outstanding_Receivable = Number(Outstanding_Receivable)-Number(amountGiven);
-          let totalSpend=Vendorrec.totalSpend;
-              Vendorrec.totalSpend = Number(totalSpend)-Number(totalAmount);
-          await Vendorrec.save();
+            // let vendorid = Vendorrec._id;
+            // let company_id = user_id;  
+            if(paytype=="Manual"){
+              let Outstanding_Payable=Vendorrec.Outstanding_Payable;
+              let Outstanding_Receivable=Vendorrec.Outstanding_Receivable;
+                  Vendorrec.Outstanding_Payable = Number(todayPaymentDue)-Number(Outstanding_Payable);
+                  Vendorrec.Outstanding_Receivable = Number(Outstanding_Receivable)-Number(amountGiven);
+              let totalSpend=Vendorrec.totalSpend;
+                  Vendorrec.totalSpend = Number(totalSpend)-Number(totalAmount);
+              await Vendorrec.save();
+            }
        // } 
         // Create the bill document    
         const record = await new purchasesReturn({
