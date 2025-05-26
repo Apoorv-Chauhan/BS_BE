@@ -1,6 +1,10 @@
 import DuePayment from '../../models/DuePayment.js'; 
 
 const getCustomerDue = async (req, res) => {
+  const user = req.user;
+  if (!user) {
+    return res.status(401).json({ success: false, message: 'Unauthorized: User not found' });
+  }
   const { customerId } = req.body;
 
   if (!customerId) {

@@ -4,6 +4,10 @@ import Bill from '../../models/Bill.js';
 
 const customerDuePayment = async (req, res) => {
   try {
+    const user = req.user;
+        if (!user) {
+            return res.status(401).json({ success: false, message: "Unauthorized: User not found" });
+        }
     const { billNo, customerId, paidDue, paymentMethod, pendingDue = 0, date } = req.body;
 
     if (!paidDue || paidDue <= 0 || !paymentMethod) {

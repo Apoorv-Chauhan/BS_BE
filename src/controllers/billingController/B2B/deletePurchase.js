@@ -5,6 +5,10 @@ import Purchase  from "../../../models/Purchase.js";
 
 const deletePurchase =async (req, res) =>{
     try{
+        const user = req.user;
+        if (!user) {
+            return res.status(401).json({ success: false, message: 'Unauthorized: User not found' });
+        }
         const { id }= req.body;
         console.log(id);
         const purchase =await Purchase.findById(id);
