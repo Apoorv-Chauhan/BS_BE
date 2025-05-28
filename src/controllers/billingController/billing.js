@@ -74,11 +74,14 @@ export const conformBill = async (req, res) => {
     });
     if (!customer) {
       const customerdata = new Customer({
-        name:customer_name,
-        phoneNumber:customer_number,
-        email:customer_email,
-        city:customer_city,
-        createdBy:user_id
+        name: customer_name,
+        phoneNumber: customer_number,
+        email: customer_email,
+        city: customer_city,
+        createdBy: user_id,
+        Outstanding_Payable: 0,
+        Outstanding_Receivable: 0,
+        totalSpend:0
       });
 
       await customerdata.save();     
@@ -181,7 +184,7 @@ export const conformBill = async (req, res) => {
         //   },
           attachments: [{
             filename: 'Techjose Invoice.pdf',
-            content: pdf, // base64 string
+            content: pdf.buffer, // base64 string
             encoding: 'base64',
             contentType: 'application/pdf'
           }]

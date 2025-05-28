@@ -1,5 +1,5 @@
 import express from "express";
-import { createSalesReturn, searchSalesReturn, getAllSalesReturns , getSalesReturnByProductId,} from "../controllers/salesReturnController/SalesReturn.js";
+import { createSalesReturn, searchSalesReturn, getAllSalesReturns , getSalesReturnByProductId,} from "../controllers/salesReturnController/salesReturn.js";
 import deletesalesreturn from "../controllers/salesReturnController/deletesalesreturn.js";
 const router = express.Router();
 import protect from "../utils/authMiddleware.js";

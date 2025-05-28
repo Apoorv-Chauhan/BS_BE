@@ -54,8 +54,8 @@ export const getVendorByPhone = async (req, res) => {
   export const conformBill = async (req, res) => {
 
     const {status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,paytype} = req.body;
-    const items = JSON.parse(req.body.items);
-    // let items = req.body.items;  
+    // const items = JSON.parse(req.body.items);
+    let items = req.body.items;  
     console.log(paytype);
     // console.log(items);
     // const user1 = req.user;
