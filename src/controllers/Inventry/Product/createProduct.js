@@ -8,9 +8,7 @@ const createProduct = async (req, res) => {
     const user = req.user; // Populated by middleware
 
     if (!user) {
-      return res
-        .status(401)
-        .json({ success: false, error: "Unauthorized access" });
+      return res.status(401).json({ success: false, error: "Unauthorized access" });
     }
 
     const {
@@ -39,9 +37,7 @@ const createProduct = async (req, res) => {
     if (brand_id) {
       brand = await Brand.findOne({ _id: brand_id, createdBy: user._id });
       if (!brand) {
-        return res
-          .status(404)
-          .json({ success: false,message: "Brand not found or not associated with your user" });
+        return res.status(404).json({ success: false,message: "Brand not found or not associated with your user" });
       }
     }
 
@@ -88,7 +84,10 @@ const createProduct = async (req, res) => {
           .end(req.file.buffer);
       });
     }
-
+    const existingProduct =await Product.findOne({pname});
+    if(existingProduct) {
+      return res.status(400).json({msg:"Product already exists"});
+    }
     const product = new Product({
       user_uuid: user._id, // Fixed user_uuid issue
       pname,

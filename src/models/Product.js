@@ -7,6 +7,7 @@ const ProductSchema = new mongoose.Schema({
     id: { type: mongoose.Schema.Types.ObjectId, ref: "Brand" },
     name: { type: String },
   },
+   items: { type: Array, required: true },
   barcode_symbology: { type: String },
   product_code: { type: String },
   purchase_price: { type: Number, required: true },

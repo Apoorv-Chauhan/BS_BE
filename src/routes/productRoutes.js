@@ -18,12 +18,7 @@ router.post("/select/:uuid", selectProduct);
 
 router.get("/:productId", getProductById);
 router.post("/create", protect, upload.single("p_image"), createProduct);
-router.put(
-  "/product/:productId",
-  protect,
-  upload.single("p_image"),
-  updateProduct
-);
+router.put("/product/:productId",protect,upload.single("p_image"),updateProduct);
 
 router.get("/", protect, getAllProducts);
 
