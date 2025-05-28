@@ -166,13 +166,49 @@ export const getSalesReturnByProductId = async (req, res) => {
   }
 };
 
-//getall product
+// //getall product
+// export const getAllSalesReturns = async (req, res) => {
+//   try {
+//     const salesReturns = await SalesReturn.find().populate(
+//       "product.id",
+//       "pname product_code" // Only include pname and product_code
+//     );
+
+//     if (!salesReturns || salesReturns.length === 0) {
+//       return res
+//         .status(200)
+//         .json({ success: false, message: "No sales returns found!" });
+//     }
+
+//     // Transform the response to include only the required fields
+//     const optimizedData = salesReturns.map((salesReturn) => {
+//       const { billno, bill_date, customer_name, quantity, reason, product } =
+//         salesReturn.toObject();
+//       return {
+//         billno,
+//         bill_date,
+//         customer_name,
+//         product_name: product.id.pname,
+//         product_code: product.id.product_code,
+//         quantity,
+//         reason,
+//       };
+//     });
+
+//     res.status(200).json({
+//       success: true,
+//       message: "Sales returns retrieved successfully!",
+//       data: optimizedData,
+//     });
+//   } catch (error) {
+//     console.error("Error in getAllSalesReturns:", error);
+//     res.status(500).json({ message: "An error occurred!", error });
+//   }
+// };
+
 export const getAllSalesReturns = async (req, res) => {
   try {
-    const salesReturns = await SalesReturn.find().populate(
-      "product.id",
-      "pname product_code" // Only include pname and product_code
-    );
+    const salesReturns = await SalesReturn.find()
 
     if (!salesReturns || salesReturns.length === 0) {
       return res
@@ -180,25 +216,10 @@ export const getAllSalesReturns = async (req, res) => {
         .json({ success: false, message: "No sales returns found!" });
     }
 
-    // Transform the response to include only the required fields
-    const optimizedData = salesReturns.map((salesReturn) => {
-      const { billno, bill_date, customer_name, quantity, reason, product } =
-        salesReturn.toObject();
-      return {
-        billno,
-        bill_date,
-        customer_name,
-        product_name: product.id.pname,
-        product_code: product.id.product_code,
-        quantity,
-        reason
-      };
-    });
-
     res.status(200).json({
       success: true,
       message: "Sales returns retrieved successfully!",
-      data: optimizedData,
+      data: salesReturns,
     });
   } catch (error) {
     console.error("Error in getAllSalesReturns:", error);
