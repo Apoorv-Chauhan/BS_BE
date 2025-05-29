@@ -11,7 +11,7 @@ const createProduct = async (req, res) => {
       return res.status(401).json({ success: false, error: "Unauthorized access" });
     }
 
-    const {
+    const { 
       pname,
       brand_id,
       barcode_symbology,
@@ -31,6 +31,14 @@ const createProduct = async (req, res) => {
         messaage: "Missing required fields: pname, purchase_price, selling_price, gst_percent, stock",
       });
     }
+// Check for duplicate pname for the same user
+    // const existingProduct = await Product.findOne({ pname, createdBy: user._id });
+    // if (existingProduct) {
+    //   return res.status(409).json({
+    //     success: false,
+    //     message: "You already have a product with this name.",
+    //   });
+    // }
 
     // Fetch brand if provided
     let brand = null;
@@ -83,10 +91,6 @@ const createProduct = async (req, res) => {
           )
           .end(req.file.buffer);
       });
-    }
-    const existingProduct =await Product.findOne({pname});
-    if(existingProduct) {
-      return res.status(400).json({msg:"Product already exists"});
     }
     const product = new Product({
       user_uuid: user._id, // Fixed user_uuid issue
