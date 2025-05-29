@@ -54,8 +54,8 @@ export const getVendorByPhone = async (req, res) => {
   export const conformBill = async (req, res) => {
 
     const {status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,paytype} = req.body;
-    // const items = JSON.parse(req.body.items);
-    let items = req.body.items;  
+    const items = JSON.parse(req.body.items);
+    // let items = req.body.items;  
     console.log(paytype);
     // console.log(items);
     // const user1 = req.user;
@@ -349,7 +349,7 @@ export const getVendorByPhone = async (req, res) => {
             if(paytype=="Manual"){
               let Outstanding_Payable=Vendorrec.Outstanding_Payable;
               let Outstanding_Receivable=Vendorrec.Outstanding_Receivable;
-                  Vendorrec.Outstanding_Payable = Number(todayPaymentDue)-Number(Outstanding_Payable);
+                  Vendorrec.Outstanding_Payable = Number(Outstanding_Payable)-Number(todayPaymentDue);
                   Vendorrec.Outstanding_Receivable = Number(Outstanding_Receivable)-Number(amountGiven);
               let totalSpend=Vendorrec.totalSpend;
                   Vendorrec.totalSpend = Number(totalSpend)-Number(totalAmount);
@@ -368,11 +368,12 @@ export const getVendorByPhone = async (req, res) => {
           todayPaymentDue:todayPaymentDue,
           company_id: company_id,
           status:4,
-          reason:reason
+          reason:reason,
+          paytype:paytype
           }).save();    
           vendorid=0;          
           res.status(200).send({success: true,message:record});
-          console.log(record);
+          // console.log(record);
           
       
       }  
