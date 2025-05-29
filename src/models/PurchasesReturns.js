@@ -25,7 +25,8 @@ const PurchasesReturnSchema = new Schema(
     todayPaymentDue: { type: Number },
     totalPaymentDue: { type: Number },
     status:{type: Number},
-    reason:{ type: String}
+    reason:{ type: String},
+    paytype:{type:String}
   },
   { timestamps: true, }
 );

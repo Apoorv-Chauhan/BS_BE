@@ -206,8 +206,11 @@ export const conformBill = async (req, res) => {
 let availablestock=0;
  
       export const SalesReturnbill = async (req, res) => { 
-        const {billno,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue} = req.body;
-        let { items } = req.body;
+        const {billno,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,reason} = req.body;
+        // let { items } = req.body;
+        let items = JSON.parse(req.body.items); 
+        // const user_id=req.user._id
+        // company_id=user_id
       
            for (const item of items) {
            const product = await Product.findOne({
@@ -247,14 +250,18 @@ let availablestock=0;
               delete item.discountAmount; 
             }
           });
+          // customer_phone=9101011010;
               //update product stock count 
             const customerupdaterec = await Customer.findOne({
               $and:[{ phoneNumber: customer_phone },{ createdBy: user_id }]
            });
+            // customerid = customerupdaterec._id;
            if (customerupdaterec) {
             Outstanding_Payable=customerupdaterec.Outstanding_Payable;
             Outstanding_Receivable=customerupdaterec.Outstanding_Receivable;
-            customerupdaterec.Outstanding_Payable = Number(todayPaymentDue)-Number(Outstanding_Payable);
+            customerupdaterec.Outstanding_Payable =
+              Number(Outstanding_Payable) -
+              Number(todayPaymentDue);
             customerupdaterec.Outstanding_Receivable = Number(Outstanding_Receivable)-Number(amountGiven);
                 let totalSpend=customerupdaterec.totalSpend;
                 customerupdaterec.totalSpend = Number(totalSpend)-Number(totalAmount);
@@ -270,13 +277,14 @@ let availablestock=0;
           bill_no:billno, 
           customer_id: customerid,
           items: items,
-          totalItems:totalItems,
-          totalAmount:totalAmount,
-          paidAmount:amountGiven,
-          totalPaymentDue:totalPaymentDue,
-          todayPaymentDue:todayPaymentDue,
+          totalItems: totalItems,
+          totalAmount: totalAmount,
+          paidAmount: amountGiven,
+          totalPaymentDue: totalPaymentDue,
+          todayPaymentDue: todayPaymentDue,
           company_id: company_id,
-          }).save();    
+          reason: reason,
+        }).save();    
           customerid=0;          
           res.status(200).send({success: true,message:record});
       }
