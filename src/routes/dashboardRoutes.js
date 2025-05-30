@@ -1,0 +1,19 @@
+import express from "express"
+import protect from "../utils/authMiddleware.js"
+import getRevenueByDate from "../controllers/dashboardController/getRevenueByDate.js"
+import getTotalRevenue from "../controllers/dashboardController/getTotalRevenue.js";
+import getRevenueByPeriod from "../controllers/dashboardController/getRevenueByPeriod.js";
+import getTotalCustomer from "../controllers/dashboardController/getTotalCustomer.js";
+import getCustomerByDate from "../controllers/dashboardController/getCustomerByDate.js";
+import getProfitByDate from "../controllers/dashboardController/getProfitByDate.js";
+
+const router=express.Router()
+
+router.get("/getRevenueByDate", protect, getRevenueByDate);
+router.get("/getTotalRevenue", protect, getTotalRevenue);
+router.get("/getRevenueByPeriod", protect, getRevenueByPeriod);
+router.get("/getTotalCustomer", protect, getTotalCustomer);
+router.get("/getCustomerByDate", protect, getCustomerByDate);
+router.get("/getProfitByDate", protect, getProfitByDate);
+
+export default router

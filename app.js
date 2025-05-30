@@ -23,6 +23,7 @@ import salesRoutes from "./src/routes/salesRoutes.js";
 import employeeRoutes from "./src/routes/employeeRoutes.js";
 import withdrawRoutes from "./src/routes/withdrawalRoutes.js"
 import productqtyRoute from "./src/routes/productqtyRoutes.js";
+import dashboardRoutes from "./src/routes/dashboardRoutes.js";
 
 const port = process.env.PORT || 5000;
 
@@ -69,6 +70,7 @@ app.use("/api/getAllWithdrawals/v1", withdrawRoutes);
 app.use("/api/getWithdrawById/v1", withdrawRoutes);
 app.use("/api/updateWithdrawal/v1", withdrawRoutes);
 app.use("/api/getAllProductQty/v1",productqtyRoute);
+app.use("/api/dashboard/v1",dashboardRoutes)
 
 // Start server
 async function startServer() {
