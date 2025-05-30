@@ -1,59 +1,51 @@
-import vendorDue from '../../models/vendorDue.js';
-import Vendor from '../../models/Vendor.js';
-import Bill from '../../models/Bill.js';
+import Vendor from "../../models/Vendor.js";
+import Purchase from "../../models/Purchase.js";
+import vendorDue from "../../models/vendorDue.js";
 
 const vendorDuePayment = async (req, res) => {
   try {
-    const user = req.user;
-        if (!user) {
-            return res.status(401).json({ success: false, message: "Unauthorized: User not found" });
-        }
-    const { billNo, vendorId, paidDue, paymentMethod, pendingDue = 0, date } = req.body;
+    const { billNo, vendorId, paidDue, paymentMethod, pendingDue, date } = req.body;
 
-    if (!paidDue || paidDue <= 0 || !paymentMethod) {
+    if (!paidDue || paidDue <= 0 || !paymentMethod || (!billNo && !vendorId)) {
       return res.status(400).json({
         success: false,
-        message: 'Paid amount and payment method are required',
+        message: "Required fields: paidDue, paymentMethod, and either billNo or vendorId.",
       });
     }
 
-    let customer = null;
-   // let bill = null;
-   const paymentDate = date? new Date(date) : new Date();
+    const paymentDate = date ? new Date(date) : new Date();
 
+    // SCENARIO 1: Payment by billNo
     if (billNo) {
-    const  bill = await Bill.findOne({bill_no: billNo });
-      if (!bill || bill.todayPaymentDue <= 0) {
-        return res.status(404).json({
-          success: false,
-          message: 'Bill not found or has no due amount',
-        });
+      const bill = await Purchase.findOne({ bill_no: billNo });
+
+      if (!bill) {
+        return res.status(404).json({ success: false, message: "Bill not found" });
       }
-     
-      const vendor = await Vendor.findOne({vendorUserID:bill.customer_id});
-      console.log(vendor);
+
+      const vendor = await Vendor.findById(bill.vendor_id);
       if (!vendor) {
-        return res.status(404).json({ success: false, message: 'Vendor not found' });
+        return res.status(404).json({ success: false, message: "Vendor not found" });
       }
+
       if (paidDue > bill.todayPaymentDue || paidDue > vendor.Outstanding_Payable) {
         return res.status(400).json({
           success: false,
-          message: 'Paid amount exceeds bill or customer due',
+          message: "Paid amount exceeds due amounts.",
         });
       }
+
+      // Update Purchase
       bill.todayPaymentDue -= paidDue;
       bill.paidAmount += paidDue;
       await bill.save();
-      console.log('bill');
-      // console.log('Bill updated:', bill.todayPaymentDue);
-      // console.log('Paid amount:', bill.paidAmount);
 
+      // Update Vendor
       vendor.Outstanding_Payable -= paidDue;
       vendor.Outstanding_Receivable += paidDue;
       await vendor.save();
 
       const newPayment = new vendorDue({
-        vendorId: vendor.vendorUserID,
         billNo,
         paidDue,
         paymentMethod,
@@ -64,36 +56,41 @@ const vendorDuePayment = async (req, res) => {
 
       return res.status(200).json({
         success: true,
-        message: 'Payment recorded for specific bill',
-        updatedCustomer: customer,
-        updatedBill: bill,
+        message: "Payment applied to specific bill",
+        bill,
+        vendor,
       });
     }
 
+    // SCENARIO 2: Payment by vendorId
     if (vendorId) {
-      const vendor = await Vendor.findOne({vendorUserID:vendorId});
+      const vendor = await Vendor.findOne({ _id: vendorId });
       if (!vendor) {
-        return res.status(404).json({ success: false, message: 'Vendor not found' });
+        return res.status(404).json({ success: false, message: "Vendor not found" });
       }
 
       if (paidDue > vendor.Outstanding_Payable) {
         return res.status(400).json({
           success: false,
-          message: 'Paid amount exceeds vendor due',
+          message: "Paid amount exceeds vendor's outstanding payable.",
         });
       }
 
       let remaining = paidDue;
-      const unpaidBills = await Bill.find({customer_id: vendorId,todayPaymentDue: { $gt: 0 },}).sort({ createdAt: 1 });
 
-      for (const billItem of unpaidBills) {
+      const unpaidBills = await Purchase.find({
+        vendor_id: vendor._id.toString(),
+        todayPaymentDue: { $gt: 0 }
+      }).sort({ createdAt: 1 });
+
+      for (let bill of unpaidBills) {
         if (remaining <= 0) break;
 
-        const deductAmount = Math.min(remaining, billItem.todayPaymentDue);
-        billItem.todayPaymentDue -= deductAmount;
-        billItem.paidAmount += deductAmount;
-        remaining -= deductAmount;
-        await billItem.save();
+        const deduct = Math.min(remaining, bill.todayPaymentDue);
+        bill.todayPaymentDue -= deduct;
+        bill.paidAmount += deduct;
+        remaining -= deduct;
+        await bill.save();
       }
 
       vendor.Outstanding_Payable -= paidDue;
@@ -101,7 +98,7 @@ const vendorDuePayment = async (req, res) => {
       await vendor.save();
 
       const newPayment = new vendorDue({
-        vendorId,
+        vendorId: vendor._id,
         paidDue,
         paymentMethod,
         pendingDue,
@@ -111,21 +108,21 @@ const vendorDuePayment = async (req, res) => {
 
       return res.status(200).json({
         success: true,
-        message: 'Payment recorded and applied to oldest bills',
-        updatedCustomer: customer,
+        message: "Payment applied across unpaid bills",
+        updatedVendor: vendor,
       });
     }
 
     return res.status(400).json({
       success: false,
-      message: 'Either billNo or customerId is required',
+      message: "billNo or vendorId is required.",
     });
 
   } catch (error) {
-    console.error('Error processing payment:', error);
+    console.error("Payment error:", error);
     res.status(500).json({
       success: false,
-      message: 'Internal Server Error',
+      message: "Server error",
     });
   }
 };

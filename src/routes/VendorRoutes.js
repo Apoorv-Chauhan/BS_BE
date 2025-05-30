@@ -8,6 +8,7 @@ import protect from "../utils/authMiddleware.js";
 import purchaseList from '../controllers/vendorController/purchaseList.js';
 import purchaseReturnList from '../controllers/vendorController/purchaseReturnList.js';
 import vendorDuePayment from '../controllers/vendorController/vendorDuePayment.js';
+import getVendorDue from '../controllers/vendorController/getVendorDue.js';
 
 const vendorRoute = express.Router();
 
@@ -19,5 +20,6 @@ vendorRoute.delete("/deleteVendor/:id",protect, deleteVendor)
 vendorRoute.get("/purchaseList",protect, purchaseList)
 vendorRoute.get("/purchaseReturnList",protect, purchaseReturnList)
 vendorRoute.post("/vendorDue", protect, vendorDuePayment)
+vendorRoute.get("/getVendorDue", protect,getVendorDue);
 
 export default vendorRoute

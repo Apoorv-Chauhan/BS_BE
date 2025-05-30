@@ -5,7 +5,7 @@ const PurchaseSchema = new Schema(
   {
     bill_no: { type: String, unique: true },
     company_id: { type: Schema.Types.ObjectId, ref: 'User' },
-    vendor_id: { type: Schema.Types.ObjectId, ref: 'Vendor' },
+    vendor_id: { type: String, ref: 'Vendor' },
     items: [
       {
         p_name: { type: String },

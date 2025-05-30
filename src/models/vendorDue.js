@@ -6,8 +6,8 @@ const VendorDueHistorySchema = new mongoose.Schema({
     ref: 'bills'
   },
   vendorId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Customer',
+    type: String,
+    ref: 'Vendor',
   },
   paidDue: {
     type: Number,
