@@ -18,7 +18,7 @@ router.post("/getsalesreturns", protect, getsalesreturns);
 
 // router.get('/download-invoice/:billId', downloadInvoice);
 router.get('/generateinvoicepdf/:billid',protect, downloadInvoice);
-router.get('/bills', protect, getAllBills);
+router.get('/getBill', protect, getAllBills);
 
 
 export default router;

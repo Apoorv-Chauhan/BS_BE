@@ -2,6 +2,10 @@ import vendorDue from '../../models/vendorDue.js';
 
 const getVendorDue = async (req, res) => {
   try {
+    const user = req.user;
+     if (!user) {
+        return res.status(401).json({ success: false, message: "Unauthorized: User not found" });
+      }
     const { vendorId } = req.body;
 
     if (!vendorId) {

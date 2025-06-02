@@ -11,6 +11,7 @@ import getCustomerDue from '../controllers/customerController/getCustomerDue.js'
 
 const router = express.Router();
 import protect from "../utils/authMiddleware.js";
+import customerDueDashboard from '../controllers/customerController/customerDueDashboard.js';
 
 
 router.post('/createCustomer',protect, createCustomer);
@@ -22,6 +23,7 @@ router.post("/getsaleslist",protect,getsaleslist);
 router.post("/getSalesReturnList",protect,getSalesReturnList);
 router.post("/customerDuePayment/:customerId", protect, customerDuePayment);
 router.get('/getCustomerDue',protect, getCustomerDue);
+router.get('/customerDueDashboard',protect, customerDueDashboard);
 
 
 
