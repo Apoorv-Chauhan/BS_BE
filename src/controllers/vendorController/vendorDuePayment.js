@@ -4,6 +4,10 @@ import vendorDue from "../../models/vendorDue.js";
 
 const vendorDuePayment = async (req, res) => {
   try {
+    const user = req.user;
+     if (!user) {
+        return res.status(401).json({ success: false, message: "Unauthorized: User not found" });
+      }
     const { billNo, vendorId, paidDue, paymentMethod, pendingDue, date } = req.body;
 
     if (!paidDue || paidDue <= 0 || !paymentMethod || (!billNo && !vendorId)) {
