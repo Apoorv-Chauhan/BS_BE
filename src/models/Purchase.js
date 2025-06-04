@@ -26,7 +26,7 @@ const PurchaseSchema = new Schema(
     totalPaymentDue: { type: Number },
     status:{type: Number},
     paytype:{type: String},
-    vendoruserid:{type: String} 
+    vendorUserID:{type: String} 
   },
   { timestamps: true, }
 );
