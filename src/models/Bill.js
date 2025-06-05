@@ -31,6 +31,7 @@ const BillSchema = new Schema(
     todayPaymentDue: { type: Number },
     totalPaymentDue: { type: Number },
     totalDiscount:{ type: Number },
+    paymentStatus: { type: String, default: "Unpaid" },
   },
   { timestamps: true, }
 );
