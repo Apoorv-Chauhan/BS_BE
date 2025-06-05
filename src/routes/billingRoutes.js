@@ -1,5 +1,6 @@
 import express from "express";
-import { conformBill , getCustomerByPhone, downloadInvoice,SalesReturnbill,getsalesreturns} from "../controllers/billingController/billing.js";
+import { conformBill , getCustomerByPhone, downloadInvoice,SalesReturnbill,getsalesreturns,razorpayWebhook} from "../controllers/billingController/billing.js";
+import { createPaymentLink } from "../controllers/billingController/razorpayController.js";
 import protect from "../utils/authMiddleware.js";
 import multer from "multer";
 import getAllBills from '../controllers/billingController/getAllBill.js';
@@ -19,6 +20,7 @@ router.post("/getsalesreturns", protect, getsalesreturns);
 // router.get('/download-invoice/:billId', downloadInvoice);
 router.get('/generateinvoicepdf/:billid',protect, downloadInvoice);
 router.get('/bills', protect, getAllBills);
-
+router.post("/payment-link", createPaymentLink)
+router.post("/razorpay/webhook", protect, razorpayWebhook);
 
 export default router;
