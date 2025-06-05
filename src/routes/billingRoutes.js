@@ -22,5 +22,6 @@ router.get('/generateinvoicepdf/:billid',protect, downloadInvoice);
 router.get('/bills', protect, getAllBills);
 router.post("/payment-link", createPaymentLink)
 router.post("/razorpay/webhook", protect, razorpayWebhook);
+router.get('/getBill', protect, getAllBills);
 
 export default router;
