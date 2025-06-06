@@ -45,7 +45,7 @@ export const createSalesReturn = async (req, res) => {
     await salesReturn.save();
 
     const responseData = {
-      billno: salesReturn.billno,
+      billno: salesReturn.bill_no,
       bill_date: salesReturn.bill_date,
       customer_name: salesReturn.customer_name,
       product_name: salesReturn.product.name,

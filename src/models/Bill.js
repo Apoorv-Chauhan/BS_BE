@@ -31,9 +31,10 @@ const BillSchema = new Schema(
     todayPaymentDue: { type: Number },
     totalPaymentDue: { type: Number },
     totalDiscount:{ type: Number },
+    paymentStatus: { type: String, default: "Unpaid" },
   },
   { timestamps: true, }
 );
 
-const Bill = mongoose.model('Bill', BillSchema);
+const Bill = mongoose.model('Bill',BillSchema);
 export default  Bill;

@@ -1,13 +1,22 @@
 import Bill from "../../models/Bill.js";
 import { Product } from "../../models/Product.js";
+import mongoose from "mongoose";
 
 const deleteSales = async (req, res) => {
-  const billId = req.params.id;
-  console.log(billId);
+  const billId =req.params.id;
+  console.log("billId:" ,billId);
+  
+  if (!mongoose.Types.ObjectId.isValid(billId)) {
+    //console.log(billId);
+    return res.status(400).json({ message: "Invalid bill ID" });
+  }
+  
   try {
     const bill = await Bill.findById(billId);
+    console.log("bill found:", bill);
 
     if (!bill) {
+      console.log(bill);
       return res.status(404).json({ message: "Bill not found" });
     }
 
