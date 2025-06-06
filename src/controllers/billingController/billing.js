@@ -8,6 +8,7 @@ import { generateInvoicePDF } from "./template/invoiceTemplate.js";
 import { v4 as uuidv4 } from 'uuid';
 import nodemailer from 'nodemailer';
 import mongoose from 'mongoose';
+import {getNextBillNumberWithRetry} from "../billingController/billNumberGenerator.js"
 
 
 let customerid=0;
@@ -63,6 +64,7 @@ export const conformBill = async (req, res) => {
   const {discountAmount,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,customer_number,customer_name, customer_email,customer_city} = req.body;
   const pdf = req.file; 
   const items = JSON.parse(req.body.items); 
+  // const items = req.body.items; 
   const user1 = req.user;
   // console.log(user1);
   user_id = user1._id;
@@ -81,7 +83,8 @@ export const conformBill = async (req, res) => {
         createdBy: user_id,
         Outstanding_Payable: 0,
         Outstanding_Receivable: 0,
-        totalSpend:0
+        totalSpend: 0,
+        shopkeeperdue:0
       });
 
       await customerdata.save();     
@@ -138,7 +141,19 @@ export const conformBill = async (req, res) => {
     Outstanding_Payable=customerupdate.Outstanding_Payable;
     Outstanding_Receivable=customerupdate.Outstanding_Receivable;
         customerupdate.Outstanding_Payable = Number(todayPaymentDue)+Number(Outstanding_Payable);
-        customerupdate.Outstanding_Receivable = Number(Outstanding_Receivable)+Number(amountGiven);
+        if (
+          customerupdate.shopkeeperdue > 0
+        ){
+          customerupdate.shopkeeperdue =
+            customerupdate.shopkeeperdue - customerupdate.Outstanding_Payable;
+            if(customerupdate.shopkeeperdue < 0){
+              customerupdate.Outstanding_Payable =
+                -customerupdate.shopkeeperdue;
+                customerupdate.shopkeeperdue=0
+            }
+        }
+          customerupdate.Outstanding_Receivable =
+            Number(Outstanding_Receivable) + Number(amountGiven);
         let totalSpend=customerupdate.totalSpend;
         customerupdate.totalSpend = Number(totalSpend)+Number(totalAmount);
           await customerupdate.save();
@@ -146,8 +161,10 @@ export const conformBill = async (req, res) => {
             return res.status(400).json({ success: false, error: "Invalid items format" });
           }
   // Create the bill document    
+  const bill_no = await getNextBillNumberWithRetry();
   const record = await new Bill({
-    bill_no:uuidv4(), 
+    // bill_no:uuidv4(),
+    bill_no, 
     customer_id: customerid,
     customer_name: customerdatavalue.name,
     customer_number: customer_number,
@@ -198,7 +215,7 @@ export const conformBill = async (req, res) => {
         console.error('Error details:', error.stack);
       }
     await downloadInvoice(customerdatavalue.email, pdf);
-    res.status(200).send({success: false,message:record});
+    res.status(200).send({success: true,message:record});
 }
 
 
@@ -250,7 +267,7 @@ let availablestock=0;
               delete item.discountAmount; 
             }
           });
-          // customer_phone=9101011010;
+          // customer_phone=8754922353;
               //update product stock count 
             const customerupdaterec = await Customer.findOne({
               $and:[{ phoneNumber: customer_phone },{ createdBy: user_id }]
@@ -262,7 +279,16 @@ let availablestock=0;
             customerupdaterec.Outstanding_Payable =
               Number(Outstanding_Payable) -
               Number(todayPaymentDue);
-            customerupdaterec.Outstanding_Receivable = Number(Outstanding_Receivable)-Number(amountGiven);
+              if (customerupdaterec.Outstanding_Payable > 0){  customerupdaterec.Outstanding_Payable =
+                customerupdaterec.Outstanding_Payable;}
+              if (customerupdaterec.Outstanding_Payable < 0) {
+                customerupdaterec.shopkeeperdue =
+                  -customerupdaterec.Outstanding_Payable;
+              }
+              if (customerupdaterec.Outstanding_Payable < 0)
+                 customerupdaterec.Outstanding_Payable=0;
+              customerupdaterec.Outstanding_Receivable =
+                Number(Outstanding_Receivable) - Number(amountGiven);
                 let totalSpend=customerupdaterec.totalSpend;
                 customerupdaterec.totalSpend = Number(totalSpend)-Number(totalAmount);
                   await customerupdaterec.save();

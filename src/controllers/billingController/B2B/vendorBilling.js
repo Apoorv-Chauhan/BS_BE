@@ -187,17 +187,16 @@ export const getVendorByPhone = async (req, res) => {
   
           let company_id = user._id;console.log(company_id);
 
-          const { date } = req.body; 
+          const { start, end } = req.body; 
          
-          const start = new Date(date); // e.g. "2025-04-16"
-          start.setHours(0, 0, 0, 0);
-          
-          const end = new Date(date);
-          end.setHours(23, 59, 59, 999);
+          const fromDate = new Date(start);
+          const toDate = new Date(end);
+          fromDate.setHours(0, 0, 0, 0);
+          toDate.setHours(23, 59, 59, 999); 
           const records = await Purchase.find({
-            createdAt: { $gte: start, $lte: end },
-            paytype:'automatic',
-            company_id: company_id
+            createdAt: { $gte: fromDate, $lte: toDate },
+            paytype: "automatic",
+            company_id: company_id,
           });
           if (!records.length) {
               return res.status(404).json({ success: false, message: "No purchases found for this user"});
@@ -225,17 +224,16 @@ export const getVendorByPhone = async (req, res) => {
   
           let company_id = user._id;console.log(company_id);
 
-          const { date } = req.body; 
+          const { start, end } = req.body; 
          
-          const start = new Date(date); // e.g. "2025-04-16"
-          start.setHours(0, 0, 0, 0);
-          
-          const end = new Date(date);
-          end.setHours(23, 59, 59, 999);
+          const fromDate = new Date(start);
+          const toDate = new Date(end);
+          fromDate.setHours(0, 0, 0, 0);
+          toDate.setHours(23, 59, 59, 999); 
           const records = await Purchase.find({
-            createdAt: { $gte: start, $lte: end },
-            paytype:'manual',
-            company_id: company_id
+            createdAt: { $gte: fromDate, $lte: toDate },
+            paytype: "manual",
+            company_id: company_id,
           });
           if (!records.length) {
               return res.status(404).json({ success: false, message: "No purchases found for this user"});
@@ -260,17 +258,16 @@ export const getVendorByPhone = async (req, res) => {
             }
     
             let company_id = user._id;console.log(company_id);
-            const { date } = req.body; 
+            const { start, end } = req.body;
            
-            const start = new Date(date);
-            start.setHours(0, 0, 0, 0);
-            
-            const end = new Date(date);
-            end.setHours(23, 59, 59, 999);
+            const fromDate = new Date(start);
+            const toDate = new Date(end);
+            fromDate.setHours(0, 0, 0, 0);
+            toDate.setHours(23, 59, 59, 999); 
             const records = await purchasesReturn.find({
-              createdAt: { $gte: start, $lte: end },
-              status:0,
-              company_id: company_id
+              createdAt: { $gte: fromDate, $lte: toDate },
+              status: 0,
+              company_id: company_id,
             });
             if (!records.length) {
                 return res.status(404).json({ success: false, message: "No purchasesReturn found for this user"+records.length});
