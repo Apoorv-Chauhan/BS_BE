@@ -195,78 +195,56 @@ export const conformBill = async (req, res) => {
   res.status(200).send({ success: false, message: record });
 }
 //Webhook
+
 export const razorpayWebhook = async (req, res) => {
   try {
     //console.log("Webhook received");
-     const event = req.body;
-
+    const event = req.body;
     if (event.event === "payment_link.paid") {
-      const payment = event.payload.payment.entity;
-      const bill_no = payment.notes?.bill_no;
-
-
-      // console.log("Razorpay Webhook Triggered:");
-      // console.log("Bill No from Razorpay Notes:", bill_no);
-      // console.log("Payment ID:", payment.id);
-      // console.log("Payment Created At:", payment.created_at);
-
+      const paymentLink = event.payload.payment_link.entity;
+      const bill_no = paymentLink.notes?.bill_no;
       if (!bill_no) {
         return res.status(400).json({ msg: "Bill not Found" });
       }
-      
+
       const existingBill = await Bill.findOne({ bill_no });
-     
+
       if (!existingBill) {
         return res.status(404).send({ message: "Bill not found" });
       }
-      const paidAmount = payment.amount / 100;  // Razorpay amount to INR
+      const paidAmount = paymentLink.amount_paid / 100;  // Razorpay amount to INR
 
-const currentDue = Number(existingBill.totalPaymentDue) || 0;
-const currentPaid = Number(existingBill.paidAmount) || 0;
+      const currentDue = Number(existingBill.totalPaymentDue) || 0;
+      const currentPaid = Number(existingBill.paidAmount) || 0;
 
-const newDue = currentDue - paidAmount;
-const newPaidAmount = currentPaid + paidAmount;
+      const newDue = Math.max(currentDue - paidAmount, 0);
+      const newPaidAmount = currentPaid + paidAmount;
 
+      const updated = await Bill.findOneAndUpdate(
+        { bill_no },
+        {
+          paidAmount: newPaidAmount,
+          totalPaymentDue: newDue,
+          paymentStatus: newDue <= 0 ? "Paid" : "Partial",
+          paymentId: paymentLink.id,
+          paymentDate: new Date(paymentLink.created_at * 1000),
+        },
+        { new: true }
+      );
+      const formattedAmount = new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR'
+      }).format(updated.paidAmount);
 
-// if (newDue < 0) {
-//   // optional: do not allow due < 0, or set it to 0
-//   newDue = 0;
-// }
-
-if (isNaN(newDue) || isNaN(newPaidAmount)) {
-  return res.status(400).send({ message: "Invalid payment or bill data" });
-}
-     
-const updated = await Bill.findOneAndUpdate(
-  { bill_no },
-  {
-    paidAmount: newPaidAmount,
-    totalPaymentDue: newDue,
-    paymentStatus: newDue <= 0 ? "Paid" : "Partial",
-    paymentId: payment.id,
-    paymentDate: new Date(payment.created_at* 1000),
-  },
-  { new: true }
-);
-      if (updated) {
-
-        const formattedAmount = new Intl.NumberFormat('en-IN', {
-          style: 'currency',
-          currency: 'INR'
-        }).format(updated.paidAmount);
-       
-        res.status(200).send({
-          message: "Bill updated successfully",
-          bill: {
-            bill_no: updated.bill_no,
-            paymentStatus: updated.paymentStatus,
-            paidAmount: formattedAmount,
-            paymentDate: updated.paymentDate
-          }
-        });
-      } else {
-        res.status(404).send({ message: "Bill not found" });
-      }
+      res.status(200).send({
+        message: "Bill updated successfully",
+        bill: {
+          bill_no: updated.bill_no,
+          paymentStatus: updated.paymentStatus,
+          paidAmount: formattedAmount,
+          paymentDate: updated.paymentDate
+        }
+      });
     } else {
       res.status(400).send({ message: "Unhandled event type" });
     }
