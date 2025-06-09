@@ -22,9 +22,8 @@ router.delete('/deleteCustomer/:id',protect, deleteCustomer);
 router.post("/getsaleslist",protect,getsaleslist);
 router.post("/getSalesReturnList",protect,getSalesReturnList);
 router.post("/customerDuePayment/:customerId", protect, customerDuePayment);
-router.get('/getCustomerDue',protect, getCustomerDue);
+router.post('/getCustomerDue',protect, getCustomerDue);
 router.get('/customerDueDashboard',protect, customerDueDashboard);
-
 
 
 export default router;
