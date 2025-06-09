@@ -14,7 +14,7 @@ if (!amount || isNaN(amount) || amount <= 0) {
     }
 
 
-   const razorpayAmount = amount* 100; 
+   const razorpayAmount =Math.round( amount* 100 ); 
    console.log("sending amount to Razorpay(paise):", razorpayAmount)
     
    const response = await razorpay.paymentLink.create({
@@ -35,7 +35,7 @@ if (!amount || isNaN(amount) || amount <= 0) {
       
     });
 
-    res.status(200).json({ success: true, payment_link: response.short_url });
+    res.status(200).json({ success: true, payment_link: response.short_url,link_id: response.id });
 
   } catch (error) {
     console.error("Error creating Razorpay payment link:", error);
