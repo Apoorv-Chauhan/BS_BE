@@ -24,8 +24,8 @@ B2bRouter.post('/vendor/PurchaseReturn',protect, PurchaseReturnBill);
 B2bRouter.get('/vendor/getautomaticrecordsPurchase',protect, getautomaticrecordsPurchase);
 B2bRouter.get('/vendor/getmanualrecordsPurchase',protect, getmanualrecordsPurchase);
 B2bRouter.get('/vendor/getautomaticrecordsPurchaseReturns',protect, getautomaticrecordsPurchaseReturns);
-B2bRouter.get('/getPurchaseList', protect, getPurchaseList);
-B2bRouter.get('/getPurchaseReturnList', protect, getPurchaseReturnList);
+B2bRouter.post('/getPurchaseList', protect, getPurchaseList);
+B2bRouter.post('/getPurchaseReturnList', protect, getPurchaseReturnList);
 B2bRouter.post('/updatePurchaseStatus', protect, updatePurchaseStatus);
 B2bRouter.get('/getPurchase', protect, getPurchaseByBill);
 
