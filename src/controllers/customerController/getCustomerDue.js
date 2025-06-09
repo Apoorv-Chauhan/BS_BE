@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import DuePayment from '../../models/DuePayment.js'; 
 
 const getCustomerDue = async (req, res) => {
@@ -5,7 +6,8 @@ const getCustomerDue = async (req, res) => {
   if (!user) {
     return res.status(401).json({ success: false, message: 'Unauthorized: User not found' });
   }
-  const { customerId } = req.body;
+  let { customerId } = req.body;
+  customerId = new mongoose.Types.ObjectId(customerId)
 
   if (!customerId) {
     return res.status(400).json({ error: 'customerId is required' });
