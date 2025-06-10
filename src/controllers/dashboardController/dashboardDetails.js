@@ -1,19 +1,19 @@
 import Bill from "../../models/Bill.js";
 import Purchase from "../../models/Purchase.js";
 import Customer from "../../models/Customer.js";
+import {Product} from "../../models/Product.js"
 
  const getDashboardDetails = async (req, res) => {
  
-  const { date } = req.body;
-  
+  const range  = req.body.range !== undefined ? req.body.range : 10;
   try {
     const user = req.user;
     if (!user) {
       return res.status(401).json("User not found");
     }
-    const startOfDay=new Date(date)
+    const startOfDay= new Date(req.params.date)
     startOfDay.setHours(0,0,0,0)
-    const endOfDay=new Date(date)
+    const endOfDay = new Date(req.params.date);
     endOfDay.setHours(23,59,59,999)
     
     const totalAmountFromBill = await Bill.aggregate([
@@ -69,15 +69,24 @@ import Customer from "../../models/Customer.js";
          ]);
          console.log(totalProfitFromBill[0]?.totalProfit || 0);
          const totalProfit = totalProfitFromBill[0]?.totalProfit || 0; 
+
+         const limitedAvailabilityProducts=await Product.aggregate([
+          {
+            $match: {
+              stock: {  $lte: range },
+            },
+          },
+         ])
+         const limitedAvailabilityTotal = limitedAvailabilityProducts.length
         
-    return res
-      .status(200)
-      .json({
-        message: "Dashboard data fetched successfully",
-        totalRevenue,
-        totalCustomers,
-        totalProfit
-      });
+    return res.status(200).json({
+      message: "Dashboard data fetched successfully",
+      totalRevenue,
+      totalCustomers,
+      totalProfit,
+      limitedAvailabilityTotal,
+      limitedAvailabilityProducts
+    });
   } catch (error) {
     console.error(error)
     return res.status(500).json("Internal Server Error");

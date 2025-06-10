@@ -6,12 +6,14 @@ import getTotalCustomer from "../controllers/dashboardController/getTotalCustome
 import getCustomerByDate from "../controllers/dashboardController/getCustomerByDate.js";
 import getProfitByDate from "../controllers/dashboardController/getProfitByDate.js";
 import getDashboardDetails from "../controllers/dashboardController/dashboardDetails.js";
+import getRevenueGraph from "../controllers/dashboardController/getRevenueGraph.js";
 
 const router=express.Router()
 
-router.get("/getDashboardDetails", protect, getDashboardDetails);
+router.post("/getDashboardDetails/:date", protect, getDashboardDetails);
 router.get("/getTotalRevenue", protect, getTotalRevenue);
 router.get("/getRevenueByPeriod", protect, getRevenueByPeriod);
+router.get("/getRevenueGraph/:startDate/:endDate", protect, getRevenueGraph);
 router.get("/getTotalCustomer", protect, getTotalCustomer);
 router.get("/getCustomerByDate", protect, getCustomerByDate);
 router.get("/getProfitByDate", protect, getProfitByDate);
