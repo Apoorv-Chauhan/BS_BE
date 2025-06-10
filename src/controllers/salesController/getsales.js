@@ -10,7 +10,7 @@ const getsalesrecord = async (req, res) => {
         }
 
         let company_id = user._id;console.log(company_id);
-        const { start,end } = req.body; 
+        const { start,end } = req.params; 
         const fromDate = new Date(start);
         const toDate = new Date(end);
         fromDate.setHours(0, 0, 0, 0);

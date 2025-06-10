@@ -14,7 +14,7 @@ const router = express.Router();
 router.get('/customer/phone/:phoneNumber',protect, getCustomerByPhone);
 router.post("/create-bill", protect,upload.single("pdf"), conformBill);
 router.post("/SalesReturn", protect, SalesReturnbill);
-router.post("/getsalesreturns", protect, getsalesreturns);
+router.get("/getsalesreturns/:start/:end", protect, getsalesreturns);
 
 
 // router.get('/download-invoice/:billId', downloadInvoice);
