@@ -21,7 +21,7 @@ router.put('/updateCustomer/:id', protect,updateCustomer);
 router.delete('/deleteCustomer/:id',protect, deleteCustomer);
 router.post("/getsaleslist",protect,getsaleslist);
 router.post("/getSalesReturnList",protect,getSalesReturnList);
-router.post("/customerDuePayment/:customerId", protect, customerDuePayment);
+router.post("/customerDuePayment", protect, customerDuePayment);
 router.post('/getCustomerDue',protect, getCustomerDue);
 router.get('/customerDueDashboard',protect, customerDueDashboard);
 
