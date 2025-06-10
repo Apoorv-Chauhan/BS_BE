@@ -7,7 +7,7 @@ import { createSalesReturn } from '../controllers/salesReturnController/salesRet
 
 
 //router.get('/getsales',protect, sale);
-router.post('/getsalesrecord', protect,getsalesrecord);
+router.get('/getsalesrecord/:start/:end', protect,getsalesrecord);
 router.delete('/deletesales/:id',protect,deleteSalse);
 router.post("/getSalesReturnByBill",protect, createSalesReturn)
 
