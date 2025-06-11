@@ -8,6 +8,7 @@ import { generateInvoicePDF } from "./template/invoiceTemplate.js";
 import { v4 as uuidv4 } from 'uuid';
 import nodemailer from 'nodemailer';
 import mongoose from 'mongoose';
+import { getNextBillNumberWithRetry } from "./billNumberGenerator.js";
 
 
 let customerid = 0;
@@ -60,13 +61,29 @@ const outOfStockItems = [];
 const productNotFoundItems = [];
 let totaldiscount = 0;
 export const conformBill = async (req, res) => {
-  const { discountAmount, totalItems, totalAmount, amountGiven, totalPaymentDue, todayPaymentDue, customer_number, customer_name, customer_email, customer_city } = req.body;
+  const {
+    discountAmount,
+    totalItems,
+    totalAmount,
+    amountGiven,
+    totalPaymentDue,
+    todayPaymentDue,
+    customer_number,
+    customer_name,
+    customer_email,
+    customer_city,
+  } = req.body;
   const pdf = req.file;
   const items = JSON.parse(req.body.items);
+  // const items = req.body.items;
+  const user1 = req.user;
+  // console.log(user1);
+  user_id = user1._id;
+  company_id = user_id;
 
   if (customerid == 0) {
     const customer = await Customer.findOne({
-      $and: [{ phoneNumber: customer_phone }, { createdBy: user_id }]
+      $and: [{ phoneNumber: customer_number }, { createdBy: user_id }],
     });
     if (!customer) {
       const customerdata = new Customer({
@@ -74,12 +91,16 @@ export const conformBill = async (req, res) => {
         phoneNumber: customer_number,
         email: customer_email,
         city: customer_city,
-        createdBy: user_id
+        createdBy: user_id,
+        Outstanding_Payable: 0,
+        Outstanding_Receivable: 0,
+        totalSpend: 0,
+        shopkeeperdue: 0,
       });
 
       await customerdata.save();
       const customerrec = await Customer.findOne({
-        $and: [{ phoneNumber: customer_number }, { createdBy: user_id }]
+        $and: [{ phoneNumber: customer_number }, { createdBy: user_id }],
       });
 
       customerdatavalue = customerrec;
@@ -88,9 +109,10 @@ export const conformBill = async (req, res) => {
       const user = await User.findById(user_id);
       userinfo = user;
       if (!user) {
-        return res.status(404).json({ success: false, error: "User not found" });
+        return res
+          .status(404)
+          .json({ success: false, error: "User not found" });
       }
-
     }
   }
   let totalProfit = 0;
@@ -99,12 +121,9 @@ export const conformBill = async (req, res) => {
       $and: [
         { createdBy: user_id },
         {
-          $or: [
-            { product_code: item.product_code }
-            , { pname: item.p_name }
-          ]
-        }
-      ]
+          $or: [{ product_code: item.product_code }, { pname: item.p_name }],
+        },
+      ],
     });
 
     if (!product) {
@@ -114,34 +133,49 @@ export const conformBill = async (req, res) => {
       });
       continue;
     }
+
     totaldiscount = totaldiscount + discountAmount;
-    let actual = (product.selling_price) - (product.purchase_price) - (discountAmount);
-    let profitamnt = (item.qty) * actual;
+    let actual =
+      product.selling_price - product.purchase_price - discountAmount;
+    let profitamnt = item.qty * actual;
     totalProfit = totalProfit + profitamnt;
 
-    let availablestock = (product.stock) - (item.qty);
+    let availablestock = product.stock - item.qty;
     product.stock = availablestock;
     await product.save();
   }
 
-  //update product stock count 
+  //update product stock count
   const customerupdate = await Customer.findOne({
-    $and: [{ phoneNumber: customer_number }, { createdBy: user_id }]
+    $and: [{ phoneNumber: customer_number }, { createdBy: user_id }],
   });
   Outstanding_Payable = customerupdate.Outstanding_Payable;
   Outstanding_Receivable = customerupdate.Outstanding_Receivable;
-  customerupdate.Outstanding_Payable = Number(todayPaymentDue) + Number(Outstanding_Payable);
-  customerupdate.Outstanding_Receivable = Number(Outstanding_Receivable) + Number(amountGiven);
+  customerupdate.Outstanding_Payable =
+    Number(todayPaymentDue) + Number(Outstanding_Payable);
+  if (customerupdate.shopkeeperdue > 0) {
+    customerupdate.shopkeeperdue =
+      customerupdate.shopkeeperdue - customerupdate.Outstanding_Payable;
+    if (customerupdate.shopkeeperdue < 0) {
+      customerupdate.Outstanding_Payable = -customerupdate.shopkeeperdue;
+      customerupdate.shopkeeperdue = 0;
+    }
+  }
+  customerupdate.Outstanding_Receivable =
+    Number(Outstanding_Receivable) + Number(amountGiven);
   let totalSpend = customerupdate.totalSpend;
   customerupdate.totalSpend = Number(totalSpend) + Number(totalAmount);
   await customerupdate.save();
   if (!Array.isArray(items)) {
-    return res.status(400).json({ success: false, error: "Invalid items format" });
+    return res
+      .status(400)
+      .json({ success: false, error: "Invalid items format" });
   }
-
-  // Create the bill document    
+  // Create the bill document
+  const bill_no = await getNextBillNumberWithRetry();
   const record = await new Bill({
-    bill_no: uuidv4(),
+    // bill_no:uuidv4(),
+    bill_no,
     customer_id: customerid,
     customer_name: customerdatavalue.name,
     customer_number: customer_number,
@@ -153,48 +187,51 @@ export const conformBill = async (req, res) => {
     totalPaymentDue: totalPaymentDue,
     todayPaymentDue: todayPaymentDue,
     totalDiscount: totaldiscount,
-    company_id: company_id
+    company_id: company_id,
   }).save();
   customerid = 0;
   billdata = record;
   const transporter = nodemailer.createTransport({
-    service: 'gmail',
+    service: "gmail",
     auth: {
-      user: 'janethmario07@gmail.com',
-      pass: 'ukrlsxlprqwonqpw',
+      user: "janethmario07@gmail.com",
+      pass: "ukrlsxlprqwonqpw",
     },
   });
   console.log(pdf);
   const mailOptions = {
-    from: 'janethmario07@gmail.com',
+    from: "janethmario07@gmail.com",
     to: customerdatavalue.email,
-    subject: 'Here is your generated PDF1',
-    text: 'Please find attached the generated PDF.',
+    subject: "Here is your generated PDF1",
+    text: "Please find attached the generated PDF.",
     // attachments: [
     //   {
-    //     filename: 'Techjose Invoice.pdf', 
-    //     content: pdf, 
+    //     filename: 'Techjose Invoice.pdf',
+    //     content: pdf,
     //     encoding: 'base64',
     //   },
-    attachments: [{
-      filename: 'Techjose Invoice.pdf',
-      content: pdf, // base64 string
-      encoding: 'base64',
-      contentType: 'application/pdf'
-    }]
+    attachments: [
+      {
+        filename: "Techjose Invoice.pdf",
+        content: pdf.buffer, // base64 string
+        encoding: "base64",
+        contentType: "application/pdf",
+      },
+    ],
     //],
   };
   try {
     const info = await transporter.sendMail(mailOptions);
-    console.log('Email sent:', info.response);
+    console.log("Email sent:", info.response);
   } catch (error) {
-    console.error('Error sending email:', error);
-    console.error('Error details:', error.stack);
+    console.error("Error sending email:", error);
+    console.error("Error details:", error.stack);
   }
   await downloadInvoice(customerdatavalue.email, pdf);
-  res.status(200).send({ success: false, message: record });
-}
-//Webhook
+  res.status(200).send({ success: true, message: record });
+};
+
+// let availablestock = 0;
 
 export const razorpayWebhook = async (req, res) => {
   try {
