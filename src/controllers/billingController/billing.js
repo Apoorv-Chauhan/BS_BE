@@ -134,11 +134,12 @@ export const conformBill = async (req, res) => {
       continue;
     }
 
-    totaldiscount = totaldiscount + discountAmount;
-    let actual =
-      product.selling_price - product.purchase_price - discountAmount;
-    let profitamnt = item.qty * actual;
-    totalProfit = totalProfit + profitamnt;
+   
+     let actual =
+       product.selling_price - product.purchase_price;
+     let tot = item.qty * actual;
+    let profit= tot -item.discountAmount;
+    totalProfit = totalProfit + profit;
 
     let availablestock = product.stock - item.qty;
     product.stock = availablestock;
@@ -186,7 +187,7 @@ export const conformBill = async (req, res) => {
     paidAmount: amountGiven,
     totalPaymentDue: totalPaymentDue,
     todayPaymentDue: todayPaymentDue,
-    totalDiscount: totaldiscount,
+    totalDiscount: discountAmount,
     company_id: company_id,
   }).save();
   customerid = 0;
@@ -296,7 +297,7 @@ export const razorpayWebhook = async (req, res) => {
 let availablestock = 0;
 
 export const SalesReturnbill = async (req, res) => {
-  const { billno, totalItems, totalAmount, amountGiven, totalPaymentDue, todayPaymentDue } = req.body;
+  const { billno, totalItems, totalAmount, amountGiven, totalPaymentDue, todayPaymentDue, reason } = req.body;
   let { items } = req.body;
 
   for (const item of items) {
@@ -318,10 +319,8 @@ export const SalesReturnbill = async (req, res) => {
         pCode: item.product_code,
       });
       continue;
-    } console.log('product.stock=' + product.stock);
-
+    } 
     availablestock = (product.stock) + (item.qty);
-    console.log(availablestock);
     product.stock = availablestock;
     await product.save();
 
@@ -361,6 +360,7 @@ export const SalesReturnbill = async (req, res) => {
     totalPaymentDue: totalPaymentDue,
     todayPaymentDue: todayPaymentDue,
     company_id: company_id,
+    reason:reason
   }).save();
   customerid = 0;
   res.status(200).send({ success: true, message: record });
