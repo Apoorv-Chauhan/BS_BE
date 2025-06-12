@@ -299,7 +299,20 @@ let availablestock = 0;
 export const SalesReturnbill = async (req, res) => {
   const { billno, totalItems, totalAmount, amountGiven, totalPaymentDue, todayPaymentDue, reason } = req.body;
   let { items } = req.body;
+ const user1 = req.user;
+  // console.log(user1);
+  user_id = user1._id;
+  const billdata = await Bill.findOne({
+        $and: [{ bill_no: billno }]
+      });
+   
 
+    const customerrec = await Customer.findOne({
+        $and: [{ phoneNumber: billdata.customer_number }, { createdBy: user_id }],
+      });
+
+      customerdatavalue = customerrec;
+      customerid = customerrec._id;
   for (const item of items) {
     const product = await Product.findOne({
       $and: [
@@ -359,7 +372,7 @@ export const SalesReturnbill = async (req, res) => {
     paidAmount: amountGiven,
     totalPaymentDue: totalPaymentDue,
     todayPaymentDue: todayPaymentDue,
-    company_id: company_id,
+    company_id: user_id,
     reason:reason
   }).save();
   customerid = 0;
