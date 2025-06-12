@@ -8,15 +8,22 @@ import getProfitByDate from "../controllers/dashboardController/getProfitByDate.
 import getProfitData from "../controllers/dashboardController/getProfitData.js";
 import getDashboardDetails from "../controllers/dashboardController/dashboardDetails.js";
 import getTopSellingProducts from "../controllers/dashboardController/getTopSellingProducts.js";
-const router = express.Router();
+import getRevenueGraph from "../controllers/dashboardController/getRevenueGraph.js";
+import getNewInventory from "../controllers/dashboardController/getnewInventory.js";
 
-router.get("/getDashboardDetails", protect, getDashboardDetails);
+const router=express.Router()
+
+
+router.post("/getDashboardDetails/:date", protect, getDashboardDetails);
 router.get("/getTotalRevenue", protect, getTotalRevenue);
 router.get("/getRevenueByPeriod", protect, getRevenueByPeriod);
+router.get("/getRevenueGraph/:startDate/:endDate", protect, getRevenueGraph);
 router.get("/getTotalCustomer", protect, getTotalCustomer);
 router.get("/getCustomerByDate", protect, getCustomerByDate);
 router.get("/getProfitByDate", protect, getProfitByDate);
 router.get("/getProfit", protect, getProfitData);
+router.get("/getNewInventory", protect, getNewInventory);
+
 
 router.get("/getTopSellingProducts", protect, getTopSellingProducts);
 

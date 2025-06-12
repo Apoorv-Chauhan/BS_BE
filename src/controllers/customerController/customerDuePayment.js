@@ -9,7 +9,7 @@ const customerDuePayment = async (req, res) => {
             return res.status(401).json({ success: false, message: "Unauthorized: User not found" });
         }
     const { billNo, paidDue, paymentMethod, pendingDue = 0, date, } = req.body;
-    const{customerId}=req.params    
+    const{customerId}=req.body    
 
     if (!paidDue || paidDue <= 0 || !paymentMethod) {
       return res.status(400).json({

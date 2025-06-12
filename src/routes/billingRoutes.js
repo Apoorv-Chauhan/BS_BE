@@ -14,7 +14,7 @@ const router = express.Router();
 router.get('/customer/phone/:phoneNumber',protect, getCustomerByPhone);
 router.post("/create-bill", protect,upload.single("pdf"), conformBill);
 router.post("/SalesReturn", protect, SalesReturnbill);
-router.post("/getsalesreturns", protect, getsalesreturns);
+router.get("/getsalesreturns/:start/:end", protect, getsalesreturns);
 
 
 // router.get('/download-invoice/:billId', downloadInvoice);
@@ -22,6 +22,6 @@ router.get('/generateinvoicepdf/:billid',protect, downloadInvoice);
 router.get('/bills', protect, getAllBills);
 router.post("/payment-link", createPaymentLink)
 router.post("/razorpay/webhook", protect, razorpayWebhook);
-router.get('/getBill', protect, getAllBills);
+router.get('/getBill/:billNo', protect, getAllBills);
 
 export default router;

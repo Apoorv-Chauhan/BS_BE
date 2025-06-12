@@ -21,9 +21,9 @@ B2bRouter.post("/insetProduct/:id", insetProduct)
 B2bRouter.get('/vendor/phone/:phone',protect, getVendorByPhone);
 B2bRouter.post("/vendor/conformBill",protect,upload.single("pdf"),conformBill);
 B2bRouter.post('/vendor/PurchaseReturn',protect, PurchaseReturnBill);
-B2bRouter.get('/vendor/getautomaticrecordsPurchase',protect, getautomaticrecordsPurchase);
-B2bRouter.get('/vendor/getmanualrecordsPurchase',protect, getmanualrecordsPurchase);
-B2bRouter.get('/vendor/getautomaticrecordsPurchaseReturns',protect, getautomaticrecordsPurchaseReturns);
+B2bRouter.get('/vendor/getautomaticrecordsPurchase/:start/:end',protect, getautomaticrecordsPurchase);
+B2bRouter.get('/vendor/getmanualrecordsPurchase/:start/:end',protect, getmanualrecordsPurchase);
+B2bRouter.get('/vendor/getautomaticrecordsPurchaseReturns/:start/:end',protect, getautomaticrecordsPurchaseReturns);
 B2bRouter.post('/getPurchaseList', protect, getPurchaseList);
 B2bRouter.post('/getPurchaseReturnList', protect, getPurchaseReturnList);
 B2bRouter.post('/updatePurchaseStatus', protect, updatePurchaseStatus);

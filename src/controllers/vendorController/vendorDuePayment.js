@@ -82,10 +82,7 @@ const vendorDuePayment = async (req, res) => {
 
       let remaining = paidDue;
 
-      const unpaidBills = await Purchase.find({
-        vendor_id: vendor._id.toString(),
-        todayPaymentDue: { $gt: 0 }
-      }).sort({ createdAt: 1 });
+      const unpaidBills = await Purchase.find({vendor_id: vendor._id.toString(),todayPaymentDue: { $gt: 0 }}).sort({ createdAt: 1 });
 
       for (let bill of unpaidBills) {
         if (remaining <= 0) break;
