@@ -1,5 +1,5 @@
-import express from "express"
-import protect from "../utils/authMiddleware.js"
+import express from "express";
+import protect from "../utils/authMiddleware.js";
 import getTotalRevenue from "../controllers/dashboardController/getTotalRevenue.js";
 import getRevenueByPeriod from "../controllers/dashboardController/getRevenueByPeriod.js";
 import getTotalCustomer from "../controllers/dashboardController/getTotalCustomer.js";
@@ -7,11 +7,12 @@ import getCustomerByDate from "../controllers/dashboardController/getCustomerByD
 import getProfitByDate from "../controllers/dashboardController/getProfitByDate.js";
 import getProfitData from "../controllers/dashboardController/getProfitData.js";
 import getDashboardDetails from "../controllers/dashboardController/dashboardDetails.js";
+import getTopSellingProducts from "../controllers/dashboardController/getTopSellingProducts.js";
 import getRevenueGraph from "../controllers/dashboardController/getRevenueGraph.js";
 import getNewInventory from "../controllers/dashboardController/getnewInventory.js";
 
-
 const router=express.Router()
+
 
 router.post("/getDashboardDetails/:date", protect, getDashboardDetails);
 router.get("/getTotalRevenue", protect, getTotalRevenue);
@@ -24,4 +25,6 @@ router.get("/getProfit", protect, getProfitData);
 router.get("/getNewInventory", protect, getNewInventory);
 
 
-export default router
+router.get("/getTopSellingProducts", protect, getTopSellingProducts);
+
+export default router;
