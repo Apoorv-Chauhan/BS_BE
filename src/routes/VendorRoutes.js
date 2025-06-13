@@ -21,7 +21,7 @@ vendorRoute.delete("/deleteVendor/:id",protect, deleteVendor)
 vendorRoute.get("/purchaseList",protect, purchaseList)
 vendorRoute.get("/purchaseReturnList",protect, purchaseReturnList)
 vendorRoute.post("/vendorDue", protect, vendorDuePayment)
-vendorRoute.get("/getVendorDue", protect,getVendorDue);
+vendorRoute.get("/getVendorDue/:vendorId", protect,getVendorDue);
 vendorRoute.get("/vendorDueDashboard", protect, vendorDueDashboard);
 
 export default vendorRoute
