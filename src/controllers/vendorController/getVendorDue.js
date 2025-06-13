@@ -6,7 +6,7 @@ const getVendorDue = async (req, res) => {
      if (!user) {
         return res.status(401).json({ success: false, message: "Unauthorized: User not found" });
       }
-    const { vendorId } = req.body;
+    const { vendorId } = req.params;
 
     if (!vendorId) {
       return res.status(400).json({ message: 'Vendor ID is required in the request body.' });
