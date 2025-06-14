@@ -157,6 +157,9 @@ export const conformBill = async (req, res) => {
   if (customerupdate.shopkeeperdue > 0) {
     customerupdate.shopkeeperdue =
       customerupdate.shopkeeperdue - customerupdate.Outstanding_Payable;
+      if (Vendorrec.shopkeeperdue == 0) {
+        Vendorrec.Outstanding_Payable = Vendorrec.shopkeeperdue;
+      }
     if (customerupdate.shopkeeperdue < 0) {
       customerupdate.Outstanding_Payable = -customerupdate.shopkeeperdue;
       customerupdate.shopkeeperdue = 0;
