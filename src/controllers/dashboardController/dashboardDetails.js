@@ -68,7 +68,26 @@ import {Product} from "../../models/Product.js"
            },
          ]);
          console.log(totalProfitFromBill[0]?.totalProfit || 0);
-         const totalProfit = totalProfitFromBill[0]?.totalProfit || 0; 
+        //  const totalProfit = totalProfitFromBill[0]?.totalProfit || 0; 
+
+     const totalProfitFromPurchase = await Purchase.aggregate([
+           {
+             $match: {
+               createdAt: { $gte: startOfDay, $lte: endOfDay },
+             },
+           },
+           {
+             $group: {
+               _id: null,
+               totalProfit: { $sum: "$totalProfit" },
+             },
+           },
+         ]);
+         console.log(totalProfitFromPurchase[0]?.totalProfit || 0);
+         const totalProfit =
+           totalProfitFromBill[0]?.totalProfit ||
+           0 + totalProfitFromPurchase[0]?.totalProfit ||
+           0; 
 
          const limitedAvailabilityProducts=await Product.aggregate([
           {

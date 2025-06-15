@@ -24,6 +24,7 @@ const PurchaseSchema = new Schema(
     totalAmount: { type: Number },
     todayPaymentDue: { type: Number },
     totalPaymentDue: { type: Number },
+    totalProfit: { type: Number, default: 0 },
     status:{type: Number},
     paytype:{type: String},
     vendorUserID:{type: String} 
