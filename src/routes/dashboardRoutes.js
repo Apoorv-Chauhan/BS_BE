@@ -10,7 +10,13 @@ import getDashboardDetails from "../controllers/dashboardController/dashboardDet
 import getTopSellingProducts from "../controllers/dashboardController/getTopSellingProducts.js";
 import getRevenueGraph from "../controllers/dashboardController/getRevenueGraph.js";
 import getNewInventory from "../controllers/dashboardController/getnewInventory.js";
+import getDailyExpenseGraph from "../controllers/dashboardController/profitgraphExpensive.js";
+import CreateExpensiveDetails from "../controllers/dashboardController/CreateExpensiveDetails.js";
+import UpdateExpensiveDetails from "../controllers/dashboardController/UpdateExpensiveDetails.js";
+import getAllExpenses from "../controllers/dashboardController/getAllExpensiveDetails.js";
+import deleteExpensiveDetail from "../controllers/dashboardController/DeleteExpensiveDetails.js";
 import getRecentActivity from "../controllers/dashboardController/getRecentActivity.js";
+
 
 const router=express.Router()
 
@@ -24,9 +30,15 @@ router.get("/getCustomerByDate", protect, getCustomerByDate);
 router.get("/getProfitByDate", protect, getProfitByDate);
 router.get("/getProfit", protect, getProfitData);
 router.get("/getNewInventory", protect, getNewInventory);
+router.get("/exenses/daily", protect, getDailyExpenseGraph);
+router.post("/create", protect, CreateExpensiveDetails);
+router.put("/updateexpensive/:id", protect, UpdateExpensiveDetails);
+router.delete("/deleteExpenses/:id", protect, deleteExpensiveDetail);
+router.get("/getall", protect, getAllExpenses);
 router.get("/getRecentActivity", protect, getRecentActivity);
 
 
-router.get("/getTopSellingProducts", protect, getTopSellingProducts);
 
+
+router.get("/getTopSellingProducts", protect, getTopSellingProducts);
 export default router;
