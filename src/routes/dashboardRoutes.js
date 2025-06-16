@@ -15,6 +15,7 @@ import CreateExpensiveDetails from "../controllers/dashboardController/CreateExp
 import UpdateExpensiveDetails from "../controllers/dashboardController/UpdateExpensiveDetails.js";
 import getAllExpenses from "../controllers/dashboardController/getAllExpensiveDetails.js";
 import deleteExpensiveDetail from "../controllers/dashboardController/DeleteExpensiveDetails.js";
+import getRecentActivity from "../controllers/dashboardController/getRecentActivity.js";
 
 
 const router=express.Router()
@@ -34,6 +35,8 @@ router.post("/create", protect, CreateExpensiveDetails);
 router.put("/updateexpensive/:id", protect, UpdateExpensiveDetails);
 router.delete("/deleteExpenses/:id", protect, deleteExpensiveDetail);
 router.get("/getall", protect, getAllExpenses);
+router.get("/getRecentActivity", protect, getRecentActivity);
+
 
 
 
