@@ -3,15 +3,28 @@ import { Product } from "../../models/Product.js";
 
 const getTopSellingProducts = async (req, res) => {
   try {
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    const dateParams =req.params.date;
+
+    if(!dateParams){
+      return res.status(400).json({msg:"Date is required in query"});
+    }
+        console.log("Requested Date:", dateParams);
+        const today = new Date(dateParams);
+    
+    const start =new Date(today.setHours(0, 0, 0, 0));
+    const end =new Date(today.setHours(23, 59, 59, 999));
+    
+   // thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
     const salesAggregation = await Bill.aggregate([
       {
         $match: {
-          createdAt: { $gte: thirtyDaysAgo },
-        },
+         createdAt: {
+            $gte: start,
+            $lte: end,
+        }
       },
+    },
       { $unwind: "$items" },
       {
         $group: {
@@ -29,7 +42,13 @@ const getTopSellingProducts = async (req, res) => {
     });
 
     const productCodes = Object.keys(salesMap);
-
+     if (productCodes.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: `No product sales found on ${dateParams}`,
+        data: [],
+      });
+    }
     const products = await Product.find({
       product_code: { $in: productCodes },
     });
@@ -60,7 +79,7 @@ const getTopSellingProducts = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: "Top selling products in the last 30 days (by percentage sold)",
+      message: `Top selling products on ${dateParams} (by percentage sold)`,
       data: result,
     });
   } catch (error) {

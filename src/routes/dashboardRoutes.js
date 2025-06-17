@@ -36,8 +36,7 @@ router.post("/create", protect, CreateExpensiveDetails);
 router.put("/updateexpensive/:id", protect, UpdateExpensiveDetails);
 router.delete("/deleteExpenses/:id", protect, deleteExpensiveDetail);
 router.get("/getall", protect, getAllExpenses);
+router.get("/getTopSellingProducts/:date", protect, getTopSellingProducts);
 router.get("/getRecentActivity", protect, getRecentActivity);
-router.get("/getTopSellingProducts", protect, getTopSellingProducts);
-
 
 export default router;
