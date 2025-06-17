@@ -50,7 +50,9 @@ import {Product} from "../../models/Product.js"
     (totalAmountFromBill[0]?.totalAmount || 0) +
     (totalAmountFromPurchases[0]?.totalAmount || 0);
 
-     const customers=await Customer.find()
+     const customers = await Customer.find({
+       createdAt: { $gte: startOfDay, $lte: endOfDay },
+     });
      const totalCustomers=customers.length
      console.log(totalCustomers);
 
