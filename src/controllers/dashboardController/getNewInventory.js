@@ -65,8 +65,8 @@ const getNewInventory = async (req, res) => {
       }
 
       const percentage = maxSellingPrice > 0
-        ? ((sellingPrice / maxSellingPrice) * 100).toFixed(2) + '%'
-        : '0.00%';
+        ? ((sellingPrice / maxSellingPrice) * 100).toFixed(0) + '%'
+        : '0%';
 
       result.push({
         storeName: bill.name,
