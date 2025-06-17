@@ -30,15 +30,14 @@ router.get("/getCustomerByDate", protect, getCustomerByDate);
 router.get("/getProfitByDate", protect, getProfitByDate);
 router.get("/getProfit", protect, getProfitData);
 router.get("/getNewInventory", protect, getNewInventory);
+router.get("/getRecentActivity/:date", protect, getRecentActivity);
 router.get("/exenses/daily/:date", protect, getDailyExpenseGraph);
 router.post("/create", protect, CreateExpensiveDetails);
 router.put("/updateexpensive/:id", protect, UpdateExpensiveDetails);
 router.delete("/deleteExpenses/:id", protect, deleteExpensiveDetail);
 router.get("/getall", protect, getAllExpenses);
 router.get("/getRecentActivity", protect, getRecentActivity);
-
-
-
-
 router.get("/getTopSellingProducts", protect, getTopSellingProducts);
+
+
 export default router;

@@ -5,12 +5,23 @@ import {SalesReturn} from '../../models/SalesReturn.js';
 
 const getRecentActivity = async (req, res) => {
   try {
-    const [latestPurchases, latestPurchaseReturns, latestBills, latestSalesReturns] = await Promise.all([
-      Purchase.find().sort({ createdAt: -1 }).limit(2).select('bill_no Vendor_name createdAt totalAmount'),
-      PurchasesReturn.find().sort({ createdAt: -1 }).limit(2).select('bill_no Vendor_name createdAt totalAmount'),
-      Bill.find().sort({ createdAt: -1 }).limit(2).select('bill_no customer_name createdAt totalAmount'),
-      SalesReturn.find().sort({ createdAt: -1 }).limit(2).select('bill_no customer_name createdAt totalAmount'),
-    ]);
+      const { date } = req.params;
+
+        if (!date) {
+          return res.status(400).json({ message: 'Date parameter is required in URL' });
+        }
+
+        const startDate = new Date(date);
+        const endDate = new Date(date);
+        endDate.setDate(endDate.getDate() + 1); // to include all entries of that date
+
+        const [latestPurchases, latestPurchaseReturns, latestBills, latestSalesReturns] = await Promise.all([
+          Purchase.find({ createdAt: { $gte: startDate, $lt: endDate } }).sort({ createdAt: -1 }).limit(2).select('bill_no Vendor_name createdAt totalAmount'),
+          PurchasesReturn.find({ createdAt: { $gte: startDate, $lt: endDate } }).sort({ createdAt: -1 }).limit(2).select('bill_no Vendor_name createdAt totalAmount'),
+          Bill.find({ createdAt: { $gte: startDate, $lt: endDate } }).sort({ createdAt: -1 }).limit(2).select('bill_no customer_name createdAt totalAmount'),
+          SalesReturn.find({ createdAt: { $gte: startDate, $lt: endDate } }).sort({ createdAt: -1 }).limit(2).select('bill_no customer_name createdAt totalAmount'),
+        ]);
+
 
     const formatData = (entries, type) =>
       entries.map((entry) => ({
