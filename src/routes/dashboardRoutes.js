@@ -24,7 +24,7 @@ router.get("/getCustomerByDate", protect, getCustomerByDate);
 router.get("/getProfitByDate", protect, getProfitByDate);
 router.get("/getProfit", protect, getProfitData);
 router.get("/getNewInventory", protect, getNewInventory);
-router.get("/getRecentActivity", protect, getRecentActivity);
+router.get("/getRecentActivity/:date", protect, getRecentActivity);
 
 
 router.get("/getTopSellingProducts", protect, getTopSellingProducts);
