@@ -310,10 +310,13 @@ export const SalesReturnbill = async (req, res) => {
       });
    
 
-    const customerrec = await Customer.findOne({
-        $and: [{ phoneNumber: billdata.customer_number }, { createdBy: user_id }],
-      });
+  const customerrec = await Customer.findOne({
+  $and: [{ phoneNumber: billdata.customer_number }, { createdBy: user_id }],
+});
 
+if (!customerrec) {
+  return res.status(401).json({ success: false, error: "Please Enter Correct Bill No" });
+}     
       customerdatavalue = customerrec;
       customerid = customerrec._id;
   for (const item of items) {
