@@ -3,7 +3,7 @@ import expense from "../../models/Expense.js"
 const getDailyExpenseGraph = async (req, res)=>{
     try{
 
-        const date =req.query.date;
+        const date =req.params.date;
 
         if(!date) {
             return res.status(400).json({msg:"Date is required in query"});
@@ -36,7 +36,7 @@ const getDailyExpenseGraph = async (req, res)=>{
         const total = data.reduce((acc, curr)=> acc + curr.totalAmount, 0);
 
         return res.status(200).json({
-            date:date,
+            date,
             totalExpenses: total,
             data
         });
