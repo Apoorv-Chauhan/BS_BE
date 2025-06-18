@@ -34,7 +34,7 @@ B2bRouter.delete("/deletePurchase", protect, deletePurchase);
 B2bRouter.delete('/deletePurchaseReturn/:id', protect, deletePurchaseReturn);
 
 
-B2bRouter.get("/vendor/getB2BPurchase", protect, getB2BPurchase);
+B2bRouter.get("/vendor/getB2BPurchase/:startDate/:endDate", protect, getB2BPurchase);
 B2bRouter.get('/vendor/getmanualrecordsPurchaseReturns',protect, getmanualrecordsPurchaseReturns);
 
 
