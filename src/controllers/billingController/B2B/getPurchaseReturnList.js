@@ -9,14 +9,16 @@ export const getPurchaseReturnList = async (req, res) => {
     }
 
     let company_id = user._id;
-    const { start, end } = req.body;
+    const { start, end } = req.params;
     const fromDate = new Date(start);
     const toDate = new Date(end);
     fromDate.setHours(0, 0, 0, 0);
     toDate.setHours(23, 59, 59, 999);
+    console.log(req.params);
     const records = await PurchasesReturn.find({
       createdAt: { $gte: fromDate, $lte: toDate },
-      company_id: company_id,
+      vendor_id: company_id.toString(),
+      paytype: "automatic",
     });
     if (!records.length) {
       return res.status(200).json({
