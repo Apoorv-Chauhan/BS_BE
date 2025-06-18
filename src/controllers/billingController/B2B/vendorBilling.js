@@ -547,7 +547,7 @@ export const getB2BPurchase=async (req,res)=>{
     if (!user) {
       return res.status(401).json({ success: false, message: "Unauthorized: User not found" });
     }    
-    const { startDate,endDate } = req.body;
+    const { startDate,endDate } = req.params;
     const start = new Date(startDate);
     start.setHours(0, 0, 0, 0);
     const end = new Date(endDate);
