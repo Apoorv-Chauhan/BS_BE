@@ -4,6 +4,7 @@ import { createPaymentLink } from "../controllers/billingController/razorpayCont
 import protect from "../utils/authMiddleware.js";
 import multer from "multer";
 import getAllBills from '../controllers/billingController/getAllBill.js';
+import { createOrder, fetchPayment } from "../controllers/billingController/razor.js";
 
 const storage = multer.memoryStorage();
 const upload = multer({ storage });
@@ -21,6 +22,8 @@ router.get("/getsalesreturns/:start/:end", protect, getsalesreturns);
 router.get('/generateinvoicepdf/:billid',protect, downloadInvoice);
 router.get('/bills', protect, getAllBills);
 router.post("/payment-link", createPaymentLink)
+router.post("/create-order", createOrder)
+router.post("/fetch-payment", fetchPayment)
 router.post("/razorpay/webhook", protect, razorpayWebhook);
 router.get('/getBill/:billNo', protect, getAllBills);
 
