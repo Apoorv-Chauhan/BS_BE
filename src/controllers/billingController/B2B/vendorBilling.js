@@ -57,15 +57,15 @@ export const getVendorByPhone = async (req, res) => {
   export const conformBill = async (req, res) => {
 
     const {status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,paytype} = req.body;
-    // const items = JSON.parse(req.body.items);
-    let items = req.body.items;  
+    const items = JSON.parse(req.body.items);
+    // let items = req.body.items;  
     console.log(paytype);
     // console.log(items);
     // const user1 = req.user;
     // user_id = user1._id;
     // company_id=user_id;
     
-    // const pdf = req.file; 
+    const pdf = req.file; 
     let totalProfit = 0;
        for (const item of items) {
        const product = await Product.findOne({
@@ -123,9 +123,10 @@ export const getVendorByPhone = async (req, res) => {
       const Vendorrec = await Vendor.findOne({
         $and:[{ phone: vendorphone },{ createdBy: user_id }]
       });
-      // vendorid = Vendorrec._id;
-      // Vendorrecordvalue = Vendorrec;
+      vendorid = Vendorrec._id;
+      Vendorrecordvalue = Vendorrec;
       // console.log(vendorphone);
+      vendorUserID = Vendorrec.vendorUserID;
       if(paytype == "Manual"){
       
       let Outstanding_Payable=Vendorrec.Outstanding_Payable;
@@ -184,17 +185,17 @@ export const getVendorByPhone = async (req, res) => {
               to: Vendorrecordvalue.email, 
               subject: 'Here is your generated PDF2 vendor billing',
               text: 'Please find attached the generated PDF.',
-              // attachments: [
-              //   {
-              //     filename: 'Techjose Invoice.pdf', 
-              //     content: pdf.buffer, 
-              //     encoding: 'base64',
-              //   },
-              // ],
+              attachments: [
+                {
+                  filename: 'Techjose Invoice.pdf', 
+                  content: pdf.buffer, 
+                  encoding: 'base64',
+                },
+              ],
             };
             try {
               const info = await transporter.sendMail(mailOptions);
-              // console.log('Email sent:', info.response);
+              console.log('Email sent:', info.response);
             } catch (error) {
               console.error('Error sending email:', error);
               console.error('Error details:', error.stack);
@@ -311,10 +312,12 @@ export const getVendorByPhone = async (req, res) => {
     
 
       export const PurchaseReturnBill = async (req, res) => { 
-        const {billno,status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,reason,paytype} = req.body;
+        const {billno,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,reason,paytype,vendorphone} = req.body;
+        let {status}=req.body
         // let items = req.body.items; 
         let items = JSON.parse(req.body.items); 
-        // const user_id=req.user._id
+        const user_id=req.user._id
+        
 
            for (const item of items) {
            const product = await Product.findOne({
@@ -365,16 +368,28 @@ export const getVendorByPhone = async (req, res) => {
                 },
               ],
             });
-            // let vendorid = Vendorrec._id;
-            // let company_id = user_id;  
+            
+            let vendorid = Vendorrec._id;
+            let company_id = user_id;  
+            vendorUserID = Vendorrec.vendorUserID;
             if(paytype=="Manual"){
               let Outstanding_Payable=Vendorrec.Outstanding_Payable;
               let Outstanding_Receivable=Vendorrec.Outstanding_Receivable;
+              vendorUserID = Vendorrec.vendorUserID;
                   Vendorrec.Outstanding_Payable = Number(Outstanding_Payable)-Number(todayPaymentDue);
+                  if(Vendorrec.Outstanding_Payable < 0){
+                    Vendorrec.shopkeeperdue+= -Vendorrec.Outstanding_Payable
+                    Vendorrec.Outstanding_Payable=0
+                  }
                   Vendorrec.Outstanding_Receivable = Number(Outstanding_Receivable)-Number(amountGiven);
               let totalSpend=Vendorrec.totalSpend;
                   Vendorrec.totalSpend = Number(totalSpend)-Number(totalAmount);
               await Vendorrec.save();
+            }
+            if(paytype.toLowerCase() == "manual"){
+              status=4
+            }else{
+              status=0
             }
        // } 
         // Create the bill document    
@@ -388,13 +403,13 @@ export const getVendorByPhone = async (req, res) => {
           totalPaymentDue:totalPaymentDue,
           todayPaymentDue:todayPaymentDue,
           company_id: company_id,
-          status:4,
+          status:status,
           reason:reason,
-          paytype:paytype
+          paytype:paytype,
+          vendorUserID:vendorUserID
           }).save();    
           vendorid=0;          
           res.status(200).send({success: true,message:record});
-          // console.log(record);
           
       
       }  
@@ -500,7 +515,6 @@ if(updatedVendor.status==3){
   for(const item of updatedVendor.items){
     const receiveProducts = await Product.findOne({
       $and: [
-        { createdBy: user_id },
         {
           $or: [{ product_code: item.product_code }, { pname: item.p_name }],
         },
@@ -635,6 +649,7 @@ export const getmanualrecordsPurchaseReturns = async (req, res) => {
     
   }
 };
+
 
 
 
@@ -778,3 +793,142 @@ export const getmanualrecordsPurchaseReturns = async (req, res) => {
      
 
   }
+
+export const updatePurchaseReturnStatus = async (req, res) => {
+  const { status, id } = req.body;
+  let user_id = req.user._id;
+  // console.log(user_id);
+
+  if (!status || !id) {
+    return res.status(400).json({
+      success: false,
+      message: "Please provide both 'status' and 'id'.",
+    });
+  }
+
+  try {
+    const updatedVendor = await PurchasesReturn.findByIdAndUpdate(
+      id,
+      { status },
+      { new: true, runValidators: true }
+    );
+
+    if (!updatedVendor) {
+      return res.status(404).json({
+        success: false,
+        message: "Purchase Return record not found.",
+      });
+    }
+
+    const statusNames = {
+      0: "Pending",
+      1: "Approved",
+      2: "sent",
+      3: "Received",
+      4: "Rejected",
+    };
+
+    if (updatedVendor.status == 3) {
+      for (const item of updatedVendor.items) {
+        const product = await Product.findOne({
+          $and: [
+            { createdBy: user_id },
+            {
+              $or: [
+                { product_code: item.product_code },
+                { pname: item.p_name },
+              ],
+            },
+          ],
+        });
+        if (!product) {
+          productNotFoundItems.push({
+            pname: item.p_name,
+            pCode: item.product_code,
+          });
+          continue;
+        }
+        
+
+        let availablestock = product.stock + item.qty;
+        product.stock = availablestock;
+        await product.save();
+      }
+      const Vendorrec = await Vendor.findOne({
+        $and: [
+          { vendorUserID: updatedVendor.vendorUserID },
+          { createdBy: user_id },
+        ],
+      });
+      let Outstanding_Payable = Vendorrec.Outstanding_Payable;
+      let Outstanding_Receivable = Vendorrec.Outstanding_Receivable;
+      vendorUserID = Vendorrec.vendorUserID;
+      Vendorrec.Outstanding_Payable =
+      Number(Outstanding_Payable) - Number(updatedVendor.todayPaymentDue)  ;
+        if (Vendorrec.Outstanding_Payable < 0) {
+          Vendorrec.shopkeeperdue += -Vendorrec.Outstanding_Payable;
+          Vendorrec.Outstanding_Payable = 0;
+        }
+      
+      Vendorrec.Outstanding_Receivable =
+        Number(Outstanding_Receivable) - Number(updatedVendor.paidAmount);
+      let totalSpend = Vendorrec.totalSpend;
+      Vendorrec.totalSpend =
+        Number(totalSpend) - Number(updatedVendor.totalAmount);
+      // Vendorrec.Outstanding_Receivable+=updatedVendor.totalAmount
+      await Vendorrec.save();
+    }
+    if (updatedVendor.status == 2) {
+      const productNotFoundItems = [];
+      for (const item of updatedVendor.items) {
+        const dispatchProducts = await Product.findOne({
+          $and: [
+            {
+              $or: [
+                { product_code: item.product_code },
+                { pname: item.p_name },
+              ],
+            },
+          ],
+        });
+        // console.log(receiveProducts);
+        if (dispatchProducts) {
+          dispatchProducts.stock -= item.qty;
+          dispatchProducts.save();
+        }
+
+        if (!dispatchProducts) {
+          productNotFoundItems.push(item);
+        }
+      }
+      if (productNotFoundItems.length > 0) {
+        return res
+          .status(201)
+          .json({
+            message: "New products detected. Please dispatch that manually",
+            productNotFoundItems,
+          });
+      }
+    }
+    if (updatedVendor.status == 4) {
+      return res.status(400).json({
+        success: true,
+        message: "Purchase Return Bill is rejected",
+        data: updatedVendor,
+      });
+    }
+    return res.status(200).json({
+      success: true,
+      message:
+        "Purchase Return status Changed as " + statusNames[status] + " successfully.",
+      data: updatedVendor,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "An error occurred while updating the vendor.",
+      error: error.message,
+    });
+  }
+};
+
