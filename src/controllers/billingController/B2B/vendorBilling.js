@@ -1,6 +1,7 @@
 import User from "../../../models/User.js";
 import Vendor from "../../../models/Vendor.js";
 import Purchase  from "../../../models/Purchase.js";
+import PurchaseManual  from "../../../models/PurchaseManual.js";
 import purchasesReturn  from "../../../models/PurchasesReturns.js";
 import { Product } from "../../../models/Product.js";
 import { v4 as uuidv4 } from 'uuid';
@@ -650,6 +651,149 @@ export const getmanualrecordsPurchaseReturns = async (req, res) => {
 };
 
 
+
+
+
+  export const purchasemanual = async (req, res) => {
+
+    
+     try {
+       
+        const {vendorname,vendornumber,totalItems,totalAmount} = req.body;
+    // const items = JSON.parse(req.body.items);
+    let bulkProducts = req.body.items;  
+    let totalProfit = 0;
+
+        const user = req.user;
+    
+        if (!user) {
+          return res.status(401).json({
+            success: false,
+            error: "Unauthorized: User not found",
+          });
+        }
+    
+        if (!Array.isArray(bulkProducts) || bulkProducts.length === 0) {
+          return res.status(200).json({ success: false, error: "No products to upload." });
+        }
+    
+        // ✅ Validator function
+        function validateProduct(product) {
+          const requiredFields = [
+            "pname",
+            "purchase_price",
+            "selling_price",
+            "gst_percent",
+            "stock",
+            "unit"
+          ];
+    
+          const missingFields = requiredFields.filter((field) => !product[field]);
+          return missingFields.length
+            ? `Missing fields: ${missingFields.join(", ")}`
+            : null;
+        }
+        const existingpnames = await Product.find({
+          pname: { $in: bulkProducts.map((p) => p.pname) },
+        }).distinct("pname");
+    
+        const validProducts = [];
+        const invalidProducts = [];
+        const errors = [];
+        let pqty=0;
+       
+        for (let i = 0; i < bulkProducts.length; i++) {
+          const product = bulkProducts[i];
+    
+          const error = validateProduct(product);
+          if (error) {
+            console.error("❌ Skipping product:", product.pname || "N/A", error);
+            errors.push({ index: i, pname: product.pname || null, error });
+            invalidProducts.push(product);
+            continue;
+          }
+          if (existingpnames.includes(product.pname)) {  console.log('update');
+            try {
+              const existingProduct = await Product.findOne({ pname: product.pname });
+    
+              if (existingProduct) {
+                const updatedProduct = await Product.findOneAndUpdate(
+                  { _id: existingProduct._id },
+                  { $inc: { stock: product.stock } },
+                  { new: true }
+                );
+                pqty=pqty+product.stock;
+                console.log(`✅ Product updated: ${updatedProduct.pname} with new quantity: ${updatedProduct.stock}`);
+                validProducts.push(updatedProduct); // Add the updated product to validProducts
+              }
+            } catch (err) {
+              console.error('❌ Error updating product:', product.pname, err.message);
+              errors.push({ index: i, pname: product.pname, error: err.message });
+              invalidProducts.push(product);
+            }
+            
+
+            continue;
+          }else{
+          try {
+            const productToInsert = { ...product };
+            delete productToInsert._id;
+    
+            const newProduct = await Product.create(productToInsert); 
+    
+           console.log(`✅ New product inserted: ${product.pname}`);
+            validProducts.push(newProduct);
+     
+          } catch (err) {
+            console.error('❌ Error inserting product:', product.pname, err.message);
+            errors.push({ index: i, pname: product.pname, error: err.message });
+            invalidProducts.push(product);
+          }
+        }
+    
+      } 
+        
+    
+
+     let company_id=user._id;
+     const Vendorrecord = await Vendor.findOne();  console.log(Vendorrecord);
+     let vendorUserID = Vendorrecord.vendorUserID;
+      
+    const bill_no = await getNextBillNumberWithRetry();
+    const record = await new PurchaseManual({
+      bill_no,
+      vendorname:vendorname,
+      vendornumber:vendornumber,
+      vendorUserID: vendorUserID,
+      items: bulkProducts,
+      totalItems: totalItems,
+      totalAmount: totalAmount,
+      company_id: company_id
+    }).save();
+        if (validProducts.length > 0) {
+          return res.status(200).json({
+            message: `✅ Inserted ${validProducts.length} product(s) successfully.` +
+              (invalidProducts.length > 0 ? ` ❌ Skipped ${invalidProducts.length} invalid product(s).` : ""),
+            errors: errors,
+          });
+        } else {
+          return res.status(400).json({
+            message: `⚠️ No valid products to insert.`,
+            errors: errors,
+          });
+        }
+      } catch (error) {
+        console.error("💥 Error inserting products:", error);
+        return res.status(500).json({
+          success: false,
+          message: "An error occurred during bulk upload.",
+          error: error.message,
+        });
+      }
+     
+
+  }
+
 export const updatePurchaseReturnStatus = async (req, res) => {
   const { status, id } = req.body;
   let user_id = req.user._id;
@@ -787,3 +931,4 @@ export const updatePurchaseReturnStatus = async (req, res) => {
     });
   }
 };
+
