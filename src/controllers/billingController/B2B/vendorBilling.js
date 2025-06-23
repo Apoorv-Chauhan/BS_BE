@@ -674,17 +674,10 @@ export const getmanualrecordsPurchaseReturns = async (req, res) => {
           ];
     
           const missingFields = requiredFields.filter((field) => !product[field]);
-    
-          // if (!product.units || !product.units.id || !product.units.short_name) {
-          //   missingFields.push("units.id", "units.short_name");
-          // }
-    
           return missingFields.length
             ? `Missing fields: ${missingFields.join(", ")}`
             : null;
         }
-    
-        // Fetch existing products by pname
         const existingpnames = await Product.find({
           pname: { $in: bulkProducts.map((p) => p.pname) },
         }).distinct("pname");
@@ -692,8 +685,6 @@ export const getmanualrecordsPurchaseReturns = async (req, res) => {
         const validProducts = [];
         const invalidProducts = [];
         const errors = [];
-    
-        // ✅ Loop through bulk products and validate
         let pqty=0;
        
         for (let i = 0; i < bulkProducts.length; i++) {
@@ -706,8 +697,6 @@ export const getmanualrecordsPurchaseReturns = async (req, res) => {
             invalidProducts.push(product);
             continue;
           }
-           
-          // Check if the product already exists
           if (existingpnames.includes(product.pname)) {  console.log('update');
             try {
               const existingProduct = await Product.findOne({ pname: product.pname });
@@ -731,8 +720,6 @@ export const getmanualrecordsPurchaseReturns = async (req, res) => {
 
             continue;
           }else{
-        console.log('create');
-
           try {
             const productToInsert = { ...product };
             delete productToInsert._id;
@@ -753,17 +740,12 @@ export const getmanualrecordsPurchaseReturns = async (req, res) => {
         
     
 
-         let company_id=user._id;
-     console.log(company_id);
-console.log(vendornumber);
-
-      const Vendorrecord = await Vendor.findOne();  console.log(Vendorrecord);
+     let company_id=user._id;
+     const Vendorrecord = await Vendor.findOne();  console.log(Vendorrecord);
      let vendorUserID = Vendorrecord.vendorUserID;
       
     const bill_no = await getNextBillNumberWithRetry();
-    console.log('in');
     const record = await new PurchaseManual({
-      // bill_no: uuidv4(),
       bill_no,
       vendorname:vendorname,
       vendornumber:vendornumber,
@@ -773,9 +755,6 @@ console.log(vendornumber);
       totalAmount: totalAmount,
       company_id: company_id
     }).save();
-        console.log(record);
-
-        // ✅ Return a response
         if (validProducts.length > 0) {
           return res.status(200).json({
             message: `✅ Inserted ${validProducts.length} product(s) successfully.` +
