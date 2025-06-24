@@ -932,3 +932,36 @@ export const updatePurchaseReturnStatus = async (req, res) => {
   }
 };
 
+  
+    export const getpurchasemanualrecords = async (req, res) => {
+      try {
+          const user = req.user;
+          if (!user) {
+              return res.status(401).json({ success: false, message: "Unauthorized: User not found" });
+          }
+  
+          let company_id = user._id;
+          const { start, end } = req.params; 
+          const fromDate = new Date(start);
+          const toDate = new Date(end);
+          fromDate.setHours(0, 0, 0, 0);
+          toDate.setHours(23, 59, 59, 999); 
+          const records = await PurchaseManual.find({
+            createdAt: { $gte: fromDate, $lte: toDate },
+            company_id: company_id,
+          });
+          if (!records.length) {
+              return res.status(404).json({ success: false, message: "No Manual purchase found for this user"});
+          }else{
+              res.status(200).json({
+                  success: true,
+                  message: "Manual purchases retrieved successfully",
+                  records,
+              });
+          }
+      } catch (error) {
+          console.error("Error retrieving Bill:", error);
+          res.status(500).json({ success: false, error: "Internal Server Error" });
+      }
+
+  };
