@@ -3,15 +3,16 @@ import expense from "../../models/Expense.js"
 const getDailyExpenseGraph = async (req, res)=>{
     try{
 
-        const date =req.params.date;
+        const startDate =new Date(req.params.startDate);
+        const endDate =new Date(req.params.endDate);
 
-        if(!date) {
+        if(!startDate || !endDate) {
             return res.status(400).json({msg:"Date is required in query"});
         }
 
-        const today =new Date(date);
-        const start =new Date(today.setHours(0,0,0,0));
-        const end =new Date(today.setHours(23, 59, 59, 999));
+        // const today =new Date(date);
+        const start = new Date(startDate.setHours(0, 0, 0, 0));
+        const end =new Date(endDate.setHours(23, 59, 59, 999));
 
         const data = await expense.aggregate([
             {
@@ -36,12 +37,15 @@ const getDailyExpenseGraph = async (req, res)=>{
         const total = data.reduce((acc, curr)=> acc + curr.totalAmount, 0);
 
         return res.status(200).json({
-            date,
+            startDate,
+            endDate,
             totalExpenses: total,
             data
         });
 
     }catch(error){
+        console.log(error);
+        
         return res.status(500).json({msg:"Internal Server Error"});
     }
 };

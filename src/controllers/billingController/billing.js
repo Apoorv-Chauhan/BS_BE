@@ -176,7 +176,7 @@ export const conformBill = async (req, res) => {
       .json({ success: false, error: "Invalid items format" });
   }
   // Create the bill document
-  const bill_no = await getNextBillNumberWithRetry();
+  const bill_no = await getNextBillNumberWithRetry("customer");
   const record = await new Bill({
     // bill_no:uuidv4(),
     bill_no,

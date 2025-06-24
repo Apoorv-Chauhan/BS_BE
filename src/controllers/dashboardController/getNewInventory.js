@@ -2,13 +2,23 @@ import QuantityManagement from '../../models/Quantity.js';
 import { Product } from '../../models/Product.js';
 
 const getNewInventory = async (req, res) => {
+  const inputDate = new Date(req.params.date); 
+  inputDate.setHours(0, 0, 0, 0);
+
+  const nextDate = new Date(inputDate);
+  nextDate.setDate(inputDate.getDate() + 1);
+
   try {
-    const latestBills = await QuantityManagement.find().sort({ createdAt: -1 }).limit(5);
+    const latestBills = await QuantityManagement.find({
+      createdAt: { $gte: inputDate, $lt: nextDate },
+    })
+      .sort({ createdAt: -1 })
+      .limit(5);
 
     let maxSellingPrice = 0;
 
     for (const bill of latestBills) {
-      if (bill.type === 'bulk') {
+      if (bill.type === "bulk") {
         let parsedItems;
         try {
           parsedItems = JSON.parse(bill.items);
@@ -26,7 +36,7 @@ const getNewInventory = async (req, res) => {
         if (totalSellingPrice > maxSellingPrice) {
           maxSellingPrice = totalSellingPrice;
         }
-      } else if (bill.type === 'single') {
+      } else if (bill.type === "single") {
         const product = await Product.findOne({ product_code: bill.items });
 
         if (product && product.selling_price > maxSellingPrice) {
@@ -41,7 +51,7 @@ const getNewInventory = async (req, res) => {
       let stockAvailability = 0;
       let sellingPrice = 0;
 
-      if (bill.type === 'bulk') {
+      if (bill.type === "bulk") {
         let parsedItems;
         try {
           parsedItems = JSON.parse(bill.items);
@@ -55,7 +65,7 @@ const getNewInventory = async (req, res) => {
           stockAvailability += item.stock || 0;
           sellingPrice += item.selling_price || 0;
         }
-      } else if (bill.type === 'single') {
+      } else if (bill.type === "single") {
         const product = await Product.findOne({ product_code: bill.items });
 
         if (product) {
@@ -64,9 +74,10 @@ const getNewInventory = async (req, res) => {
         }
       }
 
-      const percentage = maxSellingPrice > 0
-        ? ((sellingPrice / maxSellingPrice) * 100).toFixed(0) + '%'
-        : '0%';
+      const percentage =
+        maxSellingPrice > 0
+          ? ((sellingPrice / maxSellingPrice) * 100).toFixed(0) + "%"
+          : "0%";
 
       result.push({
         storeName: bill.name,
@@ -80,8 +91,8 @@ const getNewInventory = async (req, res) => {
 
     res.status(200).json(result);
   } catch (err) {
-    console.error('Error fetching inventory:', err);
-    res.status(500).json({ message: 'Server error', error: err.message });
+    console.error("Error fetching inventory:", err);
+    res.status(500).json({ message: "Server error", error: err.message });
   }
 };
 

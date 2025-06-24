@@ -3,16 +3,17 @@ import { Product } from "../../models/Product.js";
 
 const getTopSellingProducts = async (req, res) => {
   try {
-    const dateParams =req.params.date;
+    const startDate =new Date(req.params.startDate);
+    const endDate =new Date(req.params.endDate);
 
-    if(!dateParams){
-      return res.status(400).json({msg:"Date is required in query"});
+    if (!startDate||!endDate) {
+      return res.status(400).json({ msg: "Date is required in query" });
     }
-        console.log("Requested Date:", dateParams);
-        const today = new Date(dateParams);
+        // console.log("Requested Date:", dateParams);
+        // const today = new Date(dateParams);
     
-    const start =new Date(today.setHours(0, 0, 0, 0));
-    const end =new Date(today.setHours(23, 59, 59, 999));
+    const start =new Date(startDate.setHours(0, 0, 0, 0));
+    const end =new Date(endDate.setHours(23, 59, 59, 999));
     
    // thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
@@ -79,7 +80,7 @@ const getTopSellingProducts = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: `Top selling products on ${dateParams} (by percentage sold)`,
+      message: `Top selling products between ${startDate} and ${endDate} (by percentage sold)`,
       data: result,
     });
   } catch (error) {

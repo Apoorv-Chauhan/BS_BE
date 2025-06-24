@@ -153,7 +153,7 @@ export const getVendorByPhone = async (req, res) => {
     }
     // console.log(vendorUserID);
     // Create the bill document    
-    const bill_no = await getNextBillNumberWithRetry();
+    const bill_no = await getNextBillNumberWithRetry("vendor");
     const record = await new Purchase({
       // bill_no: uuidv4(),
       bill_no,
@@ -314,8 +314,8 @@ export const getVendorByPhone = async (req, res) => {
       export const PurchaseReturnBill = async (req, res) => { 
         const {billno,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,reason,paytype,vendorphone} = req.body;
         let {status}=req.body
-        // let items = req.body.items; 
-        let items = JSON.parse(req.body.items); 
+        let items = req.body.items; 
+        // let items = JSON.parse(req.body.items); 
         const user_id=req.user._id
         
 
