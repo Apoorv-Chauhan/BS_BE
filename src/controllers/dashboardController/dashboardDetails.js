@@ -11,9 +11,9 @@ import {Product} from "../../models/Product.js"
     if (!user) {
       return res.status(401).json("User not found");
     }
-    const startOfDay= new Date(req.params.date)
+    const startOfDay= new Date(req.params.startDate)
     startOfDay.setHours(0,0,0,0)
-    const endOfDay = new Date(req.params.date);
+    const endOfDay = new Date(req.params.endDate);
     endOfDay.setHours(23,59,59,999)
     
     const totalAmountFromBill = await Bill.aggregate([

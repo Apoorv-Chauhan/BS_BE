@@ -17,12 +17,13 @@ function incrementPrefix(prefix) {
   return chars.join("");
 }
 
-async function getNextBillNumber() {
+async function getNextBillNumber(type = "customer") {
+  const billId = `${type}-bill`;
   const session = await BillCounter.startSession();
   session.startTransaction();
 
   try {
-    const existing = await BillCounter.findById("bill").session(session);
+    const existing = await BillCounter.findById(billId).session(session);
 
     let prefix = "AA";
     let number = 1;
@@ -43,7 +44,7 @@ async function getNextBillNumber() {
     }
 
     const updated = await BillCounter.findByIdAndUpdate(
-      "bill",
+      billId,
       { prefix, number },
       { new: true, upsert: true, session }
     );
@@ -51,7 +52,8 @@ async function getNextBillNumber() {
     await session.commitTransaction();
     session.endSession();
 
-    return `${updated.prefix}${String(updated.number).padStart(4, "0")}`;
+    // return `${updated.prefix}${String(updated.number).padStart(4, "0")}`;
+    return `${type[0].toUpperCase()}${updated.prefix}${String(updated.number).padStart(4, "0")}`;
   } catch (err) {
     await session.abortTransaction();
     session.endSession();
@@ -59,10 +61,10 @@ async function getNextBillNumber() {
   }
 }
 
-async function getNextBillNumberWithRetry(retries = 5) {
+async function getNextBillNumberWithRetry(type = "customer",retries = 5) {
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
-      const billNo = await getNextBillNumber();
+      const billNo = await getNextBillNumber(type);
       return billNo;
     } catch (err) {
       if (err.hasErrorLabel && err.hasErrorLabel("TransientTransactionError")) {
