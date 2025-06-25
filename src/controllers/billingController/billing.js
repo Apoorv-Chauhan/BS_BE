@@ -72,6 +72,7 @@ export const conformBill = async (req, res) => {
     customer_name,
     customer_email,
     customer_city,
+    paymentMode
   } = req.body;
   const pdf = req.file;
   const items = JSON.parse(req.body.items);
@@ -157,8 +158,8 @@ export const conformBill = async (req, res) => {
   if (customerupdate.shopkeeperdue > 0) {
     customerupdate.shopkeeperdue =
       customerupdate.shopkeeperdue - customerupdate.Outstanding_Payable;
-      if (Vendorrec.shopkeeperdue == 0) {
-        Vendorrec.Outstanding_Payable = Vendorrec.shopkeeperdue;
+      if (customerupdate.shopkeeperdue == 0) {
+        customerupdate.Outstanding_Payable = customerupdate.shopkeeperdue;
       }
     if (customerupdate.shopkeeperdue < 0) {
       customerupdate.Outstanding_Payable = -customerupdate.shopkeeperdue;
@@ -192,6 +193,7 @@ export const conformBill = async (req, res) => {
     todayPaymentDue: todayPaymentDue,
     totalDiscount: discountAmount,
     company_id: company_id,
+    paymentMode: paymentMode
   }).save();
   customerid = 0;
   billdata = record;
@@ -300,7 +302,7 @@ export const razorpayWebhook = async (req, res) => {
 let availablestock = 0;
 
 export const SalesReturnbill = async (req, res) => {
-  const { billno, totalItems, totalAmount, amountGiven, totalPaymentDue, todayPaymentDue, reason } = req.body;
+  const { billno, totalItems, totalAmount, amountGiven, totalPaymentDue, todayPaymentDue, reason,paymentMode } = req.body;
   let { items } = req.body;
  const user1 = req.user;
   // console.log(user1);
@@ -379,7 +381,10 @@ if (!customerrec) {
     totalPaymentDue: totalPaymentDue,
     todayPaymentDue: todayPaymentDue,
     company_id: user_id,
-    reason:reason
+    reason: reason,
+    customer_name: customerupdaterec.name,
+    customer_number: customerupdaterec.phoneNumber,
+    paymentMode:paymentMode
   }).save();
   customerid = 0;
   res.status(200).send({ success: true, message: record });
