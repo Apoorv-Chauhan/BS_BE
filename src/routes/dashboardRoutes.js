@@ -28,14 +28,14 @@ router.get("/getGraphDetails/:startDate/:endDate", protect, getGraphDetails);
 router.get("/getTotalCustomer", protect, getTotalCustomer);
 router.get("/getCustomerByDate", protect, getCustomerByDate);
 router.get("/getProfitByDate", protect, getProfitByDate);
-router.get("/getProfit", protect, getProfitData);
+router.get("/getProfit/:period", protect, getProfitData);
 router.get("/getNewInventory/:date", protect, getNewInventory);
 router.get("/getRecentActivity/:start/:end", protect, getRecentActivity);
 router.get("/expenses/daily/:startDate/:endDate", protect, getDailyExpenseGraph);
 router.post("/create", protect, CreateExpensiveDetails);
 router.put("/updateexpensive/:id", protect, UpdateExpensiveDetails);
 router.delete("/deleteExpenses/:id", protect, deleteExpensiveDetail);
-router.get("/getall", protect, getAllExpenses);
+router.get("/getall/:start/:end", protect, getAllExpenses);
 router.get("/getTopSellingProducts/:startDate/:endDate", protect, getTopSellingProducts);
 router.get("/getRecentActivity", protect, getRecentActivity);
 

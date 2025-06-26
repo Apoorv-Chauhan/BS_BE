@@ -2,58 +2,58 @@ import Bill from "../../models/Bill.js";
 
 const getProfitData = async (req, res) => {
   try {
-    const paidCount = await Bill.countDocuments({ paymentStatus: "Paid", createdAt: { $type: "date" } });
-    console.log("Count of Paid bills with valid date:", paidCount);
-    const period = req.body.period || "monthly";
-    console.log("Period requested:", period);
+    const { period } = req.params;
 
-    // Ensure only 'Paid' bills with valid date are included
-    const matchStage = {
-      paymentStatus: "Paid",
-      createdAt: { $type: "date" }
-    };
+    const now = new Date();
+    let startDate;
 
-    // Determine how to group by date
-    let groupByDate;
-    if (period === "daily") {
-      groupByDate = { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } };
-    } else if (period === "weekly") {
-      groupByDate = {
-        $dateToString: {
-          format: "%G-W%V", // ISO week format (e.g., "2025-W23")
-          date: "$createdAt"
-        }
-      };
-    } else {
-      groupByDate = { $dateToString: { format: "%Y-%m", date: "$createdAt" } };
+    if (period === "weekly") {
+      const currentDay = now.getDay(); 
+      const distanceToMonday = currentDay === 0 ? -6 : 1 - currentDay;
+      startDate = new Date(now);
+      startDate.setDate(now.getDate() + distanceToMonday);
+      startDate.setHours(0, 0, 0, 0);
+    } else if (period === "monthly") {
+      startDate = new Date(now.getFullYear(), now.getMonth(), 1);
     }
 
-    const profitData = await Bill.aggregate([
-      { $match: matchStage },
-      {
-        $group: {
-          _id: groupByDate,
-          totalSales: { $sum: "$totalAmount" },
-          totalCost: { $sum: "$costPrice" }
-        }
-      },
-      {
-        $project: {
-          date: "$_id",
-          totalSales: 1,
-          totalCost: 1,
-          profit: { $subtract: ["$totalSales", "$totalCost"] },
-          _id: 0
-        }
-      },
-      { $sort: { date: 1 } }
-    ]);
+    const endDate = new Date(); 
+    console.log("Start Date:", startDate);
+console.log("End Date:", endDate);
 
-    console.log("Profit Data Output:", profitData);
 
-    res.status(200).json({ success: true, data: profitData });
+
+const result = await Bill.aggregate([
+  {
+    $match: {
+     // paymentStatus: "Paid",
+      createdAt: { $gte: startDate, $lte: endDate }
+    }
+  },
+  {
+    $group: {
+      _id: null,
+      totalProfit: { $sum: "$totalProfit" }
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      totalProfit: 1
+    }
+  }
+]);
+
+    console.log("Aggregation result:", result);
+
+
+    res.status(200).json({
+      success: true,
+      period,
+      totalProfit: result[0]?.totalProfit 
+    });
   } catch (error) {
-    console.error("Aggregation error:", error.message);
+    console.error("Error in getProfitData:", error.message);
     res.status(500).json({ success: false, message: error.message });
   }
 };
