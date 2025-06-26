@@ -3,6 +3,8 @@ import expense from "../../models/Expense.js";
 
 const CreateExpensiveDetails= async (req, res)=>{
     try{
+         const user1 = req.user;
+         const companyid= user1._id ;
         const { expensiveName,amount,date }=req.body;
 
         if(!expensiveName || !amount || !date) {
@@ -14,7 +16,9 @@ const CreateExpensiveDetails= async (req, res)=>{
 
             expensiveName:expensiveName,
             date:date, 
-            amount:amount 
+            amount:amount,
+            createdBy:companyid
+            
         });
         await newExpense.save();
         return res.status(200).json({msg:"Expensive details created succesfully" ,newExpense});
