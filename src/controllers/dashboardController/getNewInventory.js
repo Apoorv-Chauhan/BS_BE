@@ -2,16 +2,20 @@ import QuantityManagement from '../../models/Quantity.js';
 import { Product } from '../../models/Product.js';
 
 const getNewInventory = async (req, res) => {
-  const inputDate = new Date(req.params.date); 
-  inputDate.setHours(0, 0, 0, 0);
+   const user1 = req.user;
+       const { start } = req.params;
+      const { end } = req.params;
 
-  const nextDate = new Date(inputDate);
-  nextDate.setDate(inputDate.getDate() + 1);
+        if (!start || !end) {
+          return res.status(400).json({ message: 'Date parameter is required in URL' });
+        }
 
+        const startDate = new Date(start);
+        startDate.setHours(0,0,0,0)
+        const endDate = new Date(end);
+        endDate.setHours(23,59,59,999)
   try {
-    const latestBills = await QuantityManagement.find({
-      createdAt: { $gte: inputDate, $lt: nextDate },
-    })
+    const latestBills = await QuantityManagement.find({ $and: [{ createdAt: { $gte: startDate, $lt: endDate } }, { createdBy: user1._id }] })
       .sort({ createdAt: -1 })
       .limit(5);
 
