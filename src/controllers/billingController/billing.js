@@ -359,7 +359,7 @@ if (!customerrec) {
   });
   //update product stock count 
   const customerupdaterec = await Customer.findOne({
-    $and: [{ phoneNumber: customer_phone }, { createdBy: user_id }]
+    $and: [{ phoneNumber: billdata.customer_number }, { createdBy: user_id }]
   });
   if (customerupdaterec) {
     Outstanding_Payable = customerupdaterec.Outstanding_Payable;
@@ -384,7 +384,7 @@ if (!customerrec) {
     reason: reason,
     customer_name: customerupdaterec.name,
     customer_number: customerupdaterec.phoneNumber,
-    paymentMode:paymentMode
+    paymentStatus:paymentMode
   }).save();
   customerid = 0;
   res.status(200).send({ success: true, message: record });

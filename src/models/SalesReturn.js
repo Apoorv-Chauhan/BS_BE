@@ -28,6 +28,9 @@ const salesReturnSchema = new mongoose.Schema({
     totalPaymentDue: { type: Number },
     totalDiscount:{ type: Number },
     reason: { type: String},
+    customer_name:{ type: String },
+    customer_number:{ type: String },
+    paymentStatus:{ type: String },
   },
   { timestamps: true, }
 );
