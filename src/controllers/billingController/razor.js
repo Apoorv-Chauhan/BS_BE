@@ -1,5 +1,8 @@
 import Razorpay from "razorpay";
-
+const razorpay = new Razorpay({
+  key_id: process.env.RAZORPAY_KEY_ID,
+  key_secret: process.env.RAZORPAY_KEY_SECRET,
+});
 
 export const createOrder = async (req, res) => {
   
@@ -16,49 +19,7 @@ export const createOrder = async (req, res) => {
 
   try {
     const order=await razorpay.orders.create(options)
-
-    // res.json({
-    //   order_id:response.id,
-    //   currency:response.currency,
-    //   amount:response.amount
-    // })
     res.json(order)
-
-
-    // const { amount, customer_name, customer_email, customer_contact, bill_no } =
-    //   req.body;
-
-    // if (!amount || isNaN(amount) || amount <= 0) {
-    //   return res.status(400).json({ success: false, error: "Invalid amount" });
-    // }
-
-    // const razorpayAmount = Math.round(amount * 100);
-    // console.log("sending amount to Razorpay(paise):", razorpayAmount);
-
-    // const response = await razorpay.paymentLink.create({
-    //   amount: razorpayAmount, // Convert to paise
-    //   currency: "INR",
-    //   customer: {
-    //     name: customer_name,
-    //     contact: customer_contact,
-    //     email: customer_email,
-    //   },
-    //   notify: {
-    //     sms: true,
-    //     email: true,
-    //   },
-    //   notes: {
-    //     bill_no: bill_no, // Attach bill number
-    //   },
-    // });
-
-    // res
-    //   .status(200)
-    //   .json({
-    //     success: true,
-    //     payment_link: response.short_url,
-    //     link_id: response.id,
-    //   });
   } catch (error) {
     console.error("Error creating Razorpay order link:", error);
     res.status(500).json({ success: false, error: error.message });
@@ -99,3 +60,100 @@ export const fetchPayment= async (req,res)=>{
   }
 
 }
+
+export const createRazorpayPaymentLink=async (req,res)=>{
+  const { customer_name, customer_email, customer_contact, billAmount } = req.body;
+  try {
+    const razorpayPaymentLink = await razorpay.paymentLink.create(
+      {
+        amount: billAmount*100,
+        currency: "INR",
+        description: "For bill payment",
+        customer: {
+          name: customer_name,
+          email: customer_email,
+          contact: customer_contact,
+        },
+        notify: {
+          sms: true,
+          email: true,
+        },
+        reminder_enable: true,
+      }
+    );
+    const {
+      id: link_id,
+      short_url,
+      status,
+      amount,
+      currency,
+      customer,
+      created_at,
+      expire_by,
+    } = razorpayPaymentLink
+    
+    return res
+      .status(200)
+      .json({
+        link_id,
+        short_url,
+        status,
+        amount,
+        currency,
+        customer_name: customer.name,
+        customer_email: customer.email,
+        customer_contact: customer.contact,
+        created_at,
+        expire_by,
+      });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json("Internal Server Error")
+    
+  }
+}
+
+export const fetchRazorpayPaymentLink = async (req, res) => {
+  try {
+    const fetchPaymentLink =await razorpay.paymentLink.all()
+    return res
+      .status(200)
+      .json(( fetchPaymentLink).payment_links);
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json("Internal Server Error");
+  }
+};
+
+export const fetchRazorpayPaymentLinkById = async (req, res) => {
+  const {razorpayPaymentId}=req.body
+  try {
+    const fetchPaymentLink = await razorpay.paymentLink.fetch(razorpayPaymentId);
+    return res.status(200).json((fetchPaymentLink));
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json("Internal Server Error");
+  }
+};
+
+export const resendRazorpayPaymentLink = async (req, res) => {
+  const { razorpayPaymentId,medium } = req.body;
+  try {
+    const resend = await razorpay.paymentLink.notifyBy(razorpayPaymentId, medium);
+    return res.status(200).json((resend).success)
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json("Internal Server Error");
+  }
+};
+
+export const cancelRazorpayPaymentLink = async (req, res) => {
+  const { razorpayPaymentId} = req.body;
+  try {
+    const cancelPaymentLink = await razorpay.paymentLink.cancel(razorpayPaymentId);
+    return res.status(200).json(cancelPaymentLink);
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json("Internal Server Error");
+  }
+};
