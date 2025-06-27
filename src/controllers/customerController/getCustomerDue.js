@@ -6,7 +6,7 @@ const getCustomerDue = async (req, res) => {
   if (!user) {
     return res.status(401).json({ success: false, message: 'Unauthorized: User not found' });
   }
-  let { customerId } = req.body;
+  let { customerId } = req.params;
   customerId = new mongoose.Types.ObjectId(customerId)
 
   if (!customerId) {
