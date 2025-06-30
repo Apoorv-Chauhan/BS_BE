@@ -255,12 +255,17 @@ export const getVendorByPhone = async (req, res) => {
           const toDate = new Date(end);
           fromDate.setHours(0, 0, 0, 0);
           toDate.setHours(23, 59, 59, 999); 
+
           const records = await Purchase.find({
             createdAt: { $gte: fromDate, $lte: toDate },
-            paytype: "manual",
+            //paytype: "manual",
+             paytype: { $regex: /^manual$/i },
             company_id: company_id,
           });
+          console.log("company_id",company_id);
+
           if (!records.length) {
+           
               return res.status(404).json({ success: false, message: "No purchases found for this user"});
           }else{
               res.status(200).json({
