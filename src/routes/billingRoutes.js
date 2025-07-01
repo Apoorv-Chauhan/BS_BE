@@ -1,10 +1,10 @@
 import express from "express";
-import { conformBill , getCustomerByPhone, downloadInvoice,SalesReturnbill,getsalesreturns,razorpayWebhook} from "../controllers/billingController/billing.js";
-import { createPaymentLink } from "../controllers/billingController/razorpayController.js";
+import { conformBill , getCustomerByPhone, downloadInvoice,SalesReturnbill,getsalesreturns,razorpayWebhook} from "../controllers/BillGenerator/billing.js";
+import { createPaymentLink } from "../controllers/BillGenerator/razorpayController.js";
 import protect from "../utils/authMiddleware.js";
 import multer from "multer";
-import getAllBills from '../controllers/billingController/getAllBill.js';
-import { cancelRazorpayPaymentLink, createOrder, createRazorpayPaymentLink, fetchPayment, fetchRazorpayPaymentLink, fetchRazorpayPaymentLinkById, resendRazorpayPaymentLink } from "../controllers/billingController/razor.js";
+import getAllBills from '../controllers/BillGenerator/getAllBill.js';
+import { cancelRazorpayPaymentLink, createOrder, createRazorpayPaymentLink, fetchPayment, fetchRazorpayPaymentLink, fetchRazorpayPaymentLinkById, resendRazorpayPaymentLink } from "../controllers/BillGenerator/razor.js";
 
 const storage = multer.memoryStorage();
 const upload = multer({ storage });

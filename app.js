@@ -18,7 +18,7 @@ import billingRoutes from "./src/routes/billingRoutes.js";
 import customerRoutes from "./src/routes/customerRoutes.js";
 import rateLimit from "express-rate-limit";
 import vendorRoute from "./src/routes/VendorRoutes.js";
-import B2bRouter from "./src/routes/B2BRouter.js";
+import B2bRouter from "./src/routes/B2BRouters.js";
 import salesRoutes from "./src/routes/salesRoutes.js";
 import employeeRoutes from "./src/routes/employeeRoutes.js";
 import withdrawRoutes from "./src/routes/withdrawalRoutes.js";

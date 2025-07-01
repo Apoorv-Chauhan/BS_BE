@@ -1,8 +1,8 @@
 import express from "express";
-import { createEmployee} from "../controllers/EmployeeController/createEmployee.js";
-import { deleteEmployee } from "../controllers/EmployeeController/deleteEmployee.js";
-import  getEmployee from '../controllers/EmployeeController/getEmployee.js';
-import  updateEmployee from "../controllers/EmployeeController/updateEmployee.js";
+import { createEmployee} from "../controllers/People/Employees/createEmployee.js";
+import { deleteEmployee } from "../controllers/People/Employees/deleteEmployee.js";
+import  getEmployee from '../controllers/People/Employees/getEmployee.js';
+import  updateEmployee from "../controllers/People/Employees/updateEmployee.js";
 import protect from "../utils/authMiddleware.js";
 
 const router = express.Router();

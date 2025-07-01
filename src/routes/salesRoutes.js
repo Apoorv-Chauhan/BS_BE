@@ -1,11 +1,11 @@
 import express from 'express';
-import getsalesrecord from '../controllers/salesController/getsales.js';
-import deleteSalse from '../controllers/salesController/deletesales.js';
-import salesGraph from '../controllers/salesController/salesGraph.js';
+import getsalesrecord from '../controllers/Sales/getsales.js';
+import deleteSalse from '../controllers/Sales/deletesales.js';
+import salesGraph from '../controllers/Sales/salesGraph.js';
 
 const router = express.Router();
 import protect from "../utils/authMiddleware.js";
-import { createSalesReturn } from '../controllers/salesReturnController/salesReturn.js';
+import { createSalesReturn } from '../controllers/SalesReturns/salesReturn.js';
 
 
 //router.get('/getsales',protect, sale);

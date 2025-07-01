@@ -1,6 +1,6 @@
 import express from "express";
-import { createSubscription } from "../controllers/subscriptionController/createSubscription.js";
-import { verifyPayment } from "../controllers/subscriptionController/verifyPayment.js";
+import { createSubscription } from "../controllers/Subscriptions/createSubscription.js";
+import { verifyPayment } from "../controllers/Subscriptions/verifyPayment.js";
 
 const router = express.Router();
 
