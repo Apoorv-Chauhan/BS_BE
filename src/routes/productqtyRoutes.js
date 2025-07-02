@@ -1,5 +1,5 @@
 import express from "express";
-import getAllProductQty from "../controllers/quantitymanagementController/getAllproductqty.js";
+import getAllProductQty from "../controllers/Products/quantitymanagementController/getAllproductqty.js";
 import protect from "../utils/authMiddleware.js";
 
 

@@ -1,17 +1,17 @@
 import express from 'express';
-import createCustomer from '../controllers/customerController/createCustomer.js';
-import getCustomers from '../controllers/customerController/getCustomer.js';
-import deleteCustomer from '../controllers/customerController/deleteCustomer.js';
-import updateCustomer from '../controllers/customerController/updateCustomer.js';
-import getCustomerById from '../controllers/customerController/getCustomerById.js';
-import getsaleslist from '../controllers/customerController/getSalesList.js';
-import getSalesReturnList from '../controllers/customerController/getSalesReturnList.js';
-import customerDuePayment from '../controllers/customerController/customerDuePayment.js';
-import getCustomerDue from '../controllers/customerController/getCustomerDue.js';
+import createCustomer from '../controllers/People/Customers/createCustomer.js';
+import getCustomers from '../controllers/People/Customers/getCustomer.js';
+import deleteCustomer from '../controllers/People/Customers/deleteCustomer.js';
+import updateCustomer from '../controllers/People/Customers/updateCustomer.js';
+import getCustomerById from '../controllers/People/Customers/getCustomerById.js';
+import getsaleslist from '../controllers/People/Customers/getSalesList.js';
+import getSalesReturnList from '../controllers/People/Customers/getSalesReturnList.js';
+import customerDuePayment from '../controllers/People/Customers/customerDuePayment.js';
+import getCustomerDue from '../controllers/People/Customers/getCustomerDue.js';
 
 const router = express.Router();
 import protect from "../utils/authMiddleware.js";
-import customerDueDashboard from '../controllers/customerController/customerDueDashboard.js';
+import customerDueDashboard from '../controllers/People/Customers/customerDueDashboard.js';
 
 
 router.post('/createCustomer',protect, createCustomer);

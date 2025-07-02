@@ -1,22 +1,22 @@
 import express from "express";
-import signup from "../controllers/userController/Signup.js";
-import login from "../controllers/userController/Login.js";
-import stafflogin from "../controllers/userController/StaffLogin.js";
-import verifyEmail from "../controllers/userController/VerifyEmail.js";
+import signup from "../controllers/Users/Signup.js";
+import login from "../controllers/Users/Login.js";
+import stafflogin from "../controllers/Users/StaffLogin.js";
+import verifyEmail from "../controllers/Users/VerifyEmail.js";
 import {
   updateProfile,
   getUserDetails,
-} from "../controllers/userController/UpdateProfile.js";
+} from "../controllers/Users/UpdateProfile.js";
 import {
   forgotPassword,
   resetPassword,
-} from "../controllers/userController/ForgotPassword.js";
-import logout from "../controllers/userController/Logout.js";
-import { uploadProfileImage } from "../controllers/userController/ProfileImageUploading.js";
+} from "../controllers/Users/ForgotPassword.js";
+import logout from "../controllers/Users/Logout.js";
+import { uploadProfileImage } from "../controllers/Users/ProfileImageUploading.js";
 import upload from "../config/multerConfig.js";
 import protect from "../utils/authMiddleware.js";
-import { refreshAccessToken } from "../controllers/userController/refereshAccessToken.js";
-import EmailConfig from "../controllers/userController/EmailConfig.js";
+import { refreshAccessToken } from "../controllers/Users/refereshAccessToken.js";
+import EmailConfig from "../controllers/Users/EmailConfig.js";
 
 const router = express.Router();
 

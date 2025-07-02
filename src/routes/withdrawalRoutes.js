@@ -1,9 +1,9 @@
 import express from "express"
 
-import createwithdraw from "../controllers/withdrawController/create.js";
-import getAllWithdrawals from "../controllers/withdrawController/getallwithdrawal.js";
-import getWithdrawById from "../controllers/withdrawController/getwithdrawById.js";
-import updateWithdrawal from "../controllers/withdrawController/updateWithdrawal.js";
+import createwithdraw from "../controllers/Withdraw/create.js";
+import getAllWithdrawals from "../controllers/Withdraw/getallwithdrawal.js";
+import getWithdrawById from "../controllers/Withdraw/getwithdrawById.js";
+import updateWithdrawal from "../controllers/Withdraw/updateWithdrawal.js";
 import protect from "../utils/authMiddleware.js";
 
 const withdrawRoute =express.Router();

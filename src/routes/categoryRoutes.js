@@ -1,8 +1,8 @@
 import express from "express";
-import createCategory from "../controllers/Inventry/Category/createCategory.js";
-import getCategories from "../controllers/Inventry/Category/getCategory.js";
-import updateCategory from "../controllers/Inventry/Category/updateCategory.js";
-import deleteCategory from "../controllers/Inventry/Category/deleteCategory.js";
+import createCategory from "../controllers/Inventory/Category/createCategory.js";
+import getCategories from "../controllers/Inventory/Category/getCategory.js";
+import updateCategory from "../controllers/Inventory/Category/updateCategory.js";
+import deleteCategory from "../controllers/Inventory/Category/deleteCategory.js";
 import protect from "../utils/authMiddleware.js";
 import multer from "multer";
 

@@ -1,15 +1,15 @@
 import express from 'express'
-import deleteVendor from '../controllers/vendorController/deleteVendor.js';
-import createVendor from '../controllers/vendorController/createVendor.js';
-import getAllVendors from '../controllers/vendorController/getAllVendors.js';
-import getVendorById from '../controllers/vendorController/getVendorById.js';
-import updateVendor from '../controllers/vendorController/updateVendor.js';
+import deleteVendor from '../controllers/People/Vendors/deleteVendor.js';
+import createVendor from '../controllers/People/Vendors/createVendor.js';
+import getAllVendors from '../controllers/People/Vendors/getAllVendors.js';
+import getVendorById from '../controllers/People/Vendors/getVendorById.js';
+import updateVendor from '../controllers/People/Vendors/updateVendor.js';
 import protect from "../utils/authMiddleware.js";
-import purchaseList from '../controllers/vendorController/purchaseList.js';
-import purchaseReturnList from '../controllers/vendorController/purchaseReturnList.js';
-import vendorDuePayment from '../controllers/vendorController/vendorDuePayment.js';
-import getVendorDue from '../controllers/vendorController/getVendorDue.js';
-import vendorDueDashboard from '../controllers/vendorController/vendorDueDashboard.js';
+import purchaseList from '../controllers/People/Vendors/purchaseList.js';
+import purchaseReturnList from '../controllers/People/Vendors/purchaseReturnList.js';
+import vendorDuePayment from '../controllers/People/Vendors/vendorDuePayment.js';
+import getVendorDue from '../controllers/People/Vendors/getVendorDue.js';
+import vendorDueDashboard from '../controllers/People/Vendors/vendorDueDashboard.js';
 
 const vendorRoute = express.Router();
 

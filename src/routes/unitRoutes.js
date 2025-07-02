@@ -3,7 +3,7 @@ import {
   getAllUnits,
   getUnitById,
   seedUnits,
-} from "../controllers/Inventry/Units/unitController.js";
+} from "../controllers/Inventory/Units/unitController.js";
 
 const router = express.Router();
 
