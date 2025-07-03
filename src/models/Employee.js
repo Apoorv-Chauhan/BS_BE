@@ -11,6 +11,7 @@ const employeeSchema = new mongoose.Schema({
   role: { type: String, default: "Cashier" },
   verified: { type: Boolean, default: false },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" }, // Links to creator
+  uuid: { type: String, unique: true },
 }, {
   timestamps: true
 });

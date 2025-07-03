@@ -1,5 +1,6 @@
 import Employee from "../../../models/Employee.js"
 import bcrypt from "bcryptjs";
+import { v4 as uuidv4 } from "uuid";
 
 // Create a new employee
 export const createEmployee = async (req, res) => {
@@ -21,7 +22,7 @@ export const createEmployee = async (req, res) => {
 
     // Hash the password
     const hashedPassword = await bcrypt.hash(password, 10);
-
+    const userUUID = uuidv4();
     // Create and save the new employee
     const newEmployee = new Employee({
       firstName,
@@ -33,6 +34,7 @@ export const createEmployee = async (req, res) => {
       status,
       role,
       createdBy: user._id,
+      uuid: userUUID,
     });
 
     await newEmployee.save();

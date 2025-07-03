@@ -157,3 +157,49 @@ export const cancelRazorpayPaymentLink = async (req, res) => {
     return res.status(500).json("Internal Server Error");
   }
 };
+
+export const createDynamicQRCode = async (req, res) => {
+  const { name, description } = req.body;
+  try {
+    const createDynamicQR = await razorpay.qrCode.create({
+      type: "upi_qr",
+      name: name,
+      usage: "multiple_use",
+      fixed_amount: false,
+      description: description,
+    });
+    return res.status(200).json(createDynamicQR);
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json("Internal Server Error");
+  }
+};
+
+export const createStaticQRCode = async (req, res) => {
+  const { name, description, amount, customer_id } = req.body;
+  try {
+    const createStaticQR = await razorpay.qrCode.create({
+      type: "upi_qr",
+      name: name,
+      usage: "single_use",
+      fixed_amount: true,
+      payment_amount: amount * 100,
+      description: description,
+      // customer_id: customer_id,
+    });
+    return res.status(200).json(createStaticQR);
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json("Internal Server Error");
+  }
+};
+
+export const fetchAllQRCode = async (req, res) => {
+  try {
+    const fetchAllQR = await razorpay.qrCode.all();
+    return res.status(200).json(fetchAllQR);
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json("Internal Server Error");
+  }
+};
