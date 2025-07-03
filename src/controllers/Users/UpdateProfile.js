@@ -102,7 +102,10 @@ const updateProfile = async (req, res) => {
 
     res.status(200).json({success: true,
       message: "Profile updated successfully",
-      user: userDetails,
+      user: {
+        ...userDetails,
+        createdAt: createdAt.toISOString()
+      }
     });
   } catch (error) {
     console.error("Error updating profile:", error);
