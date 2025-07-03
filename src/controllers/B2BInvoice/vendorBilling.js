@@ -296,7 +296,8 @@ export const getVendorByPhone = async (req, res) => {
             toDate.setHours(23, 59, 59, 999); 
             const records = await purchasesReturn.find({
               createdAt: { $gte: fromDate, $lte: toDate },
-              status: 0,
+              // status: 0,
+              paytype: { $regex: /^automatic$/i },
               company_id: company_id,
             });
             if (!records.length) {
@@ -628,7 +629,7 @@ export const getmanualrecordsPurchaseReturns = async (req, res) => {
     end.setHours(23, 59, 59, 999);
     const records = await PurchasesReturn.find({
       createdAt: { $gte: start, $lte: end },
-      status: 1,
+      status: 4,
       company_id: company_id,
     });
     if (!records.length) {
