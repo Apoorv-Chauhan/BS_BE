@@ -16,27 +16,28 @@ import UpdateExpensiveDetails from "../controllers/Dashboard/UpdateExpensiveDeta
 import getAllExpenses from "../controllers/Dashboard/getAllExpensiveDetails.js";
 import deleteExpensiveDetail from "../controllers/Dashboard/DeleteExpensiveDetails.js";
 import getRecentActivity from "../controllers/Dashboard/getRecentActivity.js";
+import { authorize } from "../utils/generateStaffData.js";
 
 
 const router=express.Router()
 
 
-router.post("/getDashboardDetails/:startDate/:endDate", protect, getDashboardDetails);
+router.post("/getDashboardDetails/:startDate/:endDate", protect,authorize("admin"), getDashboardDetails);
 router.get("/getTotalRevenue", protect, getTotalRevenue);
 router.get("/getRevenueByPeriod", protect, getRevenueByPeriod);
-router.get("/getGraphDetails/:startDate/:endDate", protect, getGraphDetails);
+router.get("/getGraphDetails/:startDate/:endDate", protect,authorize("admin"), getGraphDetails);
 router.get("/getTotalCustomer", protect, getTotalCustomer);
 router.get("/getCustomerByDate", protect, getCustomerByDate);
 router.get("/getProfitByDate", protect, getProfitByDate);
 router.get("/getProfit/:period", protect, getProfitData);
-router.get("/getNewInventory/:start/:end", protect, getNewInventory);
-router.get("/getRecentActivity/:start/:end", protect, getRecentActivity);
-router.get("/expenses/daily/:startDate/:endDate", protect, getDailyExpenseGraph);
-router.post("/create", protect, CreateExpensiveDetails);
-router.put("/updateexpensive/:id", protect, UpdateExpensiveDetails);
-router.delete("/deleteExpenses/:id", protect, deleteExpensiveDetail);
-router.get("/getall/:start/:end", protect, getAllExpenses);
-router.get("/getTopSellingProducts/:startDate/:endDate", protect, getTopSellingProducts);
-router.get("/getRecentActivity", protect, getRecentActivity);
+router.get("/getNewInventory/:start/:end", protect,authorize("admin"), getNewInventory);
+router.get("/getRecentActivity/:start/:end", protect,authorize("admin"), getRecentActivity);
+router.get("/expenses/daily/:startDate/:endDate", protect,authorize("admin"), getDailyExpenseGraph);
+router.post("/create", protect,authorize("admin"), CreateExpensiveDetails);
+router.put("/updateexpensive/:id", protect,authorize("admin"), UpdateExpensiveDetails);
+router.delete("/deleteExpenses/:id", protect,authorize("admin"), deleteExpensiveDetail);
+router.get("/getall/:start/:end", protect,authorize("admin"), getAllExpenses);
+router.get("/getTopSellingProducts/:startDate/:endDate", protect,authorize("admin"), getTopSellingProducts);
+router.get("/getRecentActivity", protect,authorize("admin"), getRecentActivity);
 
 export default router;

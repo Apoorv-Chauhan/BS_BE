@@ -76,7 +76,10 @@ const login = async (req, res, next) => {
     .status(200)
     .json({
       success: true,
-      user: userData,
+      user: {
+        ...userData,
+        createdAt: user.createdAt
+      },
       RefreshToken:refreshToken
     });
   } catch (error) {

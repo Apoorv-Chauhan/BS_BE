@@ -13,26 +13,26 @@ const router = express.Router();
 
 
 router.get('/customer/phone/:phoneNumber',protect,authorize("cashier","admin"), getCustomerByPhone);
-router.post("/create-bill", protect,upload.single("pdf"), conformBill);
-router.post("/SalesReturn", protect, SalesReturnbill);
-router.get("/getsalesreturns/:start/:end", protect, getsalesreturns);
+router.post("/create-bill", protect,authorize("cashier","admin"),upload.single("pdf"), conformBill);
+router.post("/SalesReturn", protect,authorize("cashier","admin"), SalesReturnbill);
+router.get("/getsalesreturns/:start/:end", protect,authorize("cashier","admin"), getsalesreturns);
 
 
 // router.get('/download-invoice/:billId', downloadInvoice);
-router.get('/generateinvoicepdf/:billid',protect, downloadInvoice);
-router.get('/bills', protect, getAllBills);
+router.get('/generateinvoicepdf/:billid',protect,authorize("cashier","admin"), downloadInvoice);
+router.get("/bills", protect, authorize("cashier", "admin"), getAllBills);
 router.post("/payment-link", createPaymentLink)
 router.post("/create-order", createOrder)
 router.post("/fetch-payment", fetchPayment)
 router.post("/razorpay/webhook", protect, razorpayWebhook);
-router.get('/getBill/:billNo', protect, getAllBills);
-router.post('/createPaymentLink',protect,createRazorpayPaymentLink)
-router.get('/fetchPaymentLink',protect,fetchRazorpayPaymentLink)
-router.post('/fetchPaymentLinkById',protect,fetchRazorpayPaymentLinkById)
-router.post('/resendRazorpayPaymentLink',protect,resendRazorpayPaymentLink)
-router.post('/cancelRazorpayPaymentLink',protect,cancelRazorpayPaymentLink)
-router.post('/createDynamicQRCode',protect,createDynamicQRCode)
-router.post('/createStaticQRCode',protect,createStaticQRCode)
-router.get('/fetchAllQRCode',protect,fetchAllQRCode)
+router.get('/getBill/:billNo', protect,authorize("cashier","admin"), getAllBills);
+router.post('/createPaymentLink',protect,authorize("cashier","admin"),createRazorpayPaymentLink)
+router.get('/fetchPaymentLink',protect,authorize("cashier","admin"),fetchRazorpayPaymentLink)
+router.post('/fetchPaymentLinkById',protect,authorize("cashier","admin"),fetchRazorpayPaymentLinkById)
+router.post('/resendRazorpayPaymentLink',protect,authorize("cashier","admin"),resendRazorpayPaymentLink)
+router.post('/cancelRazorpayPaymentLink',protect,authorize("cashier","admin"),cancelRazorpayPaymentLink)
+router.post('/createDynamicQRCode',protect,authorize("cashier","admin"),createDynamicQRCode)
+router.post('/createStaticQRCode',protect,authorize("cashier","admin"),createStaticQRCode)
+router.get('/fetchAllQRCode',protect,authorize("cashier","admin"),fetchAllQRCode)
 
 export default router;
