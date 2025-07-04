@@ -1,7 +1,7 @@
 import QuantityManagement from '../../models/Quantity.js';
 import { Product } from '../../models/Product.js';
 
-const getNewInventory = async (req, res) => {
+export const getNewInventory = async (req, res) => {
    const user1 = req.user;
        const { start } = req.params;
       const { end } = req.params;
@@ -100,4 +100,26 @@ const getNewInventory = async (req, res) => {
   }
 };
 
-export default getNewInventory;
+// DELETE /api/inventory/:billId
+
+
+export const deleteInventory = async (req, res) => {
+  const { billId } = req.params;
+  const user = req.user;
+
+  try {
+    const result = await QuantityManagement.findOneAndDelete({
+      _id: billId,
+      //createdBy: user._id
+    });
+
+    if (!result) {
+      return res.status(404).json({ message: "Bill not found" });
+    }
+
+    res.status(200).json({ message: "Inventory entry deleted successfully" });
+  } catch (err) {
+    console.error("Delete error:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+};
