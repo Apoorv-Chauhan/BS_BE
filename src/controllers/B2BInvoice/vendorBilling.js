@@ -218,6 +218,7 @@ export const getVendorByPhone = async (req, res) => {
           const toDate = new Date(end);
           fromDate.setHours(0, 0, 0, 0);
           toDate.setHours(23, 59, 59, 999); 
+
           const records = await Purchase.find({
             createdAt: { $gte: fromDate, $lte: toDate },
             paytype: "automatic",
@@ -258,7 +259,7 @@ export const getVendorByPhone = async (req, res) => {
 
           const records = await Purchase.find({
             createdAt: { $gte: fromDate, $lte: toDate },
-            //paytype: "manual",
+             //paytype: "manual",
              paytype: { $regex: /^manual$/i },
             company_id: company_id,
           });
@@ -616,24 +617,38 @@ export const getB2BPurchase=async (req,res)=>{
 }
 
 export const getmanualrecordsPurchaseReturns = async (req, res) => {
+ 
   try {
-    const user=req.user;
-    let company_id=user._id
+    const user= req.user;
+    
     if (!user) {
       return res.status(401).json({ success: false, message: "Unauthorized: User not found" });
-    }    
-    const { startDate,endDate } = req.body;
-    const start = new Date(startDate);
-    start.setHours(0, 0, 0, 0);
-    const end = new Date(endDate);
-    end.setHours(23, 59, 59, 999);
-    const records = await PurchasesReturn.find({
+    }   
+    let company_id = user._id;console.log(company_id);
+
+    const { startDate, endDate } = req.params;
+
+    console.log("Start Date:", startDate);
+    console.log("End Date:", endDate);
+    
+
+     const start = new Date(startDate);
+     const end = new Date(endDate);
+     start.setHours(0, 0, 0, 0);
+     end.setHours(23, 59, 59, 999);
+
+     if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+  return res.status(400).json({ error: "Invalid start or end date" });
+}
+
+    const records = await purchasesReturn.find({
       createdAt: { $gte: start, $lte: end },
-      status: 4,
-      company_id: company_id,
+      status:1,
+      company_id:company_id
+
     });
     if (!records.length) {
-      return res
+           return res
         .status(404)
         .json({
           success: false,
