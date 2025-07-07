@@ -24,6 +24,9 @@ const userSchema = new mongoose.Schema(
     resetPasswordToken: String,
     resetPasswordExpiry: Date,
     referralCode: { type: String, unique: true },
+    referredBy:String,
+    referralCount: { type:Number, default:0 },
+    balance: {type: Number, default: 0 },
     referrer: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     subscription: {
       plan: { type: String, enum: ["annually", "quarterly", "halfyearly"], default: null },

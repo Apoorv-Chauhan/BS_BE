@@ -64,10 +64,7 @@ app.use("/api/B2B/v1", B2bRouter);
 app.use("/api/deletePurchase/v1", B2bRouter);
 app.use("/api/sales/v1", salesRoutes);
 app.use("/api/employees/v1", employeeRoutes);
-app.use("/api/createwithdraw/v1", withdrawRoutes);
-app.use("/api/getAllWithdrawals/v1", withdrawRoutes);
-app.use("/api/getWithdrawById/v1", withdrawRoutes);
-app.use("/api/updateWithdrawal/v1", withdrawRoutes);
+app.use("/api/withdraw/v1", withdrawRoutes);
 app.use("/api/getAllProductQty/v1", productqtyRoute);
 app.use("/api/dashboard/v1", dashboardRoutes);
 
