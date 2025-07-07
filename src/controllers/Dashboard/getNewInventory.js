@@ -2,18 +2,18 @@ import QuantityManagement from '../../models/Quantity.js';
 import { Product } from '../../models/Product.js';
 
 export const getNewInventory = async (req, res) => {
-   const user1 = req.user;
-       const { start } = req.params;
-      const { end } = req.params;
+  const user1 = req.user;
+  const { start } = req.params;
+  const { end } = req.params;
 
-        if (!start || !end) {
-          return res.status(400).json({ message: 'Date parameter is required in URL' });
-        }
+  if (!start || !end) {
+    return res.status(400).json({ message: 'Date parameter is required in URL' });
+  }
 
-        const startDate = new Date(start);
-        startDate.setHours(0,0,0,0)
-        const endDate = new Date(end);
-        endDate.setHours(23,59,59,999)
+  const startDate = new Date(start);
+  startDate.setHours(0, 0, 0, 0)
+  const endDate = new Date(end);
+  endDate.setHours(23, 59, 59, 999)
   try {
     const latestBills = await QuantityManagement.find({ $and: [{ createdAt: { $gte: startDate, $lt: endDate } }, { createdBy: user1._id }] })
       .sort({ createdAt: -1 })
@@ -100,26 +100,77 @@ export const getNewInventory = async (req, res) => {
   }
 };
 
+
 // DELETE /api/inventory/:billId
-
-
 export const deleteInventory = async (req, res) => {
-  const { billId } = req.params;
-  const user = req.user;
-
   try {
-    const result = await QuantityManagement.findOneAndDelete({
-      _id: billId,
-      //createdBy: user._id
-    });
+    const { id } = req.params;
 
-    if (!result) {
-      return res.status(404).json({ message: "Bill not found" });
+    const deleted = await QuantityManagement.findByIdAndDelete(id) || await Product.findByIdAndDelete(id);
+    console.log("Deleted inventory:", id);
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Inventory not found' });
     }
 
-    res.status(200).json({ message: "Inventory entry deleted successfully" });
+    res.status(200).json({ success: true, message: 'Inventory deleted successfully' });
   } catch (err) {
     console.error("Delete error:", err);
-    res.status(500).json({ message: "Server error" });
+    res.status(500).json({ success: false, message: 'Server error', error: err.message });
   }
 };
+
+
+// PUT /api/inventory/:billId
+export const editInventory = async (req, res) => {
+  try {
+    const { billId } = req.params;
+    const { storeName, stockAvailability, sellingPrice } = req.body;
+
+    const bill = await QuantityManagement.findById(billId);
+    if (!bill) {
+      return res.status(404).json({ success: false, message: 'Inventory not found' });
+    }
+
+    bill.name = storeName;
+
+    if (bill.type === 'bulk') {
+      let items = [];
+      try {
+        items = JSON.parse(bill.items);
+        items = Array.isArray(items) ? items : [items];
+      } catch (err) {
+        return res.status(400).json({ success: false, message: 'Invalid items format' });
+      }
+
+      for (let item of items) {
+        item.stock = stockAvailability;
+        item.selling_price = sellingPrice;
+      }
+
+      bill.items = JSON.stringify(items);
+
+    } else if (bill.type === 'single') {
+      const product = await Product.findOne({ product_code: bill.items });
+      if (!product) {
+        return res.status(404).json({ success: false, message: 'Related product not found in Product model' });
+      }
+
+      product.stock = stockAvailability;
+      product.selling_price = sellingPrice;
+      await product.save();
+    }
+
+    const updatedBill = await bill.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Inventory updated successfully',
+      data: updatedBill
+    });
+
+  } catch (err) {
+    console.error("Update error:", err);
+    res.status(500).json({ success: false, message: 'Server error', error: err.message });
+  }
+};
+
