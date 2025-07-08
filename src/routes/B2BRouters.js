@@ -36,9 +36,9 @@ B2bRouter.delete("/deletePurchase", protect,authorize("admin"), deletePurchase);
 B2bRouter.delete('/deletePurchaseReturn/:id', protect,authorize("admin"), deletePurchaseReturn);
 
 B2bRouter.get("/vendor/getB2BPurchase/:startDate/:endDate", protect,authorize("stock keeper","admin"), getB2BPurchase);
-B2bRouter.get('/vendor/getmanualrecordsPurchaseReturns',protect,authorize("stock keeper","admin"), getmanualrecordsPurchaseReturns);
+B2bRouter.get('/vendor/getmanualrecordsPurchaseReturns/:startDate/:endDate',protect,authorize("stock keeper","admin"), getmanualrecordsPurchaseReturns);
 B2bRouter.post('/purchasemanual', protect,authorize("stock keeper","admin"), purchasemanual);
-B2bRouter.get('/getpurchasemanualrecords/:start/:end', protect,authorize("stock keeper","admin"), getpurchasemanualrecords);
+B2bRouter.get('/getpurchasemanualrecords/:startDate/:endDate', protect,authorize("stock keeper","admin"), getpurchasemanualrecords);
 
 
 

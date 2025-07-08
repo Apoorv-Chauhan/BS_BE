@@ -789,7 +789,8 @@ export const getmanualrecordsPurchaseReturns = async (req, res) => {
       items: bulkProducts,
       totalItems: totalItems,
       totalAmount: totalAmount,
-      company_id: company_id
+      company_id: company_id,
+      paytype:"manual"
     }).save();
         if (validProducts.length > 0) {
           return res.status(200).json({
