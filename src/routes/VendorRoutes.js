@@ -10,18 +10,19 @@ import purchaseReturnList from '../controllers/People/Vendors/purchaseReturnList
 import vendorDuePayment from '../controllers/People/Vendors/vendorDuePayment.js';
 import getVendorDue from '../controllers/People/Vendors/getVendorDue.js';
 import vendorDueDashboard from '../controllers/People/Vendors/vendorDueDashboard.js';
+import { authorize } from '../utils/generateStaffData.js';
 
 const vendorRoute = express.Router();
 
-vendorRoute.post("/createVendor", protect,createVendor)
-vendorRoute.get("/getVendors", protect,getAllVendors)
-vendorRoute.put("/updateVendor/:id", protect,updateVendor)
-vendorRoute.get("/getVendor/:id",protect, getVendorById)
-vendorRoute.delete("/deleteVendor/:id",protect, deleteVendor)
-vendorRoute.get("/purchaseList",protect, purchaseList)
-vendorRoute.get("/purchaseReturnList",protect, purchaseReturnList)
-vendorRoute.post("/vendorDue", protect, vendorDuePayment)
-vendorRoute.get("/getVendorDue/:vendorId", protect,getVendorDue);
-vendorRoute.get("/vendorDueDashboard", protect, vendorDueDashboard);
+vendorRoute.post("/createVendor", protect,authorize("stock keeper","admin"),createVendor)
+vendorRoute.get("/getVendors", protect,authorize("stock keeper","admin"),getAllVendors)
+vendorRoute.put("/updateVendor/:id", protect,authorize("stock keeper","admin"),updateVendor)
+vendorRoute.get("/getVendor/:id",protect,authorize("stock keeper","admin"), getVendorById)
+vendorRoute.delete("/deleteVendor/:id",protect,authorize("admin"), deleteVendor)
+vendorRoute.get("/purchaseList",protect,authorize("stock keeper","admin"), purchaseList)
+vendorRoute.get("/purchaseReturnList",protect,authorize("stock keeper","admin"), purchaseReturnList)
+vendorRoute.post("/vendorDue", protect,authorize("stock keeper","admin"), vendorDuePayment)
+vendorRoute.get("/getVendorDue/:vendorId", protect,authorize("stock keeper","admin"),getVendorDue);
+vendorRoute.get("/vendorDueDashboard", protect,authorize("stock keeper","admin"), vendorDueDashboard);
 
 export default vendorRoute
