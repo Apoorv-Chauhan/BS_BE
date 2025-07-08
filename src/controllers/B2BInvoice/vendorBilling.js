@@ -57,15 +57,18 @@ export const getVendorByPhone = async (req, res) => {
   export const conformBill = async (req, res) => {
 
     const {status,totalItems,totalAmount, amountGiven, totalPaymentDue, todayPaymentDue,paytype} = req.body;
-    const items = JSON.parse(req.body.items);
-    // let items = req.body.items;  
+    //const items = JSON.parse(req.body.items);
+    let items = req.body.items;  
+    
     console.log(paytype);
-    // console.log(items);
-    // const user1 = req.user;
-    // user_id = user1._id;
-    // company_id=user_id;
+    console.log(items);
+
+    const user1 = req.user;
+    const user_id = user1._id;
+    const company_id=user_id;
     
     const pdf = req.file; 
+
     let totalProfit = 0;
        for (const item of items) {
        const product = await Product.findOne({
@@ -123,6 +126,9 @@ export const getVendorByPhone = async (req, res) => {
       const Vendorrec = await Vendor.findOne({
         $and:[{ phone: vendorphone },{ createdBy: user_id }]
       });
+      if (!Vendorrec) {
+  return res.status(404).json({ msg: "Vendor not found with this phone number for this user" });
+}
       vendorid = Vendorrec._id;
       Vendorrecordvalue = Vendorrec;
       // console.log(vendorphone);
@@ -574,6 +580,7 @@ export const getB2BPurchase=async (req,res)=>{
     start.setHours(0, 0, 0, 0);
     const end = new Date(endDate);
     end.setHours(23, 59, 59, 999);
+   
     const records = await Purchase.find({
       createdAt: { $gte: start, $lte: end },
       vendorUserID: user._id.toString(),

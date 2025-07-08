@@ -25,7 +25,7 @@ B2bRouter.post('/vendor/PurchaseReturn',protect,authorize("stock keeper","admin"
 B2bRouter.get('/vendor/getautomaticrecordsPurchase/:start/:end',protect,authorize("stock keeper","admin"), getautomaticrecordsPurchase);
 B2bRouter.get('/vendor/getmanualrecordsPurchase/:start/:end',protect,authorize("stock keeper","admin"), getmanualrecordsPurchase);
 B2bRouter.get('/vendor/getautomaticrecordsPurchaseReturns/:start/:end',protect,authorize("stock keeper","admin"), getautomaticrecordsPurchaseReturns);
-B2bRouter.post('/getPurchaseList', protect,authorize("stock keeper","admin"), getPurchaseList);
+B2bRouter.post('/getPurchaseList/:start/:end', protect,authorize("stock keeper","admin"), getPurchaseList);
 B2bRouter.get('/getPurchaseReturnList/:start/:end', protect,authorize("stock keeper","admin"), getPurchaseReturnList);
 B2bRouter.post('/updatePurchaseStatus', protect,authorize("stock keeper","admin"), updatePurchaseStatus);
 B2bRouter.post('/updatePurchaseReturnStatus', protect,authorize("stock keeper","admin"), updatePurchaseReturnStatus);

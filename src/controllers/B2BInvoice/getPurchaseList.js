@@ -16,6 +16,8 @@ export const getPurchaseList = async (req, res) => {
         const records = await Purchase.find({
            createdAt: { $gte: fromDate, $lte: toDate } ,company_id: company_id
         });
+        console.log("Records Found:", records);
+
         if (!records.length) {
             return res.status(200).json({
                 success: true,
