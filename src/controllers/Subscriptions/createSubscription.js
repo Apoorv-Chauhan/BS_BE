@@ -1,30 +1,61 @@
 import Plan from "../../models/Plan.js";
 import Subscription from "../../models/Subscription.js";
+import User from "../../models/User.js";
 import razorpay from "../../config/razorpayInstance.js";
 import { calculateEndDate } from "./calculateEndDate.js";
 
+
 export const createSubscription = async (req, res) => {
-  const { uuid, planDuration } = req.body;
+   const { uuid, planDuration } = req.body;
+    console.log("Requested duration:", planDuration );
 
-  try {
-    const plan = await Plan.findOne({ duration: planDuration });
-    if (!plan) return res.status(400).json({ success: false,message: "Invalid plan selected." });
-
+    try {
+   
+    if(!uuid || !planDuration){
+      return res.status(400).json({success: false,message: "PlanDuration is Missing."});
+    }
+    
+    const normalizedDuration = planDuration.toLowerCase();
+    
+    const plan = await Plan.findOne({
+  planType: { $regex: new RegExp(`^${planDuration}$`, 'i') }
+});  
+    
+    if (!plan){
+       return res.status(400).json({ success: false,message: "Invalid plan selected." });
+  }
+  const amount = plan.amount;
+  
     const order = await razorpay.orders.create({
-      amount: plan.amount * 100,
+      amount: amount * 100,
       currency: "INR",
       receipt: `receipt_${Date.now()}`,
     });
 
     const subscription = new Subscription({
       uuid,
-      planID: plan._id,
-      planType: planDuration,
+      amount,
+      planType:normalizedDuration,
+      startDate: new Date(),
+      endDate: calculateEndDate(normalizedDuration),
       orderId: order.id,
-      endDate: calculateEndDate(planDuration),
+      
     });
     await subscription.save();
 
+    const user = await User.findOne({ uuid });
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found." });
+    }
+    
+    if(user.referredBy){
+    const referrer = await User.findOne({ referralCode: user.referredBy });
+    if (referrer) {
+      referrer.balance += 50;
+      referrer.referralCount += 1;
+      await referrer.save();
+    }
+  }
     res.status(200).json({success: true,
       message: "Subscription created successfully.",
       order,
