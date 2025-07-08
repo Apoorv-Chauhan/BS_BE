@@ -7,7 +7,7 @@ const subscriptionSchema = new mongoose.Schema({
   startDate: { type: Date, default: Date.now },
   endDate: { type: Date, required: true },
   paymentStatus: { type: String, enum: ["pending", "completed", "failed"], default: "pending" },
-  orderId: { type: String, required: true }, // Razorpay order ID
+  orderId: { type: String, required: false }, // Razorpay order ID
 });
 
 subscriptionSchema.index({ orderId: 1 }, { unique: true });
