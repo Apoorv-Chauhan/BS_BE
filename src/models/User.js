@@ -23,9 +23,9 @@ const userSchema = new mongoose.Schema(
     verified: { type: Boolean, default: false },
     resetPasswordToken: String,
     resetPasswordExpiry: Date,
-    referralCode: { type: String, unique: true },
-    referredBy:String,
-    referralCount: { type:Number, default:0 },
+    referralCode: { type: String, unique: true, required:true },
+    referredBy: {type: String, default: null },
+    referralCount: { type: Number, default:0 },
     balance: {type: Number, default: 0 },
     referrer: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     subscription: {
@@ -34,7 +34,7 @@ const userSchema = new mongoose.Schema(
       startDate: { type: Date, default: null },
       endDate: { type: Date, default: null },
     },
-    wallet: { type: Number, default: 0 },
+    wallet: { type: Number, default: 1000 },
     subscriptionStatus: { 
       type: String, 
       enum: ['active', 'inactive'], 

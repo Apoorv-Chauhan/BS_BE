@@ -8,6 +8,10 @@ const subscriptionSchema = new mongoose.Schema({
   endDate: { type: Date, required: true },
   paymentStatus: { type: String, enum: ["pending", "completed", "failed"], default: "pending" },
   orderId: { type: String, required: false }, // Razorpay order ID
+  balance: { type: Number, default: 0 },
+  referralCount: { type: Number, default: 0 },
+  referralCode: { type: String, unique: true },
+
 });
 
 subscriptionSchema.index({ orderId: 1 }, { unique: true });
