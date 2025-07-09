@@ -33,20 +33,23 @@ const createProduct = async (req, res) => {
     }
 
    //Fetch the Brand
+   if(brand_id){
 const brand = await Brand.findById(brand_id);
   if (!brand) {
   console.log("Received brand_id:", brand_id);
 
   return res.status(404).json({ success: false, message: "Brand not found or not associated with your user" });
 }
+   }
 
 
     // Fetch category if provided
+    if(category_id){
 const category = await Category.findById(category_id);
       if (!category) {
         return res.status(404).json({ success: false, error: "Category not found or not associated with your user" });
       }
-    
+    }
 
      // Fetch unit - mandatory
     const unit = await Unit.findById(units_id);
@@ -86,14 +89,14 @@ const category = await Category.findById(category_id);
       user_uuid: user._id,
       pname,
       p_image: productImageUrl,
-      brand: brand ? { id: brand._id, name: brand.brand_name } : null,
+      brand: brand_id ? (Brand ? { id: brand_id, name: Brand.brand_name } : null) : null,
       barcode_symbology,
       product_code,
       purchase_price,
       selling_price,
       gst_percent,
       stock,
-      category: category ? { id: category._id, name: category.category_name } : null,
+      category:  category_id ? (Category ? { id: category_id, name: Category.category_name } : null) : null,
       units: {
         id: units_id,
         short_name: unit.short_name,
@@ -107,7 +110,7 @@ const category = await Category.findById(category_id);
     // Create Quantity Management Record
     const Quantitytb = new QuantityManagement({
       name: pname,
-      items: product_code,
+      items: [{product_code}],
       totalqty: stock,
       totalitem: 1,
       type: 'single',
