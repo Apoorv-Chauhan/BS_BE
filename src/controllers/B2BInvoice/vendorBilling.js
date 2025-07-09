@@ -971,15 +971,22 @@ export const updatePurchaseReturnStatus = async (req, res) => {
   
           let company_id = user._id;
           const { start, end } = req.params; 
-          const fromDate = new Date(start);
-          const toDate = new Date(end);
-          fromDate.setHours(0, 0, 0, 0);
-          toDate.setHours(23, 59, 59, 999); 
+          const startDate = new Date(start);
+          const endDate = new Date(end);
+
+          if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+      return res.status(400).json({ success: false, message: "Invalid date format. Use YYYY-MM-DD." });
+    }
+
+          // fromDate.setHours(0, 0, 0, 0);
+           endDate.setHours(23, 59, 59, 999); 
+          
           const records = await PurchaseManual.find({
-            createdAt: { $gte: fromDate, $lte: toDate },
+            createdAt: { $gte: startDate, $lte:endDate },
             company_id: company_id,
           });
           if (!records.length) {
+            console.log(records);
               return res.status(404).json({ success: false, message: "No Manual purchase found for this user"});
           }else{
               res.status(200).json({

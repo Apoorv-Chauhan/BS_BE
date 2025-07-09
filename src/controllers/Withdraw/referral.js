@@ -17,11 +17,6 @@ const referralBonus = async(req,res)=>{
             return res.status(400).json({message:"Referral already applied"})
         }
         referredUser.referredBy =referralCode;
-        referredUser.isProMember =true;
-        await referredUser.save();
-
-        referrer.balance +=50;
-        referrer.referralCount +=1;
         await referrer.save();
 
         res.status(200).json({message:"Referral Bonus applied sucessfully"});
