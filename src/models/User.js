@@ -34,7 +34,7 @@ const userSchema = new mongoose.Schema(
       startDate: { type: Date, default: null },
       endDate: { type: Date, default: null },
     },
-    wallet: { type: Number, default: 1000 },
+    wallet: { type: Number, default: 0 },
     subscriptionStatus: { 
       type: String, 
       enum: ['active', 'inactive'], 

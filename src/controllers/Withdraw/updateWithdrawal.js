@@ -44,6 +44,9 @@ const updateWithdrawal = async (req, res) => {
             if (withdrawal1.status !== "approved") {
                 return res.status(401).json({ msg: "Request should be approved first" });
             }
+            console.log("Wallet:", user.wallet, typeof user.wallet);
+            console.log("Requested amount:", amountNum, typeof amountNum);
+
              if (user.wallet < amountNum) {
                 return res.status(400).json({ msg: "Insufficient Balance" });
             }

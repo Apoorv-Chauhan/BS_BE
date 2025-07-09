@@ -1,36 +1,49 @@
+import Customer from "../../models/Customer.js";
 import PurchasesReturn from "../../models/PurchasesReturns.js";
+
+
 export const getPurchaseReturnList = async (req, res) => {
   try {
     const user = req.user;
-    if (!user) {
+    const { start, end } = req.params;
+
+    if (!user || !user._id) {
       return res
         .status(401)
         .json({ success: false, message: "Unauthorized: User not found" });
     }
+    const startDate = new Date(start);
+    startDate.setHours(0, 0, 0, 0);
+    const endDate = new Date(end);
+    endDate.setHours(23, 59, 59, 999);
+    
+    
+    if (isNaN(startDate) || isNaN(endDate)) {
+      return res.status(400).json({ success: false, message: "Invalid date format" });
+    }
+    console.log("Company ID:", user._id.toString());
+    console.log("Date Range:", startDate.toISOString(), "to", endDate.toISOString());
 
-    let company_id = user._id;
-    const { start, end } = req.params;
-    const fromDate = new Date(start);
-    const toDate = new Date(end);
-    fromDate.setHours(0, 0, 0, 0);
-    toDate.setHours(23, 59, 59, 999);
-    console.log(req.params);
-    const records = await PurchasesReturn.find({
-      createdAt: { $gte: fromDate, $lte: toDate },
-      vendor_id: company_id.toString(),
+
+   
+
+    const data = await PurchasesReturn.find({
+      createdAt: { $gte: startDate, $lte: endDate },
+      vendor_id: user._id.toString(),
+      company_id:user._id,
       paytype: "automatic",
     });
-    if (!records.length) {
-      return res.status(200).json({
+    if (!data.length === 0) {
+      return res.status(404).json({
         success: true,
         message: "No Purchase Return List found for the selected date range.",
-        records: [],
+        records:[],
       });
     } else {
       res.status(200).json({
         success: true,
         message: "Purchase Return List retrieved successfully",
-        records,
+        records: data,
       });
     }
   } catch (error) {

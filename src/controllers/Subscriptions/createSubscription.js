@@ -8,14 +8,17 @@ import { calculateEndDate } from "./calculateEndDate.js";
 export const createSubscription = async (req, res) => {
   const { uuid, planDuration } = req.body;
   console.log("Requested duration:", planDuration);
-
+  //  const razorpay = new Razorpay({
+  //       key_id: process.env.RAZORPAY_KEY_ID,
+  //       key_secret: process.env.RAZORPAY_KEY_SECRET,
+  //     });
   try {
 
     if (!uuid || !planDuration) {
       return res.status(400).json({ success: false, message: "PlanDuration is Missing." });
     }
 
-    const normalizedDuration = planDuration.toLowerCase();
+    //const normalizedDuration = planDuration.toLowerCase();
 
     const plan = await Plan.findOne({
       duration: { $regex: new RegExp(`^${planDuration}$`, 'i') }
@@ -26,7 +29,8 @@ export const createSubscription = async (req, res) => {
       return res.status(400).json({ success: false, message: "Invalid plan selected." });
     }
     const amount = plan.amount;
-
+   
+   
     // const order = await razorpay.orders.create({
     //   amount: amount * 100,
     //   currency: "INR",
@@ -38,7 +42,7 @@ export const createSubscription = async (req, res) => {
       planID: plan._id,
       planType: planDuration,
       paymentStatus: "pending",
-      // orderId: order.id,
+      //orderId: order.id,
       endDate: calculateEndDate(planDuration),
     });
 
