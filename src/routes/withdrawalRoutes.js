@@ -6,8 +6,7 @@ import getWithdrawById from "../controllers/Withdraw/getwithdrawById.js";
 import updateWithdrawal from "../controllers/Withdraw/updateWithdrawal.js";
 import protect from "../utils/authMiddleware.js";
 import referralBonus from "../controllers/Withdraw/referral.js";
-import { getWalletBalance } from "../controllers/Withdraw/getbalance.js";
-import { getReferralCount } from "../controllers/Withdraw/refercount.js";
+import { getReferralInfo } from "../controllers/Withdraw/referInfo.js";
 const withdrawRoute =express.Router();
 
 
@@ -16,8 +15,7 @@ withdrawRoute.get("/getwithdraw",protect, getAllWithdrawals);
 withdrawRoute.get("/getwithdrawal",protect, getWithdrawById);
 withdrawRoute.patch("/withdraw/:id", protect, updateWithdrawal);
 withdrawRoute.post("/referral", protect, referralBonus);
-withdrawRoute.get("/balancecheck", protect, getWalletBalance);
-withdrawRoute.get("/referCount", protect, getReferralCount);
+withdrawRoute.get("/getReferral", protect, getReferralInfo);
 export default withdrawRoute;
 
 
