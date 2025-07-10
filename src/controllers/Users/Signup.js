@@ -49,10 +49,14 @@ const signup = async (req, res) => {
       email,
       companyName,
       phoneNumber,
+      referredBy,
       manualReferralCode,
     } = req.body;
+    console.log("Signup body:", req.body);
+
 
     const { referralCodeFromQuery } = req.query;
+    console.log("Signup body:", req.body);
 
     if (!username || !password) {
       return res
@@ -78,7 +82,7 @@ const signup = async (req, res) => {
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-
+   // const userUUID = uuidv4();
     const userIdCounter = await Counter.findOneAndUpdate(
       { name: "userId" },
       { $inc: { value: 1 } },
@@ -92,16 +96,18 @@ const signup = async (req, res) => {
     const newReferralCode = generateReferralCode();
 
     let referrer = null;
+    let referrerId =null;
     const referralCodeToUse = referralCodeFromQuery || manualReferralCode;
 
     if (referralCodeToUse) {
       referrer = await validateReferralCode(referralCodeToUse);
+      if(referrer){
       referrer.walletBalance +=50;
       await referrer.save();
       newUser.referrer =referrer._id;
     }
 
-
+  }
     const newUser = new User({
       username,
       password: hashedPassword,
@@ -112,12 +118,14 @@ const signup = async (req, res) => {
       userID: userIdCounter.value,
       uuid: userUUID,
       referralCode: newReferralCode,
-      referrer: referrer?._id ? referrer._id : null,
+      referredBy: referredBy || null,
+      referrer: referrerId || null,
       userImage: "https://cdn-icons-png.flaticon.com/512/6522/6522516.png",
       verified: false,
     });
 
     const savedUser = await newUser.save();
+
     if (referrer) {
       await User.findByIdAndUpdate(referrer._id, {
         $push: { referrals: savedUser.uuid },
@@ -203,6 +211,11 @@ const signup = async (req, res) => {
       success: true,
       message:
         "User registered successfully. Please check your email to verify your account.",
+         user: {
+        username: newUser.username,
+        referralCode: newUser.referralCode,
+        referredBy: newUser.referredBy,
+      },
     });
   } catch (error) {
     console.error("Error in signup:", error);

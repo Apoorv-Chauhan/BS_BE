@@ -1,17 +1,20 @@
 import Plan from "../../models/Plan.js";
 import Subscription from "../../models/Subscription.js";
 import User from "../../models/User.js";
+import { v4 as uuidv4 } from "uuid";
 import razorpay from "../../config/razorpayInstance.js";
 import { calculateEndDate } from "./calculateEndDate.js";
+import Razorpay from "razorpay";
 
 
 export const createSubscription = async (req, res) => {
   const { uuid, planDuration } = req.body;
   console.log("Requested duration:", planDuration);
-  //  const razorpay = new Razorpay({
-  //       key_id: process.env.RAZORPAY_KEY_ID,
-  //       key_secret: process.env.RAZORPAY_KEY_SECRET,
-  //     });
+   
+  const razorpay = new Razorpay({
+        key_id: process.env.RAZORPAY_KEY_ID,
+        key_secret: process.env.RAZORPAY_KEY_SECRET,
+      });
   try {
 
     if (!uuid || !planDuration) {
@@ -31,40 +34,51 @@ export const createSubscription = async (req, res) => {
     const amount = plan.amount;
    
    
-    // const order = await razorpay.orders.create({
-    //   amount: amount * 100,
-    //   currency: "INR",
-    //   receipt: `receipt_${Date.now()}`,
-    // });
+    const order = await razorpay.orders.create({
+      amount: amount * 100,
+      currency: "INR",
+      receipt: `receipt_${Date.now()}`,
+    });
+ const user = await User.findOne({ uuid });
+
+if (!user) {
+  return res.status(404).json({ success: false, message: "User not found" });
+}console.log("User:", user.uuid, "ReferredBy:", user.referredBy);
+
+const subscriptionUUID = uuidv4(); 
 
     const subscription = new Subscription({
-      uuid,
-      planID: plan._id,
+      user: user._id,
+      uuid:subscriptionUUID,
+      planID: plan_id,
       planType: planDuration,
-      paymentStatus: "pending",
-      //orderId: order.id,
+      paymentStatus: "completed",
+      orderId: order.id,
       endDate: calculateEndDate(planDuration),
     });
 
     await subscription.save();
-
-    const user = await User.findOne({ uuid });
-    if (!user) {
-      return res.status(404).json({ success: false, message: "User not found." });
-    }
-
+   
+    let referrer =null;
     if (user.referredBy) {
-      const referrer = await User.findOne({ referralCode: user.referredBy });
+      const referredCode =user.referredBy;
+      console.log("User referredBy:", referredCode);
+      
+      const referrer = await User.findOne({ referralCode: referredCode });
       if (referrer) {
-        referrer.balance += 50;
-        referrer.referralCount += 1;
+        referrer.balance = (referrer.balance || 0) + 50;
+        referrer.referralCount = (referrer.referralCount || 0) + 1;
         await referrer.save();
+        console.log("Referrer balance:", referrer.balance);
       }
     }
     res.status(200).json({
       success: true,
       message: "Subscription created successfully.",
-      //order,
+      subscription,
+      user,
+      referrer,
+      order
     });
   } catch (error) {
     console.error("Error creating subscription:", error);
